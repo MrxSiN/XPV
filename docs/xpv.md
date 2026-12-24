@@ -34,7 +34,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 build (`graph/XPV-winui.xax`)
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below), and `transactions/xpv-winui-parallel.batch` moves it to its own thread, `transactions/xpv-winui-preview-fast.batch` makes its decoder faster, and `transactions/xpv-winui-startup.batch` shows the window without its open animation (below). Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below), and `transactions/xpv-winui-parallel.batch` moves it to its own thread, `transactions/xpv-winui-preview-fast.batch` makes its decoder faster, and `transactions/xpv-winui-startup.batch` shows the window without its open animation (below), and `transactions/xpv-winui-icon.batch` gives the window the exe's icon and a title bar in the app theme (below). Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
 Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
 
@@ -48,7 +48,8 @@ $xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
 & $xax edit build\XPV-winui.pan.xax transactions\xpv-winui-preview.batch build\XPV-winui.preview.xax
 & $xax edit build\XPV-winui.preview.xax transactions\xpv-winui-parallel.batch build\XPV-winui.parallel.xax
 & $xax edit build\XPV-winui.parallel.xax transactions\xpv-winui-preview-fast.batch build\XPV-winui.preview-fast.xax
-& $xax edit build\XPV-winui.preview-fast.xax transactions\xpv-winui-startup.batch graph\XPV-winui.xax
+& $xax edit build\XPV-winui.preview-fast.xax transactions\xpv-winui-startup.batch build\XPV-winui.startup.xax
+& $xax edit build\XPV-winui.startup.xax transactions\xpv-winui-icon.batch graph\XPV-winui.xax
 & $xax verify graph\XPV-winui.xax build\XPV-winui.verify
 & $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
 & $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
@@ -99,6 +100,14 @@ Known follow-ups:
 
 - The preview thins a DC picture wider or taller than `preview_max_side` by 2 or 4, so a photo 21504 pixels wide previews at 1344.
 - When the preview's input ends without a marker, the decoder drops the eight oldest unread bits. This is kept so that output matches the previous decoder.
+
+### Window icon and title bar
+
+Before the window is shown the UI thread sends it the exe's icon resource (ID 1) with `WM_SETICON`, loaded with `LoadImageW` at the `SM_CXSMICON` and `SM_CXICON` sizes of the window's DPI, and loads it again on `WM_DPICHANGED`. A replaced handle is destroyed. The taskbar and Alt+Tab use the same two.
+
+The title bar is dark exactly when the app theme is: the thread reads the foreground colour from `UISettings`, and sets `DWMWA_USE_IMMERSIVE_DARK_MODE` (20) when that colour is light. It reads it again on `WM_SETTINGCHANGE`, through a message posted to itself, because a broadcast is a call into the UI thread. A failed load or call leaves the icon or title bar as it was. The photo area stays black in both themes.
+
+These messages reach the thread through a procedure chained onto the XAML window's with `SetWindowLongPtrW`; the previous one is kept in the window property `XPVproc`.
 
 ### First-pass preview
 
@@ -273,6 +282,18 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 6, 7, 8 | Rejected entropy data; reading from a file; leaks |
 | 9, 10 | Mutations; separate and repeated scans |
 | 11, 12 | Cancellation; eligibility and 100 opens without a growing handle count or memory |
+
+## Evidence, 2026-12-25, window icon and title bar
+
+Windows on this machine was set to the dark app theme (`AppsUseLightTheme` 0) and 100% scaling.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | Before: no window icon, title bar pixel 243 over black content. After: 16 and 32 pixel icons, title bar pixel 32. Both check programs, re-rooted, exit 0. |
+| `EXECUTED` | Fixtures, damaged files, 12 closes, 60 early closes and closes during a slow decode behave as before. `WM_SETTINGCHANGE` sent to the app's own window puts an outside change of the attribute back. |
+| `EXECUTED` | A test build reading the other theme gives the light title bar; one at DPI 192 gives 32 and 64 pixel icons; one that sends itself `WM_DPICHANGED` for DPI 144 gets 24 and 48. |
+| `MEASURED` | Median of 16 alternating runs, warm file cache, CPU load 23 to 66%: picture visible 253.5 and 249.5 ms (small photo, before and after), 261.0 and 254.3 ms (medium). This script's figures are not comparable to the other sections'. |
+| `NOT RUN` | A real theme or scale change, a second monitor, the icon as seen in the taskbar and Alt+Tab. |
 
 ## Evidence, 2026-12-25, startup
 

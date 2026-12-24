@@ -402,3 +402,24 @@ XPV previous build against this one, screenshot method, medians of 4 rounds:
 | `NOT RUN` | A cold start after a reboot, a second monitor, other display scaling, touch and pen. |
 
 An empty WinUI 3 window from XAX showed its content at about 150 ms on a busy PC, so the 100 ms target looks out of reach for a cold start. The owner accepts 150 ms unless a resident process, now being prototyped outside the repository, proves worthwhile.
+
+### Window icon and title bar theme
+
+`transactions/xpv-winui-icon.batch` follows `xpv-winui-startup.batch` and gives the current `graph/XPV-winui.xax`. The window now shows XPV's icon instead of the generic one, and its title bar follows the Windows app theme.
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV-winui.xax` | SHA-256 `d2393f85ef653da23e744173885f493534a6f4d56585274134faef6170a284e6` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `f0c4f036930499ec7864f5d7bc8b48ac4b8eb437bb8cae3a3193859a3d5694b2` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay and build gave the same graph and executable. Both check programs exit 0. The icon and dark title bar were checked in a screenshot. |
+| `EXECUTED` | F11 and Esc, 40 closes on first sight and 30 closes from 0 to 1160 ms exited 0. |
+| `MEASURED` | First picture before and after, medians of 10 alternating runs at about 65% CPU load: 218 and 215 ms at 8.7 MP, 213 and 208 ms at 49.5 MP. Startup is not slower. |
+| `NOT RUN` | A real theme or scale change, a second monitor, and a visual check of the taskbar and Alt+Tab icons. |
+
+### Owner decisions, 2026-12-25
+
+- A spare process that waits with a hidden window becomes part of the WinUI build. It is on by default if no UI bug is found, with an option to turn it off. There is no autostart.
+- The change from preview to sharp picture must be almost impossible to notice.
