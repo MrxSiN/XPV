@@ -1,0 +1,2 @@
+Switching passed: active worker canceled, intermediate selection coalesced, only the 48x32 JPEG published.
+Shutdown passed: system Close arrived during decode, and the worker and directory were gone at Closed.

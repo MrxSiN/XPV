@@ -1,0 +1,136 @@
+# XAX Photos handoff
+
+## State
+
+The active XAX checkout is the sibling `XAX` directory. The pin is `e1920f9b5898ff4da6e574c735a54e2585ae8ee9`, seed release 0059. Upstream startup and delegate work is outside this increment. [Toolchain pin](../xax-toolchain.json)
+
+| Checkpoint | Canonical root CID |
+| --- | --- |
+| Core checks | `9756b561954bd44024ba613deb2e941888d12da2f8ecb46fc5adbd435359f034` |
+| Original WIC checks | `1cc573f8fb8a4fba3f4405189440e96f5cfae9ee47d835356c59afdb1b42ec93` |
+| File acquisition and metadata transaction | `7332aa1450a2034224eaccc786ab8a2addfa5f100f4dcb0e01e9f6c4b9ded046` |
+| Launcher and shared branch point | `1963154b7bc743577ccb005a9af929c4b73f7ec900911abcd1f9385e95d17cd5` |
+| File tests and worker result reader | `ea5c5a46712b40a1d9e935344286bcf54956121f2aa2f4bab99f77eb85e41245` |
+| Viewer queue | `05738519b01ec853e821a2d6dc8d37e8b1b39d8d8b782f7eba60c3b5075fe7bb` |
+| WinUI bitmap staging | `7cec0b80811128a83c4c23eb8d4642b32394b8193ce25d99d83feaed6edde1eb` |
+| Worker and WinUI control binding | `8138e2c71f04948d41c20203f3d26723c391b181068634d1feb10013747cb5ae` |
+| Viewer checks before EXIF display | `bab25d48f831e874a89f9d0c4cefc146bf460eac8522e04f73f96d9f75890679` |
+| EXIF display transforms and geometry checks | `9259b90cea1e0462ff6524f08b8a2bfd3133a9055da2bb8909b0554d4d76d508` |
+| Viewer host with memory response | `b69f6ebd8dcd51c23e9d686106d40a04fc41d4aba3d81f29917137663e4a49d8` |
+| Background process entry | `06893be8a67a33bf96fbcd107c4ff407609b2075f64344202f1a1501f4a244b5` |
+
+`verify.ps1` replayed sixteen transactions and reproduced all six canonical stores on Windows 11 x64 build 26300. The worker entry branches from the launcher checkpoint. The viewer host extends the oriented viewer checks with a generation-checked, in-memory response opener. The x64 app, viewer DLL and worker built and passed the photo-opening smoke run below. [Viewer host graph](../graph/photo-viewer-host.xax) · [Worker graph](../graph/photo-decode-worker.xax)
+
+The pinned seed verified two independent materializations of the DLL build snapshot. Both produced root `805f7b1eb6b27a8c07acf3cd14a65ee141ea326c7fc81a87192e93d5dbdb3227` and SHA-256 `38541099869eb0d70738723f53df503272d7f640ba6b43cf31e23040e770305f`. The ten managed imports matched their manifest signatures. NuGet restore succeeded and the C# and XML parsed without errors. [DLL snapshot tooling](../new-viewer-request.py)
+
+## Photo-opening milestone
+
+The unpackaged x64 WinUI shell implements **Open photo** and accepts one photo path on the command line. The Windows App SDK projection owns startup, the picker, and the window and dispatcher events. The host queries the displayed control for its SDK-defined `IImage` interface. The pinned native XAX DLL owns the selection queue, worker monitoring, response validation, bitmap upload and final `Image.Source` assignment.
+
+The dispatcher polls the worker without waiting. A background task copies the response into bounded memory, then the XAML thread adopts an in-memory `IStream` and uploads bounded batches. Only the current generation can publish. The host retires stale output, closes the staged frame, waits for cleanup and acknowledges the exact retired generation. During window close it invalidates selection, terminates an active worker via its owned handle and polls until retirement.
+
+The XAX upload applies all eight source EXIF orientations while converting straight RGBA to premultiplied BGRA. Orientations 5–8 exchange the width and height. The orientation transaction includes 48 expected destination offsets for a non-square 3×2 frame. The worker protocol still carries raw pixel order and orientation metadata. [WinUI host and build boundary](viewer.md#winui-host)
+
+## Windows x64 build and smoke run
+
+Built the native viewer DLL and worker with XAX seed 0059. Built the SDK host with `dotnet build ./app/PhotosX.csproj -c Debug --nologo` using .NET SDK 10.0.402 and Windows App Runtime 1.8 x64 package `8000.994.2142.0`. Fixed compiler warning CS9191 by passing the `IImage` IID with `in` to `Marshal.QueryInterface`. The final build reported zero warnings and zero errors. [Build commands](viewer.md#winui-host)
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `PhotosX.exe` app host | `540aa2873647a600702528249081091a7993416a2e11ceeced448cb017139c8a` |
+| `PhotosX.dll` managed app | `49e8849e595b217da84c1ba81c96406bc57af11e3e9786112c60addebe4f3c9a` |
+| `PhotosXViewer.dll` | `10dd67571f5ab368f57d8f5275015ab437cef4910d2267f934f1821984516b6b` |
+| `PhotosXWorker.exe` | `6075d778bff174aca46cee3c12aac0df4495bee902b6d3894f295484b03dbb70` |
+| `PhotosXViewerChecks.exe` | `e90f38ec0625b22a43fecff9926c901e214cf2550a012337ac3af6954e775d95` |
+
+The runnable app and its dependencies are in `app/bin/Debug/net10.0-windows10.0.26100.0/win-x64`. The native build artifacts and provenance are in `out/photosx-native`.
+
+| Fixture | Live WinUI result |
+| --- | --- |
+| `rgba-2x2.png` | The command line and picker both displayed the square image with its expected alpha compositing. |
+| `orientation-6.tiff` | The command line and picker both displayed the expected 3×2 landscape orientation from the 2×3 source. The brightest corner was at bottom left and the darkest at top right, consistent with a clockwise quarter turn. |
+| `wide-1021x2.bmp` | The command line and picker both displayed the repeating ramp in a narrow strip at its 1021:2 aspect ratio. |
+
+Selected TIFF, BMP and PNG successively in the same window and observed each replacement. Picker cancellation preserved the previous image. Closed two idle test windows normally and observed no running worker or remaining `frame.pxr8` file after the runs.
+
+The viewer check executable exited 0 from the project root. The worker harness passed its exact TIFF and BMP payload comparisons, Unicode paths, malformed input and protection of an existing output. Live rendering was visually inspected. [Worker harness](../tests/worker-runtime.ps1) · [Acceptance matrix](verification.md)
+
+## JPEG and worker lifetime
+
+The picker accepts `.jpg`, `.jpeg`, `.jpe` and `.jfif`. The 32×48 JPEG fixture has EXIF orientation 6. The worker harness verified the JPEG container, raw dimensions, sample colors and alpha. Both opening paths displayed the expected six swatches in a 48×32 image. [JPEG fixture](../tests/fixtures/orientation-6.jpg)
+
+The dispatcher now clears the displayed bitmap when it accepts a replacement selection and cancels an obsolete active worker. It waits for the process handle to signal and for private directory cleanup before acknowledging retirement. A retired response read checks cancellation between 256 KiB reads. Presentation checks for a newly requested path or shutdown before setting the source.
+
+The opt-in lifecycle checks passed three runs on Windows 11 x64. A 4096×4096 progressive JPEG took about 1.9 seconds in an uninterrupted worker probe. The checks replaced it during active decode and during staged bitmap upload, then sent the system Close command while a real worker was active. Only the intended frames reached `Image.Source`. Canceled workers exited with 1223, and their private directories were deleted before retirement or window teardown. No worker process or `frame.pxr8` file remained. `verify.ps1`, the viewer check executable and the extended worker harness passed again. [Lifecycle test and reproduction](verification.md#viewer-lifecycle-regression)
+
+The app embeds a seven-size ICO and sets it on the WinUI window. The final Debug app built with zero warnings and zero errors. [Icon preview](../app/Assets/PhotosX.png) · [ICO](../app/Assets/PhotosX.ico)
+
+| JPEG lifecycle milestone artifact | SHA-256 |
+| --- | --- |
+| `PhotosX.exe` | `c4e4f8506b9551b07a273be31831ad956e5fd2b02cfc0c47d4db01a2b2aa6cb6` |
+| `PhotosX.dll` | `29660366946e90fc07029b23b9bbe049e5798b2dd0c5a2129e006abfe03a682d` |
+| `PhotosX.ico` | `e28d40c19f279bddee88e66627d6fa60713b69a3bd16e30f58d8c927032feb5e` |
+
+## Large JPEG opening and latency
+
+The 11,820×16,716 user JPEG is progressive. Its full RGBA payload would require 754 MiB, so the original 64 MiB XAX worker returned `0x88982F51`. JPEG display now decodes and scales off the XAML thread through PhotoSauce's libjpeg-turbo plugin, pinned at `3.2.0-preview1`. The bitmap is capped at 2048 pixels on its longest side and EXIF orientation is applied before display. For large JPEG files the app can show a Windows-cached or embedded thumbnail while the scaled bitmap is being decoded. The four most recent JPEG bitmaps are cached in memory by path, file length and last-write time. Unhandled JPEG inputs fall back to the XAX worker. [JPEG plugin](https://www.nuget.org/packages/PhotoSauce.NativeCodecs.Libjpeg/3.2.0-preview1) · [Windows thumbnail options](https://learn.microsoft.com/en-us/uwp/api/windows.storage.fileproperties.thumbnailoptions)
+
+Three x64 Release WinUI runs on the supplied JPEG assigned the first image source in 106–179 ms with a Windows thumbnail available, assigned the 1448×2048 scaled source in 1.24–1.52 seconds, and reopened it from the app cache in 2–3 ms. These durations start at the open request and end at image-source assignment. A large first open without a thumbnail waits for the scaled decode. The normal Release app opened the supplied JPEG. The EXIF JPEG fixture, worker harness, viewer checks, graph replay, and live replacement and shutdown checks passed. [JPEG test and reproduction](verification.md#jpeg-opening-latency)
+
+## Runtime acceptance and viewer controls
+
+Terra built and ran the two x64 WIC checks and verified seven injected COM failures using the pinned viewer DLL and instrumented interfaces. Luna added exact BGRA8 comparisons for the PNG's native bitmap and WinUI composite over black and white and for the orientation-6 TIFF. Both harnesses passed on Windows 11 Pro x64 build 26300. [Viewer runtime evidence](verification.md#viewer-runtime-checks)
+
+Job-directory creation now runs off the dispatcher. A stale preparation is removed before another native worker starts. Tests passed for selection during delayed creation, failure to create a directory, and a real sharing violation that deferred retirement until cleanup could retry. The lifecycle, worker and graph checks also passed. [I/O log](../out/photosx-tests/continuation-io.log) · [Lifecycle log](../out/photosx-tests/continuation-lifecycle.log)
+
+The SDK shell now offers a top-level folder list and uses the selected photo's directory for filename-ordered navigation. Left and Right and the Previous and Next buttons share the existing open pipeline and stop at folder boundaries. The viewport supports zoom in, zoom out and Fit. The harness verified list refresh, empty-folder state, both navigation paths, and fit on photo changes. [Controls](viewer.md#folder-navigation-and-zoom) · [Runtime log](../out/photosx-tests/continuation-viewer-controls.log)
+
+The portable x64 Release build opened the TIFF from the command line, enabled Next and exited cleanly. The 48×32 orientation-6 JPEG test logged source-assignment and cache-reopen timings separately. Full performance benchmarks and signed installation remain pending. [Portable build](../out/photosx-portable) · [Portable smoke log](../out/photosx-tests/portable-smoke.log) · [JPEG timings](../out/photosx-tests/continuation-jpeg.log)
+
+## Folder thumbnails
+
+The folder list now loads previews for realized rows with three concurrent requests. Terra verified Windows thumbnail-provider behavior and identified that the TIFF fixture needs EXIF-aware decoding for its 3×2 thumbnail. Luna extended the live controls check to verify that the highlighted decoded thumbnail follows Left and Right. The x64 run also verified that the gallery scrolls an offscreen selection into view without reusing another photo's preview. The portable Release build passed its TIFF launch and clean-exit smoke test. [Implementation](../app/ViewerWindow.Thumbnails.cs) · [Gallery log](../out/photosx-tests/thumbnail-check/gallery.log) · [Portable smoke log](../out/photosx-tests/thumbnail-check/portable-smoke.log)
+
+## Photo context menu
+
+The displayed photo now has a WinUI context menu with clipboard, copy, edit, resize, delete and Windows integration commands. Terra implemented original-format copy, rotate, flip and aspect-locked PNG resizing. Luna implemented the system app chooser, share sheet, desktop background and lock screen. [Photo commands](viewer.md#photo-context-menu)
+
+The runtime check exercised the attached WinUI menu, verified clipboard data without modifying the user clipboard, canceled Delete, and confirmed that commands target the currently displayed photo. A disposable PNG was recycled and restored through the Windows shell. The export checks compared the original-format copy byte for byte, validated rotated and flipped TIFF pixels in the PNG outputs, and checked resized dimensions. The portable Release build opened and canceled Edit, Resize image and Save as from the menu. [Commands log](../out/photosx-tests/photo-commands-check/photo-commands.log) · [Recycle Bin log](../out/photosx-tests/photo-commands-check/recycle.log) · [Portable smoke log](../out/photosx-tests/photo-commands-check/portable-smoke.log)
+
+## WinUI 3 layout
+
+The WinUI 3 refresh uses the native TitleBar, Mica, themed surface and thumbnail cards, a viewer footer, and themed Edit and Resize dialogs. The gallery docks below the viewer at compact widths and retains its selected thumbnail. Terra verified the expanded native flyout with Copy, Edit, Share and Delete on the top row. Luna refreshed the gallery, including its loading and empty states. The portable x64 Release check confirmed the row placement and clean exit. [Viewer layout](viewer.md#folder-navigation-and-zoom) · [Controls log](../out/photosx-tests/fluent-check/viewer-controls.log) · [Menu log](../out/photosx-tests/fluent-check/photo-commands.log) · [Portable smoke log](../out/photosx-tests/fluent-check/portable-smoke.log)
+
+## Decisions and contracts
+
+- Use a seekable `IStream` as the core WIC input. A file adapter opens a bounded UTF-16 path read-only with write sharing denied. It releases the stream after decode. A direct stream caller owns COM initialization and its input reference.
+- Use SDK-derived Win64 imports and COM slots with an initialized borrowed 4096-byte view. Check the caller budget and WIC's 32-bit transfer limit before eager pixel materialization. Expose an owned RGBA8 `IWICBitmap` through the descriptor and use a separate scratch page for bounded tile copies.
+- Keep COM interface references as checked-at-use foreign handles. The result descriptor and explicit `wic_close_rgba8` carry the application-level ownership rule. The XAX verifier tracks the borrowed memory and effects. Windows COM reference-count behavior must be validated at runtime.
+- Keep raw decoded pixel order and straight-alpha SDR. Read the frame count and container ID from the decoder. Read JPEG/TIFF EXIF orientation from the frame's query reader, validate `VT_UI2` and range, and clear each result variant. ICC profiles, other EXIF fields, animation timing and encoder integration are separate work.
+- Use a transient native child process for background decoding. Release 0059 documents `win64-c-effect` callbacks with leading non-memory effects only. A verified callback-local memory-authority and shared job-data path remains outstanding. The process has its own COM apartment and XAX-owned view. The viewer queue polls with zero timeout and rejects stale generations. The host owns private directory creation and cleanup, scheduling, and dispatcher integration. [Background contracts](background-decoding.md) · [XAX thread model issue](https://github.com/MrxSiN/XAX/issues/350)
+- The worker currently reads frame zero with a 64 MiB decoded RGBA ceiling. It writes straight RGBA8 and metadata without sharing COM interfaces across processes. Paths, headers and I/O lengths are bounded. The output is created exclusively, and the worker marks a failed partial result for deletion where supported.
+- Use deterministic PNG, orientation-6 TIFF and JPEG, and wide BMP fixtures. The TIFF and JPEG tests cover raw pixel mapping through orientation metadata. The BMP exercises the worker's boundaries between multiple horizontal chunks. The viewer executable and worker harness passed on native Windows x64. [Worker harness](../tests/worker-runtime.ps1)
+- Keep one replaceable pending selection and at most one active, ready or retired job. Create job directories only when starting a selection. Use exact-generation acknowledgement after cleanup before reusing the job slot. Closing the selection invalidates active output and drops pending work. Draining an active process is the host's shutdown responsibility.
+- The SDK shell owns the `Image`. It lends a queried `IImage` reference and distinct initialized queue and frame pages to the viewer exports. The XAML dispatcher serializes page access. The legacy file-backed graph opener and the app's memory opener share validation logic in the host graph. App upload slices read from memory on the dispatcher. [Viewer contracts](viewer.md)
+
+## WinUI 3 upstream work
+
+The SDK shell supplies application startup and event handling for the photo-opening milestone. Native XAX WinRT delegate authoring and registration remain upstream work. [Issue #474](https://github.com/MrxSiN/XAX/issues/474)
+
+Read-only metadata inspection used `Microsoft.UI.Xaml.winmd` from the installed x64 Windows App Runtime 1.8 package `8000.994.2142.0` and the Windows SDK `IBuffer` and `IBufferByteAccess` headers. The restored Windows App SDK 1.8.11 package contains a byte-identical `Microsoft.UI.Xaml.winmd`. The [viewer ABI table](viewer.md#abi-evidence) records the metadata hash, default interfaces, IIDs and method slots.
+
+## Large-photo and GPU roadmap
+
+The goal is a fast first preview and responsive Left and Right navigation in folders with thousands of high-resolution photos. The current viewer already has scaled JPEG decoding, a small decoded JPEG cache, and a virtualized gallery that loads thumbnails for realized rows. The native path uses a transient WIC process and staged `WriteableBitmap` upload. Use the current x64 Release for comparison. Windows **Open with** resolves this executable and opened a TIFF through the registration. [Release executable](../out/photosx-release/PhotosX.exe) · [Shell verification](../out/photosx-openwith-backup/shell-verification.log) · [JPEG baseline](#large-jpeg-opening-and-latency)
+
+1. **Measure cold opening and navigation separately.** Time first visible preview, screen-sized frame, and arrow key to the next visible photo. Record file read, codec decode, bitmap upload, and presentation separately so `Image.Source` assignment and visible presentation can be compared. Use cold and warm caches, a folder of at least 1,000 photos, and a mix of large baseline and progressive JPEGs and native-worker formats. Report median and p95 alongside peak CPU memory, GPU memory, and any input stalls. [Current timing harness](verification.md#jpeg-opening-latency) · [Benchmark methodology](verification.md#performance-methodology)
+2. **Make previews and adjacent photos fast first.** Show a cached, embedded, or quick preview while a display-sized decode runs. Keep the displayed image visible until a preview for the latest selection is ready. Prefetch the next and previous previews with a bounded background queue, prioritize the direction of travel, and cancel obsolete work on rapid navigation, folder changes, or close. Give interactive opens priority over prefetch and gallery work. Key cache entries by path, source revision, and preview size. Bound decoded cache bytes and concurrent reads and decodes. Start with the existing JPEG path, then measure and extend the native worker path where it helps. [JPEG host](../app/ViewerWindow.Jpeg.cs) · [Viewer queue and presentation](viewer.md#queue-and-job-ownership)
+3. **Prototype GPU presentation when measurements show a benefit.** Use Direct2D or Direct3D through a WinUI 3 `SwapChainPanel` for pixel conversion, scaling, zoom, pan, and transitions. Use display-sized textures at Fit and load only the high-resolution tiles needed for the current viewport at higher zoom, within a GPU memory budget. The 11,820×16,716 fixture needs about 754 MiB for a single full-resolution RGBA copy. Keep the existing presentation path available for unsupported adapters or graphics-device loss. Treat GPU-assisted codec decode as a separate experiment because it depends on the format and hardware. [WinUI DirectX interop](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.swapchainpanel?view=windows-app-sdk-1.8) · [Direct2D GPU effects](https://learn.microsoft.com/en-us/windows/win32/direct2d/effects-overview)
+
+The first implementation increment is the timing baseline plus bounded adjacent JPEG preview prefetch. Check that rapid Left and Right navigation publishes only the latest selection, the selected thumbnail stays synchronized, changed files invalidate cached previews, and prefetch stays within the memory budget. Compare the measured transition latency before deciding whether to replace the rendering path. [Viewer controls check](../tests/viewer-controls.cs) · [Lifecycle regression](verification.md#viewer-lifecycle-regression)
+
+## Continuation
+
+1. Start with the timing baseline and adjacent JPEG preview prefetch. [Large-photo and GPU roadmap](#large-photo-and-gpu-roadmap)
+2. Extend x64 acceptance to WIC and WinUI factory fault injection, interrupted response reads, display scaling and accessibility. Complete release performance benchmarking and signed installation evidence. [Acceptance matrix](verification.md)
+3. Extend the folder gallery into an indexed library. Continue edit history and export, settings, and Windows integration against the [architecture](architecture.md). Keep toolchain and platform updates at reviewed exact pins.

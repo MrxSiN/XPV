@@ -1,0 +1,2 @@
+PASS: Portable x64 Release host loaded the CLI TIFF, enabled Next, and exited 0 after the window Close command.
+PhotosX.dll SHA-256 358EDD47CE682B72ACB206DA5E1209A822FA4B9754790378BD6124CDB0C0AC74

@@ -1,0 +1,382 @@
+R 7cec0b80811128a83c4c23eb8d4642b32394b8193ce25d99d83feaed6edde1eb
+F25
+define @winui_qi
+object 6 0xf301666f726569676e2d66756e6374696f6e2d76310777696e36342d630c636f6d3a49556e6b6e6f776e08767461626c653a30048c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52f615ad96e3f3b84a7bfab041dde4598988ff2ff45d2c382c57a507016ef60f6bed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d292b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @winui_release
+object 6 0xb301666f726569676e2d66756e6374696f6e2d76310777696e36342d630c636f6d3a49556e6b6e6f776e08767461626c653a32028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @winui_invalidate
+object 6 0xbb01666f726569676e2d66756e6374696f6e2d76310777696e36342d6314636f6d3a49577269746561626c654269746d617008767461626c653a37028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @winui_set_source
+object 6 0xd101666f726569676e2d66756e6374696f6e2d76310777696e36342d630a636f6d3a49496d61676508767461626c653a37038c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @viewer_open_ready
+(T1,T1,T2,T3,T4,T2,T3,T4)->(T0,T2,T3,T4,T2,T3,T4)
+B0(P0:T1,P1:T1,P2:T2,P3:T3,P4:T4,P5:T2,P6:T3,P7:T4)
+N0 call.direct entity=F8 P0 P2 P3 P4 -> T0,T2,T3,T4
+N1 constant 0 -> T0
+N2 int.compare N0 N1 -> T5 [1]
+cbr N2 B1(N0.R1,N0.R2,N0.R3,P5,P6,P7) B3(N0,N0.R1,N0.R2,N0.R3,P5,P6,P7)
+B1(P8:T2,P9:T3,P10:T4,P11:T2,P12:T3,P13:T4)
+N3 call.direct entity=F23 P1 P11 P12 P13 -> T0,T2,T3,T4
+N4 constant 0 -> T0
+N5 int.compare N3 N4 -> T5 [1]
+cbr N5 B2(P8,P9,P10,N3.R1,N3.R2,N3.R3) B3(N3,P8,P9,P10,N3.R1,N3.R2,N3.R3)
+B2(P14:T2,P15:T3,P16:T4,P17:T2,P18:T3,P19:T4)
+N6 constant 72 -> T0
+N7 checked.store.bits.le P17 N6 P0 P19 -> T4 [8,1]
+N8 constant 0 -> T0
+ret N8 P14 P15 P16 P17 P18 N7
+B3(P20:T0,P21:T2,P22:T3,P23:T4,P24:T2,P25:T3,P26:T4)
+ret P20 P21 P22 P23 P24 P25 P26
+T0 bits32
+T1 bits64
+T2 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T3 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T4 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T5 bits1
+T6 form2 f615ad96e3f3b84a7bfab041dde4598988ff2ff45d2c382c57a507016ef60f6b
+T7 bits16
+end
+member @viewer_open_ready
+define @viewer_upload_ready
+(T1,T2,T3,T4,T2,T3,T4)->(T0,T2,T3,T4,T2,T3,T4)
+B0(P0:T1,P1:T2,P2:T3,P3:T4,P4:T2,P5:T3,P6:T4)
+N0 call.direct entity=F8 P0 P1 P2 P3 -> T0,T2,T3,T4
+N1 constant 0 -> T0
+N2 int.compare N0 N1 -> T5 [1]
+cbr N2 B1(N0.R1,N0.R2,N0.R3,P4,P5,P6) B2(N0,N0.R1,N0.R2,N0.R3,P4,P5,P6)
+B1(P7:T2,P8:T3,P9:T4,P10:T2,P11:T3,P12:T4)
+N3 call.direct entity=F16 P0 P10 P11 P12 -> T0,T2,T3,T4
+ret N3 P7 P8 P9 N3.R1 N3.R2 N3.R3
+B2(P13:T0,P14:T2,P15:T3,P16:T4,P17:T2,P18:T3,P19:T4)
+ret P13 P14 P15 P16 P17 P18 P19
+T0 bits32
+T1 bits64
+T2 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T3 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T4 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T5 bits1
+T6 form2 f615ad96e3f3b84a7bfab041dde4598988ff2ff45d2c382c57a507016ef60f6b
+T7 bits16
+end
+member @viewer_upload_ready
+define @viewer_present_ready
+(T1,T2,T3,T4,T2,T3,T4)->(T0,T2,T3,T4,T2,T3,T4)
+B0(P0:T1,P1:T2,P2:T3,P3:T4,P4:T2,P5:T3,P6:T4)
+N0 constant 0 -> T1
+N1 int.compare P0 N0 -> T5 [2]
+cbr N1 B2(P1,P2,P3,P4,P5,P6) B1(P1,P2,P3,P4,P5,P6)
+B1(P7:T2,P8:T3,P9:T4,P10:T2,P11:T3,P12:T4)
+N2 constant 2147942487 -> T0
+ret N2 P7 P8 P9 P10 P11 P12
+B2(P13:T2,P14:T3,P15:T4,P16:T2,P17:T3,P18:T4)
+N3 constant 80 -> T0
+N4 checked.load.bits.le P16 N3 P18 -> T1,T4 [8,1]
+N5 constant 72 -> T0
+N6 checked.load.bits.le P16 N5 N4.R1 -> T1,T4 [8,1]
+N7 constant 88 -> T0
+N8 checked.load.bits.le P16 N7 N6.R1 -> T1,T4 [8,1]
+N9 constant 8 -> T0
+N10 checked.load.bits.le P16 N9 N8.R1 -> T1,T4 [8,1]
+N11 constant 120 -> T0
+N12 checked.load.bits.le P16 N11 N10.R1 -> T1,T4 [8,1]
+N13 constant 36 -> T0
+N14 checked.load.bits.le P16 N13 N12.R1 -> T0,T4 [4,1]
+N15 int.zero.extend N14 -> T1
+N16 constant 0 -> T1
+N17 int.compare N8 N16 -> T5 [2]
+N18 int.compare N6 N4 -> T5 [1]
+N19 bit.and N17 N18 -> T5
+N20 constant 0 -> T1
+N21 int.compare N10 N20 -> T5 [1]
+N22 int.compare N12 N15 -> T5 [1]
+N23 bit.and N21 N22 -> T5
+N24 constant 0 -> T1
+N25 int.compare N15 N24 -> T5 [2]
+N26 bit.and N23 N25 -> T5
+N27 bit.and N19 N26 -> T5
+cbr N27 B4(P13,P14,P15,P16,P17,N14.R1) B3(P13,P14,P15,P16,P17,N14.R1)
+B3(P19:T2,P20:T3,P21:T4,P22:T2,P23:T3,P24:T4)
+N28 constant 1 -> T0
+ret N28 P19 P20 P21 P22 P23 P24
+B4(P25:T2,P26:T3,P27:T4,P28:T2,P29:T3,P30:T4)
+N29 call.direct entity=F8 N4 P25 P26 P27 -> T0,T2,T3,T4
+N30 constant 0 -> T0
+N31 int.compare N29 N30 -> T5 [1]
+cbr N31 B5(N29.R1,N29.R2,N29.R3,P28,P29,P30) B11(N29,N29.R1,N29.R2,N29.R3,P28,P29,P30)
+B5(P31:T2,P32:T3,P33:T4,P34:T2,P35:T3,P36:T4)
+N32 constant 6190715374927886582 -> T1
+N33 constant 384 -> T0
+N34 checked.store.bits.le P34 N33 N32 P36 -> T4 [8,1]
+N35 constant 6989546017847287451 -> T1
+N36 constant 392 -> T0
+N37 checked.store.bits.le P34 N36 N35 N34 -> T4 [8,1]
+N38 constant 0 -> T1
+N39 constant 408 -> T0
+N40 checked.store.bits.le P34 N39 N38 N37 -> T4 [8,1]
+N41 address.offset P34 -> T2 [384]
+N42 pointer.cast N41 -> T6
+N43 address.offset P34 -> T2 [408]
+N44 call.foreign entity=@winui_qi N8 N42 N43 N40 -> T0,T4
+N45 constant 0 -> T0
+N46 int.compare N44 N45 -> T5 [10]
+cbr N46 B6(P31,P32,P33,P34,P35,N44.R1) B11(N44,P31,P32,P33,P34,P35,N44.R1)
+B6(P37:T2,P38:T3,P39:T4,P40:T2,P41:T3,P42:T4)
+N47 constant 408 -> T0
+N48 checked.load.bits.le P40 N47 P42 -> T1,T4 [8,1]
+N49 constant 408 -> T0
+N50 checked.store.bits.le P40 N49 N38 N48.R1 -> T4 [8,1]
+N51 constant 0 -> T1
+N52 int.compare N48 N51 -> T5 [2]
+N53 constant 2147549183 -> T0
+cbr N52 B7(P37,P38,P39,P40,P41,N50) B11(N53,P37,P38,P39,P40,P41,N50)
+B7(P43:T2,P44:T3,P45:T4,P46:T2,P47:T3,P48:T4)
+N54 call.foreign entity=@winui_invalidate N8 P48 -> T0,T4
+N55 constant 0 -> T0
+N56 int.compare N54 N55 -> T5 [10]
+cbr N56 B8(P43,P44,P45,P46,P47,N54.R1) B9(N54,P43,P44,P45,P46,P47,N54.R1)
+B8(P49:T2,P50:T3,P51:T4,P52:T2,P53:T3,P54:T4)
+N57 call.foreign entity=@winui_set_source P0 N48 P54 -> T0,T4
+br B9(N57,P49,P50,P51,P52,P53,N57.R1)
+B9(P55:T0,P56:T2,P57:T3,P58:T4,P59:T2,P60:T3,P61:T4)
+N58 call.foreign entity=@winui_release N48 P61 -> T0,T4
+N59 constant 0 -> T0
+N60 int.compare P55 N59 -> T5 [10]
+cbr N60 B10(P56,P57,P58,P59,P60,N58.R1) B11(P55,P56,P57,P58,P59,P60,N58.R1)
+B10(P62:T2,P63:T3,P64:T4,P65:T2,P66:T3,P67:T4)
+N61 call.direct entity=F19 N4 P62 P63 P64 -> T0,T2,T3,T4
+ret N61 N61.R1 N61.R2 N61.R3 P65 P66 P67
+B11(P68:T0,P69:T2,P70:T3,P71:T4,P72:T2,P73:T3,P74:T4)
+ret P68 P69 P70 P71 P72 P73 P74
+T0 bits32
+T1 bits64
+T2 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T3 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T4 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T5 bits1
+T6 form2 f615ad96e3f3b84a7bfab041dde4598988ff2ff45d2c382c57a507016ef60f6b
+T7 bits16
+end
+member @viewer_present_ready
+define @image_create_hstring
+object 6 0xfd01666f726569676e2d66756e6374696f6e2d76310777696e36342d630b636f6d626173652e646c6c1357696e646f7773437265617465537472696e6704f615ad96e3f3b84a7bfab041dde4598988ff2ff45d2c382c57a507016ef60f6b70bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6ced7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d292b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @image_delete_hstring
+object 6 0xbd01666f726569676e2d66756e6374696f6e2d76310777696e36342d630b636f6d626173652e646c6c1357696e646f777344656c657465537472696e67028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @activate_image
+object 6 0xdc01666f726569676e2d66756e6374696f6e2d76310777696e36342d630b636f6d626173652e646c6c12526f4163746976617465496e7374616e6365038c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d292b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @set_uniform_stretch
+object 6 0xd101666f726569676e2d66756e6374696f6e2d76310777696e36342d630a636f6d3a49496d61676508767461626c653a39038c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @set_window_content
+object 6 0xd201666f726569676e2d66756e6374696f6e2d76310777696e36342d630b636f6d3a4957696e646f7708767461626c653a39038c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @viewer_create_image
+(T2,T3,T4)->(T0,T2,T3,T4)
+B0(P0:T2,P1:T3,P2:T4)
+N0 constant 0 -> T0
+N1 checked.load.bits.le P0 N0 P2 -> T1,T4 [8,1]
+N2 constant 0 -> T1
+N3 int.compare N1 N2 -> T5 [2]
+cbr N3 B1(P0,P1,N1.R1) B2(P0,P1,N1.R1)
+B1(P3:T2,P4:T3,P5:T4)
+N4 constant 2147942487 -> T0
+ret N4 P3 P4 P5
+B2(P6:T2,P7:T3,P8:T4)
+N5 constant 32088572553658445 -> T1
+N6 constant 128 -> T0
+N7 checked.store.bits.le P6 N6 N5 P8 -> T4 [8,1]
+N8 constant 28710924373393519 -> T1
+N9 constant 136 -> T0
+N10 checked.store.bits.le P6 N9 N8 N7 -> T4 [8,1]
+N11 constant 20548038375112820 -> T1
+N12 constant 144 -> T0
+N13 checked.store.bits.le P6 N12 N11 N10 -> T4 [8,1]
+N14 constant 30681189079056430 -> T1
+N15 constant 152 -> T0
+N16 checked.store.bits.le P6 N15 N14 N13 -> T4 [8,1]
+N17 constant 31244010180706412 -> T1
+N18 constant 160 -> T0
+N19 checked.store.bits.le P6 N18 N17 N16 -> T4 [8,1]
+N20 constant 31244212048756846 -> T1
+N21 constant 168 -> T0
+N22 checked.store.bits.le P6 N21 N20 N19 -> T4 [8,1]
+N23 constant 20547870875910252 -> T1
+N24 constant 176 -> T0
+N25 checked.store.bits.le P6 N24 N23 N22 -> T4 [8,1]
+N26 constant 28429415035764845 -> T1
+N27 constant 184 -> T0
+N28 checked.store.bits.le P6 N27 N26 N25 -> T4 [8,1]
+N29 constant 6026210880638500237 -> T1
+N30 constant 256 -> T0
+N31 checked.store.bits.le P6 N30 N29 N28 -> T4 [8,1]
+N32 constant 12350371108740535714 -> T1
+N33 constant 264 -> T0
+N34 checked.store.bits.le P6 N33 N32 N31 -> T4 [8,1]
+N35 constant 0 -> T1
+N36 constant 272 -> T0
+N37 checked.store.bits.le P6 N36 N35 N34 -> T4 [8,1]
+N38 constant 280 -> T0
+N39 checked.store.bits.le P6 N38 N35 N37 -> T4 [8,1]
+N40 constant 288 -> T0
+N41 checked.store.bits.le P6 N40 N35 N39 -> T4 [8,1]
+N42 address.offset P6 -> T2 [128]
+N43 pointer.cast N42 -> T6
+N44 constant 32 -> T0
+N45 address.offset P6 -> T2 [272]
+N46 call.foreign entity=@image_create_hstring N43 N44 N45 N41 -> T0,T4
+N47 constant 0 -> T0
+N48 int.compare N46 N47 -> T5 [10]
+cbr N48 B3(P6,P7,N46.R1) B10(N46,P6,P7,N46.R1)
+B3(P9:T2,P10:T3,P11:T4)
+N49 constant 272 -> T0
+N50 checked.load.bits.le P9 N49 P11 -> T1,T4 [8,1]
+N51 address.offset P9 -> T2 [280]
+N52 call.foreign entity=@activate_image N50 N51 N50.R1 -> T0,T4
+N53 call.foreign entity=@image_delete_hstring N50 N52.R1 -> T0,T4
+N54 constant 0 -> T0
+N55 int.compare N52 N54 -> T5 [10]
+cbr N55 B4(P9,P10,N53.R1) B10(N52,P9,P10,N53.R1)
+B4(P12:T2,P13:T3,P14:T4)
+N56 constant 280 -> T0
+N57 checked.load.bits.le P12 N56 P14 -> T1,T4 [8,1]
+N58 constant 0 -> T1
+N59 int.compare N57 N58 -> T5 [2]
+N60 constant 2147549183 -> T0
+cbr N59 B5(P12,P13,N57.R1) B10(N60,P12,P13,N57.R1)
+B5(P15:T2,P16:T3,P17:T4)
+N61 address.offset P15 -> T2 [256]
+N62 pointer.cast N61 -> T6
+N63 address.offset P15 -> T2 [288]
+N64 call.foreign entity=@winui_qi N57 N62 N63 P17 -> T0,T4
+N65 call.foreign entity=@winui_release N57 N64.R1 -> T0,T4
+N66 constant 0 -> T0
+N67 int.compare N64 N66 -> T5 [10]
+cbr N67 B6(P15,P16,N65.R1) B10(N64,P15,P16,N65.R1)
+B6(P18:T2,P19:T3,P20:T4)
+N68 constant 288 -> T0
+N69 checked.load.bits.le P18 N68 P20 -> T1,T4 [8,1]
+N70 constant 0 -> T1
+N71 int.compare N69 N70 -> T5 [2]
+N72 constant 2147549183 -> T0
+cbr N71 B7(P18,P19,N69.R1) B10(N72,P18,P19,N69.R1)
+B7(P21:T2,P22:T3,P23:T4)
+N73 constant 2 -> T0
+N74 call.foreign entity=@set_uniform_stretch N69 N73 P23 -> T0,T4
+N75 constant 0 -> T0
+N76 int.compare N74 N75 -> T5 [10]
+cbr N76 B9(P21,P22,N74.R1) B8(P21,P22,N74.R1)
+B8(P24:T2,P25:T3,P26:T4)
+N77 call.foreign entity=@winui_release N69 P26 -> T0,T4
+br B10(N74,P24,P25,N77.R1)
+B9(P27:T2,P28:T3,P29:T4)
+N78 constant 0 -> T0
+N79 checked.store.bits.le P27 N78 N69 P29 -> T4 [8,1]
+N80 constant 0 -> T0
+br B10(N80,P27,P28,N79)
+B10(P30:T0,P31:T2,P32:T3,P33:T4)
+N81 constant 0 -> T1
+N82 constant 272 -> T0
+N83 checked.store.bits.le P31 N82 N81 P33 -> T4 [8,1]
+N84 constant 280 -> T0
+N85 checked.store.bits.le P31 N84 N81 N83 -> T4 [8,1]
+N86 constant 288 -> T0
+N87 checked.store.bits.le P31 N86 N81 N85 -> T4 [8,1]
+ret P30 P31 P32 N87
+T0 bits32
+T1 bits64
+T2 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T3 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T4 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T5 bits1
+T6 form2 f615ad96e3f3b84a7bfab041dde4598988ff2ff45d2c382c57a507016ef60f6b
+T7 bits16
+end
+member @viewer_create_image
+define @viewer_mount_image
+(T1,T2,T3,T4)->(T0,T2,T3,T4)
+B0(P0:T1,P1:T2,P2:T3,P3:T4)
+N0 constant 0 -> T0
+N1 checked.load.bits.le P1 N0 P3 -> T1,T4 [8,1]
+N2 constant 0 -> T1
+N3 int.compare P0 N2 -> T5 [2]
+N4 constant 0 -> T1
+N5 int.compare N1 N4 -> T5 [2]
+N6 bit.and N3 N5 -> T5
+N7 constant 2147942487 -> T0
+cbr N6 B1(P1,P2,N1.R1) B4(N7,P1,P2,N1.R1)
+B1(P4:T2,P5:T3,P6:T4)
+N8 constant 6698596526165332000 -> T1
+N9 constant 256 -> T0
+N10 checked.store.bits.le P4 N9 N8 P6 -> T4 [8,1]
+N11 constant 10037954828074951837 -> T1
+N12 constant 264 -> T0
+N13 checked.store.bits.le P4 N12 N11 N10 -> T4 [8,1]
+N14 constant 0 -> T1
+N15 constant 272 -> T0
+N16 checked.store.bits.le P4 N15 N14 N13 -> T4 [8,1]
+N17 address.offset P4 -> T2 [256]
+N18 pointer.cast N17 -> T6
+N19 address.offset P4 -> T2 [272]
+N20 call.foreign entity=@winui_qi N1 N18 N19 N16 -> T0,T4
+N21 constant 0 -> T0
+N22 int.compare N20 N21 -> T5 [10]
+cbr N22 B2(P4,P5,N20.R1) B4(N20,P4,P5,N20.R1)
+B2(P7:T2,P8:T3,P9:T4)
+N23 constant 272 -> T0
+N24 checked.load.bits.le P7 N23 P9 -> T1,T4 [8,1]
+N25 constant 0 -> T1
+N26 constant 272 -> T0
+N27 checked.store.bits.le P7 N26 N25 N24.R1 -> T4 [8,1]
+N28 constant 0 -> T1
+N29 int.compare N24 N28 -> T5 [2]
+N30 constant 2147549183 -> T0
+cbr N29 B3(P7,P8,N27) B4(N30,P7,P8,N27)
+B3(P10:T2,P11:T3,P12:T4)
+N31 call.foreign entity=@set_window_content P0 N24 P12 -> T0,T4
+N32 call.foreign entity=@winui_release N24 N31.R1 -> T0,T4
+br B4(N31,P10,P11,N32.R1)
+B4(P13:T0,P14:T2,P15:T3,P16:T4)
+ret P13 P14 P15 P16
+T0 bits32
+T1 bits64
+T2 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T3 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T4 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T5 bits1
+T6 form2 f615ad96e3f3b84a7bfab041dde4598988ff2ff45d2c382c57a507016ef60f6b
+T7 bits16
+end
+member @viewer_mount_image
+define @viewer_release_image
+(T2,T3,T4)->(T0,T2,T3,T4)
+B0(P0:T2,P1:T3,P2:T4)
+N0 constant 0 -> T0
+N1 checked.load.bits.le P0 N0 P2 -> T1,T4 [8,1]
+N2 constant 0 -> T1
+N3 int.compare N1 N2 -> T5 [2]
+cbr N3 B1(P0,P1,N1.R1) B2(P0,P1,N1.R1)
+B1(P3:T2,P4:T3,P5:T4)
+N4 constant 0 -> T1
+N5 constant 0 -> T0
+N6 checked.store.bits.le P3 N5 N4 P5 -> T4 [8,1]
+N7 call.foreign entity=@winui_release N1 N6 -> T0,T4
+br B2(P3,P4,N7.R1)
+B2(P6:T2,P7:T3,P8:T4)
+N8 constant 0 -> T0
+ret N8 P6 P7 P8
+T0 bits32
+T1 bits64
+T2 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T3 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T4 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T5 bits1
+T6 form2 f615ad96e3f3b84a7bfab041dde4598988ff2ff45d2c382c57a507016ef60f6b
+T7 bits16
+end
+member @viewer_release_image

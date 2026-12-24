@@ -1,0 +1,3 @@
+Switching passed: active worker canceled, intermediate selection coalesced, only the 48x32 JPEG published.
+Upload replacement passed: the staged JPEG never published and its directory was removed.
+Shutdown passed: system Close arrived during decode, and the worker and directory were gone at Closed.

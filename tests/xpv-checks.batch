@@ -1,0 +1,795 @@
+R 2f4fc21309d58075caf41c276ed7ff67a19f3290c6dd1a7ef940bf28cd3d74d6
+F15
+define @worker_init_apartment
+object 6 0xd601666f726569676e2d66756e6374696f6e2d76310777696e36342d63096f6c6533322e646c6c0e436f496e697469616c697a654578038c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @worker_alloc_view
+object 6 0xbf02666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0c5669727475616c416c6c6f63058c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c70bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a03ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29933b152d7a3ae1cbd182fd6ece7825ad5a2536c7395b404382763b99acb948332b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0101010001802001
+end
+define @worker_free_view
+object 6 0x9902666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0b5669727475616c4672656505ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d298c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a020003
+end
+define @worker_leave_apartment
+object 6 0x76666f726569676e2d66756e6374696f6e2d76310777696e36342d63096f6c6533322e646c6c0e436f556e696e697469616c697a6501ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b01ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @xpv_get_command_line
+object 6 0x9a01666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0f476574436f6d6d616e644c696e6557012b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_local_free
+object 6 0xb401666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c094c6f63616c46726565028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_split_command_line
+object 6 0xdc01666f726569676e2d66756e6374696f6e2d76310777696e36342d630b7368656c6c33322e646c6c12436f6d6d616e644c696e65546f4172677657038c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d292b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_move_memory
+object 6 0xd801666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0d52746c4d6f76654d656d6f727904ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d298c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a012b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_to_address
+object 6 0xd801666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0d52746c4d6f76654d656d6f7279048c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d298c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a012b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_copy_memory
+object 6 0xd801666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0d52746c4d6f76654d656d6f7279048c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a012b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_shared_alloc
+object 6 0x9702666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0c5669727475616c416c6c6f63058c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c70bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @xpv_shared_free
+object 6 0xf601666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0b5669727475616c46726565048c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @xpv_open_fixture
+object 6 0xf602666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0b43726561746546696c6557088c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c70bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c8c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c70bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c8c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_open_file
+object 6 0xf602666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0b43726561746546696c655708ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d2970bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c70bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c8c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c70bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c8c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_read_file
+object 6 0xb302666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c085265616446696c65068c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6ced7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d298c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_write_file
+object 6 0xb402666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c09577269746546696c65068c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6ced7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d298c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_write_view
+object 6 0xb402666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c09577269746546696c65068c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d2970bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6ced7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d298c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_close_handle
+object 6 0xb601666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0b436c6f736548616e646c65028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @xpv_temp_path
+object 6 0xd701666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0c47657454656d7050617468570370bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6ced7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d292b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_temp_name
+object 6 0x9b02666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c1047657454656d7046696c654e616d655705ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d2970bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6ced7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d292b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_delete_file
+object 6 0xb601666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0b44656c65746546696c655702ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d292b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_file_attributes
+object 6 0xbd01666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c1247657446696c65417474726962757465735702ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d292b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_current_process
+object 6 0x9c01666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c1147657443757272656e7450726f6365737301ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @xpv_handle_count
+object 6 0xa002666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c1547657450726f6365737348616e646c65436f756e74048c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0370bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_gui_resources
+object 6 0xd801666f726569676e2d66756e6374696f6e2d76310777696e36342d630a7573657233322e646c6c0f4765744775695265736f7572636573038c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @xpv_std_handle
+object 6 0xb701666f726569676e2d66756e6374696f6e2d76310777696e36342d630c6b65726e656c33322e646c6c0c47657453746448616e646c650270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+end
+define @xpv_format_two
+object 6 0x9202666f726569676e2d66756e6374696f6e2d76310777696e36342d630a7573657233322e646c6c0977737072696e74664105ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d2970bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c70bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_delete_object
+object 6 0xb401666f726569676e2d66756e6374696f6e2d76310777696e36342d630967646933322e646c6c0c44656c6574654f626a656374028c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b522b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @xpv_pure_checks
+()->(T0)
+B0()
+N0 constant 4000 -> T0
+N1 constant 3000 -> T0
+N2 constant 1920 -> T0
+N3 constant 1080 -> T0
+N4 call.direct entity=a34256a3f2c278b92107893c894eade74a47dce9fe20dc15a6d601ac74f5b122 N0 N1 N2 N3 -> T1
+N5 constant 4638564681120 -> T1
+N6 int.compare N4 N5 -> T2 [2]
+N7 int.zero.extend N6 -> T0
+N8 constant 1 -> T0
+N9 mul.wrap N7 N8 -> T0
+N10 constant 0 -> T0
+N11 bit.or N10 N9 -> T0
+N12 constant 3000 -> T0
+N13 constant 4000 -> T0
+N14 constant 1920 -> T0
+N15 constant 1080 -> T0
+N16 call.direct entity=a34256a3f2c278b92107893c894eade74a47dce9fe20dc15a6d601ac74f5b122 N12 N13 N14 N15 -> T1
+N17 constant 4638564680490 -> T1
+N18 int.compare N16 N17 -> T2 [2]
+N19 int.zero.extend N18 -> T0
+N20 constant 2 -> T0
+N21 mul.wrap N19 N20 -> T0
+N22 bit.or N11 N21 -> T0
+N23 constant 1920 -> T0
+N24 constant 1080 -> T0
+N25 constant 1920 -> T0
+N26 constant 1080 -> T0
+N27 call.direct entity=a34256a3f2c278b92107893c894eade74a47dce9fe20dc15a6d601ac74f5b122 N23 N24 N25 N26 -> T1
+N28 constant 4638564681600 -> T1
+N29 int.compare N27 N28 -> T2 [2]
+N30 int.zero.extend N29 -> T0
+N31 constant 4 -> T0
+N32 mul.wrap N30 N31 -> T0
+N33 bit.or N22 N32 -> T0
+N34 constant 2 -> T0
+N35 constant 2 -> T0
+N36 constant 800 -> T0
+N37 constant 600 -> T0
+N38 call.direct entity=a34256a3f2c278b92107893c894eade74a47dce9fe20dc15a6d601ac74f5b122 N34 N35 N36 N37 -> T1
+N39 constant 8589934594 -> T1
+N40 int.compare N38 N39 -> T2 [2]
+N41 int.zero.extend N40 -> T0
+N42 constant 8 -> T0
+N43 mul.wrap N41 N42 -> T0
+N44 bit.or N33 N43 -> T0
+N45 constant 1 -> T0
+N46 constant 65535 -> T0
+N47 constant 1920 -> T0
+N48 constant 1080 -> T0
+N49 call.direct entity=a34256a3f2c278b92107893c894eade74a47dce9fe20dc15a6d601ac74f5b122 N45 N46 N47 N48 -> T1
+N50 constant 4638564679681 -> T1
+N51 int.compare N49 N50 -> T2 [2]
+N52 int.zero.extend N51 -> T0
+N53 constant 16 -> T0
+N54 mul.wrap N52 N53 -> T0
+N55 bit.or N44 N54 -> T0
+N56 constant 65535 -> T0
+N57 constant 1 -> T0
+N58 constant 1920 -> T0
+N59 constant 1080 -> T0
+N60 call.direct entity=a34256a3f2c278b92107893c894eade74a47dce9fe20dc15a6d601ac74f5b122 N56 N57 N58 N59 -> T1
+N61 constant 4294969216 -> T1
+N62 int.compare N60 N61 -> T2 [2]
+N63 int.zero.extend N62 -> T0
+N64 constant 32 -> T0
+N65 mul.wrap N63 N64 -> T0
+N66 bit.or N55 N65 -> T0
+N67 constant 65535 -> T0
+N68 constant 65535 -> T0
+N69 constant 1920 -> T0
+N70 constant 1080 -> T0
+N71 call.direct entity=a34256a3f2c278b92107893c894eade74a47dce9fe20dc15a6d601ac74f5b122 N67 N68 N69 N70 -> T1
+N72 constant 4638564680760 -> T1
+N73 int.compare N71 N72 -> T2 [2]
+N74 int.zero.extend N73 -> T0
+N75 constant 64 -> T0
+N76 mul.wrap N74 N75 -> T0
+N77 bit.or N66 N76 -> T0
+N78 constant 65535 -> T0
+N79 constant 65535 -> T0
+N80 constant 65535 -> T0
+N81 constant 65535 -> T0
+N82 call.direct entity=a34256a3f2c278b92107893c894eade74a47dce9fe20dc15a6d601ac74f5b122 N78 N79 N80 N81 -> T1
+N83 constant 281470681808895 -> T1
+N84 int.compare N82 N83 -> T2 [2]
+N85 int.zero.extend N84 -> T0
+N86 constant 128 -> T0
+N87 mul.wrap N85 N86 -> T0
+N88 bit.or N77 N87 -> T0
+N89 constant 1 -> T0
+N90 call.direct entity=f45bb8b872ba881f0b8d9d516bcdf6511b1fbd0922fcefdbd40cc61a18ec9f67 N89 -> T0
+N91 constant 0 -> T0
+N92 int.compare N90 N91 -> T2 [2]
+N93 int.zero.extend N92 -> T0
+N94 constant 256 -> T0
+N95 mul.wrap N93 N94 -> T0
+N96 bit.or N88 N95 -> T0
+N97 constant 2 -> T0
+N98 call.direct entity=f45bb8b872ba881f0b8d9d516bcdf6511b1fbd0922fcefdbd40cc61a18ec9f67 N97 -> T0
+N99 constant 8 -> T0
+N100 int.compare N98 N99 -> T2 [2]
+N101 int.zero.extend N100 -> T0
+N102 constant 512 -> T0
+N103 mul.wrap N101 N102 -> T0
+N104 bit.or N96 N103 -> T0
+N105 constant 3 -> T0
+N106 call.direct entity=f45bb8b872ba881f0b8d9d516bcdf6511b1fbd0922fcefdbd40cc61a18ec9f67 N105 -> T0
+N107 constant 2 -> T0
+N108 int.compare N106 N107 -> T2 [2]
+N109 int.zero.extend N108 -> T0
+N110 constant 1024 -> T0
+N111 mul.wrap N109 N110 -> T0
+N112 bit.or N104 N111 -> T0
+N113 constant 4 -> T0
+N114 call.direct entity=f45bb8b872ba881f0b8d9d516bcdf6511b1fbd0922fcefdbd40cc61a18ec9f67 N113 -> T0
+N115 constant 16 -> T0
+N116 int.compare N114 N115 -> T2 [2]
+N117 int.zero.extend N116 -> T0
+N118 constant 2048 -> T0
+N119 mul.wrap N117 N118 -> T0
+N120 bit.or N112 N119 -> T0
+N121 constant 5 -> T0
+N122 call.direct entity=f45bb8b872ba881f0b8d9d516bcdf6511b1fbd0922fcefdbd40cc61a18ec9f67 N121 -> T0
+N123 constant 11 -> T0
+N124 int.compare N122 N123 -> T2 [2]
+N125 int.zero.extend N124 -> T0
+N126 constant 4096 -> T0
+N127 mul.wrap N125 N126 -> T0
+N128 bit.or N120 N127 -> T0
+N129 constant 6 -> T0
+N130 call.direct entity=f45bb8b872ba881f0b8d9d516bcdf6511b1fbd0922fcefdbd40cc61a18ec9f67 N129 -> T0
+N131 constant 1 -> T0
+N132 int.compare N130 N131 -> T2 [2]
+N133 int.zero.extend N132 -> T0
+N134 constant 8192 -> T0
+N135 mul.wrap N133 N134 -> T0
+N136 bit.or N128 N135 -> T0
+N137 constant 7 -> T0
+N138 call.direct entity=f45bb8b872ba881f0b8d9d516bcdf6511b1fbd0922fcefdbd40cc61a18ec9f67 N137 -> T0
+N139 constant 9 -> T0
+N140 int.compare N138 N139 -> T2 [2]
+N141 int.zero.extend N140 -> T0
+N142 constant 16384 -> T0
+N143 mul.wrap N141 N142 -> T0
+N144 bit.or N136 N143 -> T0
+N145 constant 8 -> T0
+N146 call.direct entity=f45bb8b872ba881f0b8d9d516bcdf6511b1fbd0922fcefdbd40cc61a18ec9f67 N145 -> T0
+N147 constant 3 -> T0
+N148 int.compare N146 N147 -> T2 [2]
+N149 int.zero.extend N148 -> T0
+N150 constant 32768 -> T0
+N151 mul.wrap N149 N150 -> T0
+N152 bit.or N144 N151 -> T0
+N153 constant 0 -> T0
+N154 constant 1 -> T0
+N155 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N153 N154 -> T2
+N156 int.zero.extend N155 -> T0
+N157 constant 0 -> T0
+N158 int.compare N156 N157 -> T2 [2]
+N159 int.zero.extend N158 -> T0
+N160 constant 65536 -> T0
+N161 mul.wrap N159 N160 -> T0
+N162 bit.or N152 N161 -> T0
+N163 constant 1 -> T0
+N164 constant 0 -> T0
+N165 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N163 N164 -> T2
+N166 int.zero.extend N165 -> T0
+N167 constant 0 -> T0
+N168 int.compare N166 N167 -> T2 [2]
+N169 int.zero.extend N168 -> T0
+N170 constant 131072 -> T0
+N171 mul.wrap N169 N170 -> T0
+N172 bit.or N162 N171 -> T0
+N173 constant 1 -> T0
+N174 constant 1 -> T0
+N175 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N173 N174 -> T2
+N176 int.zero.extend N175 -> T0
+N177 constant 1 -> T0
+N178 int.compare N176 N177 -> T2 [2]
+N179 int.zero.extend N178 -> T0
+N180 constant 262144 -> T0
+N181 mul.wrap N179 N180 -> T0
+N182 bit.or N172 N181 -> T0
+N183 constant 16384 -> T0
+N184 constant 16384 -> T0
+N185 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N183 N184 -> T2
+N186 int.zero.extend N185 -> T0
+N187 constant 1 -> T0
+N188 int.compare N186 N187 -> T2 [2]
+N189 int.zero.extend N188 -> T0
+N190 constant 524288 -> T0
+N191 mul.wrap N189 N190 -> T0
+N192 bit.or N182 N191 -> T0
+N193 constant 16385 -> T0
+N194 constant 16384 -> T0
+N195 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N193 N194 -> T2
+N196 int.zero.extend N195 -> T0
+N197 constant 0 -> T0
+N198 int.compare N196 N197 -> T2 [2]
+N199 int.zero.extend N198 -> T0
+N200 constant 1048576 -> T0
+N201 mul.wrap N199 N200 -> T0
+N202 bit.or N192 N201 -> T0
+N203 constant 65535 -> T0
+N204 constant 4096 -> T0
+N205 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N203 N204 -> T2
+N206 int.zero.extend N205 -> T0
+N207 constant 1 -> T0
+N208 int.compare N206 N207 -> T2 [2]
+N209 int.zero.extend N208 -> T0
+N210 constant 2097152 -> T0
+N211 mul.wrap N209 N210 -> T0
+N212 bit.or N202 N211 -> T0
+N213 constant 65535 -> T0
+N214 constant 4097 -> T0
+N215 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N213 N214 -> T2
+N216 int.zero.extend N215 -> T0
+N217 constant 0 -> T0
+N218 int.compare N216 N217 -> T2 [2]
+N219 int.zero.extend N218 -> T0
+N220 constant 4194304 -> T0
+N221 mul.wrap N219 N220 -> T0
+N222 bit.or N212 N221 -> T0
+N223 constant 65535 -> T0
+N224 constant 65535 -> T0
+N225 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N223 N224 -> T2
+N226 int.zero.extend N225 -> T0
+N227 constant 0 -> T0
+N228 int.compare N226 N227 -> T2 [2]
+N229 int.zero.extend N228 -> T0
+N230 constant 8388608 -> T0
+N231 mul.wrap N229 N230 -> T0
+N232 bit.or N222 N231 -> T0
+N233 constant 65536 -> T0
+N234 constant 65536 -> T0
+N235 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N233 N234 -> T2
+N236 int.zero.extend N235 -> T0
+N237 constant 0 -> T0
+N238 int.compare N236 N237 -> T2 [2]
+N239 int.zero.extend N238 -> T0
+N240 constant 16777216 -> T0
+N241 mul.wrap N239 N240 -> T0
+N242 bit.or N232 N241 -> T0
+N243 constant 4294967295 -> T0
+N244 constant 4294967295 -> T0
+N245 call.direct entity=309bad30b00bce065c262f46a661a9c50ae8b7f698917a6a2c169d8694e5bb1c N243 N244 -> T2
+N246 int.zero.extend N245 -> T0
+N247 constant 0 -> T0
+N248 int.compare N246 N247 -> T2 [2]
+N249 int.zero.extend N248 -> T0
+N250 constant 33554432 -> T0
+N251 mul.wrap N249 N250 -> T0
+N252 bit.or N242 N251 -> T0
+ret N252
+T0 bits32
+T1 bits64
+T2 bits1
+end
+define @xpv_fuzz_iterations
+()->(T0)
+B0()
+N0 constant 300 -> T0
+ret N0
+T0 bits32
+end
+define @xpv_fuzz_seed
+()->(T0)
+B0()
+N0 constant 2463534242 -> T0
+ret N0
+T0 bits32
+end
+define @xpv_fuzz_box
+()->(T0)
+B0()
+N0 constant 64 -> T0
+ret N0
+T0 bits32
+end
+define @xpv_fuzz_input_limit
+()->(T0)
+B0()
+N0 constant 1048576 -> T0
+ret N0
+T0 bits64
+end
+define @xpv_lcg
+(T0)->(T0)
+B0(P0:T0)
+N0 constant 1103515245 -> T0
+N1 mul.wrap P0 N0 -> T0
+N2 constant 12345 -> T0
+N3 add.wrap N1 N2 -> T0
+ret N3
+T0 bits32
+end
+define @xpv_urem
+(T0,T0)->(T0)
+B0(P0:T0,P1:T0)
+N0 udiv P0 P1 -> T0
+N1 mul.wrap N0 P1 -> T0
+N2 sub.wrap P0 N1 -> T0
+ret N2
+T0 bits32
+end
+define @xpv_flag
+(T0,T1,T2,T3,T4)->(T0,T1,T2)
+B0(P0:T0,P1:T1,P2:T2,P3:T3,P4:T4)
+N0 constant 448 -> T5
+N1 checked.load.bits.le P0 N0 P2 -> T4,T2 [4,1]
+N2 int.zero.extend P3 -> T4
+N3 mul.wrap N2 P4 -> T4
+N4 bit.or N1 N3 -> T4
+N5 constant 448 -> T5
+N6 checked.store.bits.le P0 N5 N4 N1.R1 -> T2 [4,1]
+ret P0 P1 N6
+T0 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T1 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T3 bits1
+T4 bits32
+T5 bits64
+end
+define @xpv_attempt
+(T0,T1,T2)->(T0,T1,T2)
+B0(P0:T0,P1:T1,P2:T2)
+N0 call.direct entity=@xpv_fuzz_box -> T3
+N1 call.direct entity=fd150681168b51ede5663cc6a8fb04355fe1f35ee897c3320c516d369c3660f9 P0 P1 P2 N0 N0 -> T0,T1,T2
+N2 constant 376 -> T4
+N3 checked.load.bits.le N1 N2 N1.R2 -> T4,T2 [8,1]
+N4 constant 384 -> T4
+N5 checked.load.bits.le N1 N4 N3.R1 -> T3,T2 [4,1]
+N6 constant 388 -> T4
+N7 checked.load.bits.le N1 N6 N5.R1 -> T3,T2 [4,1]
+N8 constant 392 -> T4
+N9 checked.load.bits.le N1 N8 N7.R1 -> T3,T2 [4,1]
+N10 constant 0 -> T3
+N11 int.compare N9 N10 -> T5 [7]
+N12 constant 0 -> T4
+N13 int.compare N3 N12 -> T5 [2]
+N14 bit.and N11 N13 -> T5
+N15 constant 134217728 -> T3
+N16 call.direct entity=@xpv_flag N1 N1.R1 N9.R1 N14 N15 -> T0,T1,T2
+cbr N11 B1(N16,N16.R1,N16.R2) B2(N16,N16.R1,N16.R2)
+B1(P3:T0,P4:T1,P5:T2)
+N17 constant 444 -> T4
+N18 checked.load.bits.le P3 N17 P5 -> T3,T2 [4,1]
+N19 constant 1 -> T3
+N20 add.wrap N18 N19 -> T3
+N21 constant 444 -> T4
+N22 checked.store.bits.le P3 N21 N20 N18.R1 -> T2 [4,1]
+br B3(P3,P4,N22)
+B2(P6:T0,P7:T1,P8:T2)
+N23 constant 440 -> T4
+N24 checked.load.bits.le P6 N23 P8 -> T3,T2 [4,1]
+N25 constant 1 -> T3
+N26 add.wrap N24 N25 -> T3
+N27 constant 440 -> T4
+N28 checked.store.bits.le P6 N27 N26 N24.R1 -> T2 [4,1]
+N29 constant 1 -> T3
+N30 sub.wrap N5 N29 -> T3
+N31 constant 1 -> T3
+N32 sub.wrap N7 N31 -> T3
+N33 int.compare N30 N0 -> T5 [3]
+N34 int.compare N32 N0 -> T5 [3]
+N35 bit.and N33 N34 -> T5
+N36 bit.and N35 N13 -> T5
+N37 int.zero.extend N36 -> T3
+N38 constant 0 -> T3
+N39 int.compare N37 N38 -> T5 [1]
+N40 constant 268435456 -> T3
+N41 call.direct entity=@xpv_flag P6 P7 N28 N39 N40 -> T0,T1,T2
+br B3(N41,N41.R1,N41.R2)
+B3(P9:T0,P10:T1,P11:T2)
+cbr N13 B4(P9,P10,P11) B5(P9,P10,P11)
+B4(P12:T0,P13:T1,P14:T2)
+N42 call.foreign entity=@xpv_delete_object N3 P14 -> T3,T2
+N43 constant 0 -> T3
+N44 int.compare N42 N43 -> T5 [1]
+N45 constant 536870912 -> T3
+N46 call.direct entity=@xpv_flag P12 P13 N42.R1 N44 N45 -> T0,T1,T2
+br B5(N46,N46.R1,N46.R2)
+B5(P15:T0,P16:T1,P17:T2)
+ret P15 P16 P17
+T0 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T1 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T3 bits32
+T4 bits64
+T5 bits1
+end
+define @xpv_rewrite
+(T0,T1,T2,T3,T4,T5)->(T0,T1,T2,T3)
+B0(P0:T0,P1:T1,P2:T2,P3:T3,P4:T4,P5:T5)
+N0 address.offset P1 -> T1 [512]
+N1 constant 1073741824 -> T5
+N2 constant 0 -> T5
+N3 constant 0 -> T4
+N4 constant 2 -> T5
+N5 constant 256 -> T5
+N6 constant 0 -> T4
+N7 call.foreign entity=@xpv_open_file N0 N1 N2 N3 N4 N5 N6 P3 -> T4,T3
+N8 address.offset P1 -> T1 [468]
+N9 constant 0 -> T4
+N10 call.foreign entity=@xpv_write_file N7 P4 P5 N8 N9 N7.R1 -> T5,T3
+N11 call.foreign entity=@xpv_close_handle N7 P0 -> T5,T0
+N12 constant 0 -> T5
+N13 int.compare N10 N12 -> T6 [1]
+N14 constant 67108864 -> T5
+N15 call.direct entity=@xpv_flag P1 P2 N10.R1 N13 N14 -> T1,T2,T3
+ret N11.R1 N15 N15.R1 N15.R2
+T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+T1 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T2 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T3 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T4 bits64
+T5 bits32
+T6 bits1
+end
+define @xpv_counts
+(T0,T1,T2,T3,T4)->(T0,T1,T2,T3)
+B0(P0:T0,P1:T1,P2:T2,P3:T3,P4:T4)
+N0 call.foreign entity=@xpv_current_process P0 -> T5,T0
+N1 constant 0 -> T4
+N2 call.foreign entity=@xpv_gui_resources N0 N1 N0.R1 -> T4,T0
+N3 address.offset P1 -> T1 [472]
+N4 call.foreign entity=@xpv_handle_count N0 N3 N2.R1 P3 -> T4,T0,T3
+N5 constant 472 -> T5
+N6 checked.load.bits.le P1 N5 N4.R2 -> T4,T3 [4,1]
+N7 constant 0 -> T4
+N8 int.compare P4 N7 -> T6 [1]
+cbr N8 B1(N4.R1,P1,P2,N6.R1) B2(N4.R1,P1,P2,N6.R1)
+B1(P5:T0,P6:T1,P7:T2,P8:T3)
+N9 constant 424 -> T5
+N10 checked.store.bits.le P6 N9 N2 P8 -> T3 [4,1]
+N11 constant 432 -> T5
+N12 checked.store.bits.le P6 N11 N6 N10 -> T3 [4,1]
+br B3(P5,P6,P7,N12)
+B2(P9:T0,P10:T1,P11:T2,P12:T3)
+N13 constant 424 -> T5
+N14 checked.load.bits.le P10 N13 P12 -> T4,T3 [4,1]
+N15 constant 432 -> T5
+N16 checked.load.bits.le P10 N15 N14.R1 -> T4,T3 [4,1]
+N17 int.compare N2 N14 -> T6 [5]
+N18 int.compare N6 N16 -> T6 [5]
+N19 bit.or N17 N18 -> T6
+N20 constant 536870912 -> T4
+N21 call.direct entity=@xpv_flag P10 P11 N16.R1 N19 N20 -> T1,T2,T3
+br B3(P9,N21,N21.R1,N21.R2)
+B3(P13:T0,P14:T1,P15:T2,P16:T3)
+ret P13 P14 P15 P16
+T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+T1 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T2 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T3 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T4 bits32
+T5 bits64
+T6 bits1
+end
+define @xpv_fuzz
+(T0,T1,T2,T3,T4)->(T0,T1,T2,T3)
+B0(P0:T0,P1:T1,P2:T2,P3:T3,P4:T4)
+N0 constant 440 -> T4
+N1 constant 0 -> T4
+N2 checked.store.bits.le P1 N0 N1 P3 -> T3 [8,1]
+N3 constant 448 -> T4
+N4 constant 0 -> T4
+N5 checked.store.bits.le P1 N3 N4 N2 -> T3 [8,1]
+N6 constant 1040 -> T4
+N7 constant 506813481080 -> T4
+N8 checked.store.bits.le P1 N6 N7 N5 -> T3 [8,1]
+N9 call.direct entity=@xpv_fuzz_input_limit -> T4
+N10 constant 2 -> T4
+N11 mul.wrap N9 N10 -> T4
+N12 constant 0 -> T4
+N13 constant 12288 -> T5
+N14 constant 4 -> T5
+N15 call.foreign entity=@xpv_shared_alloc N12 N11 N13 N14 P0 -> T4,T0
+N16 add.wrap N15 N9 -> T4
+N17 constant 2147483648 -> T5
+N18 constant 1 -> T5
+N19 constant 0 -> T4
+N20 constant 3 -> T5
+N21 constant 0 -> T5
+N22 constant 0 -> T4
+N23 call.foreign entity=@xpv_open_fixture P4 N17 N18 N19 N20 N21 N22 N8 -> T4,T3
+N24 address.offset P1 -> T1 [468]
+N25 constant 468 -> T4
+N26 constant 0 -> T5
+N27 checked.store.bits.le P1 N25 N26 N23.R1 -> T3 [4,1]
+N28 int.truncate N9 -> T5
+N29 constant 0 -> T4
+N30 call.foreign entity=@xpv_read_file N23 N15 N28 N24 N29 N27 -> T5,T3
+N31 call.foreign entity=@xpv_close_handle N23 N15.R1 -> T5,T0
+N32 constant 468 -> T4
+N33 checked.load.bits.le P1 N32 N30.R1 -> T5,T3 [4,1]
+N34 address.offset P1 -> T1 [1536]
+N35 constant 260 -> T5
+N36 call.foreign entity=@xpv_temp_path N35 N34 N33.R1 -> T5,T3
+N37 address.offset P1 -> T1 [1040]
+N38 address.offset P1 -> T1 [512]
+N39 constant 0 -> T5
+N40 call.foreign entity=@xpv_temp_name N34 N37 N39 N38 N36.R1 -> T5,T3
+N41 constant 0 -> T5
+N42 int.compare N33 N41 -> T6 [2]
+N43 constant 0 -> T5
+N44 int.compare N40 N43 -> T6 [2]
+N45 constant 0 -> T4
+N46 int.compare N15 N45 -> T6 [2]
+N47 bit.and N42 N44 -> T6
+N48 bit.and N47 N46 -> T6
+N49 int.zero.extend N48 -> T5
+N50 constant 0 -> T5
+N51 int.compare N49 N50 -> T6 [1]
+N52 constant 67108864 -> T5
+N53 call.direct entity=@xpv_flag P1 P2 N40.R1 N51 N52 -> T1,T2,T3
+cbr N48 B2(N31.R1,N53,N53.R1,N53.R2) B1(N31.R1,N53,N53.R1,N53.R2)
+B1(P5:T0,P6:T1,P7:T2,P8:T3)
+N54 call.foreign entity=@xpv_delete_file N38 P8 -> T5,T3
+br B13(P5,P6,P7,N54.R1)
+B2(P9:T0,P10:T1,P11:T2,P12:T3)
+N55 call.direct entity=@xpv_rewrite P9 P10 P11 P12 N15 N33 -> T0,T1,T2,T3
+N56 call.direct entity=@xpv_attempt N55.R1 N55.R2 N55.R3 -> T1,T2,T3
+N57 constant 440 -> T4
+N58 checked.load.bits.le N56 N57 N56.R2 -> T5,T3 [4,1]
+N59 constant 1 -> T5
+N60 int.compare N58 N59 -> T6 [2]
+N61 constant 2147483648 -> T5
+N62 call.direct entity=@xpv_flag N56 N56.R1 N58.R1 N60 N61 -> T1,T2,T3
+N63 constant 440 -> T4
+N64 constant 0 -> T4
+N65 checked.store.bits.le N62 N63 N64 N62.R2 -> T3 [8,1]
+N66 call.direct entity=@xpv_fuzz_seed -> T5
+N67 constant 0 -> T5
+br B3(N55,N62,N62.R1,N65,N67,N66)
+B3(P13:T0,P14:T1,P15:T2,P16:T3,P17:T5,P18:T5)
+N68 call.direct entity=@xpv_fuzz_iterations -> T5
+N69 constant 2 -> T5
+N70 mul.wrap N68 N69 -> T5
+N71 int.compare P17 N70 -> T6 [6]
+cbr N71 B12(P13,P14,P15,P16) B4(P13,P14,P15,P16)
+B4(P19:T0,P20:T1,P21:T2,P22:T3)
+N72 int.compare P17 N68 -> T6 [1]
+cbr N72 B5(P19,P20,P21,P22) B6(P19,P20,P21,P22,P18)
+B5(P23:T0,P24:T1,P25:T2,P26:T3)
+N73 constant 0 -> T5
+N74 call.direct entity=@xpv_counts P23 P24 P25 P26 N73 -> T0,T1,T2,T3
+N75 call.direct entity=@xpv_fuzz_seed -> T5
+br B6(N74,N74.R1,N74.R2,N74.R3,N75)
+B6(P27:T0,P28:T1,P29:T2,P30:T3,P31:T5)
+N76 int.zero.extend N33 -> T4
+N77 call.foreign entity=@xpv_copy_memory N16 N15 N76 P30 -> T3
+N78 call.direct entity=@xpv_lcg P31 -> T5
+N79 constant 65536 -> T5
+N80 udiv N78 N79 -> T5
+N81 constant 7 -> T5
+N82 bit.and N80 N81 -> T5
+N83 constant 0 -> T5
+N84 int.compare N82 N83 -> T6 [1]
+cbr N84 B7(P27,P28,P29,N77) B8(P27,P28,P29,N77)
+B7(P32:T0,P33:T1,P34:T2,P35:T3)
+N85 call.direct entity=@xpv_lcg N78 -> T5
+N86 constant 256 -> T5
+N87 udiv N85 N86 -> T5
+N88 call.direct entity=@xpv_urem N87 N33 -> T5
+br B11(P32,P33,P34,P35,N88,N85)
+B8(P36:T0,P37:T1,P38:T2,P39:T3)
+N89 constant 16777216 -> T5
+N90 udiv N78 N89 -> T5
+N91 constant 7 -> T5
+N92 bit.and N90 N91 -> T5
+N93 constant 1 -> T5
+N94 add.wrap N92 N93 -> T5
+N95 constant 0 -> T5
+br B9(P36,P37,P38,P39,N95,N78)
+B9(P40:T0,P41:T1,P42:T2,P43:T3,P44:T5,P45:T5)
+N96 int.compare P44 N94 -> T6 [6]
+cbr N96 B11(P40,P41,P42,P43,N33,P45) B10(P40,P41,P42,P43)
+B10(P46:T0,P47:T1,P48:T2,P49:T3)
+N97 call.direct entity=@xpv_lcg P45 -> T5
+N98 constant 256 -> T5
+N99 udiv N97 N98 -> T5
+N100 call.direct entity=@xpv_urem N99 N33 -> T5
+N101 call.direct entity=@xpv_lcg N97 -> T5
+N102 constant 65536 -> T5
+N103 udiv N101 N102 -> T5
+N104 constant 255 -> T5
+N105 bit.and N103 N104 -> T5
+N106 constant 464 -> T4
+N107 checked.store.bits.le P47 N106 N105 P49 -> T3 [4,1]
+N108 address.offset P47 -> T1 [464]
+N109 int.zero.extend N100 -> T4
+N110 add.wrap N16 N109 -> T4
+N111 constant 1 -> T4
+N112 call.foreign entity=@xpv_to_address N110 N108 N111 N107 -> T3
+N113 constant 1 -> T5
+N114 add.wrap P44 N113 -> T5
+br B9(P46,P47,P48,N112,N114,N101)
+B11(P50:T0,P51:T1,P52:T2,P53:T3,P54:T5,P55:T5)
+N115 call.direct entity=@xpv_rewrite P50 P51 P52 P53 N16 P54 -> T0,T1,T2,T3
+N116 call.direct entity=@xpv_attempt N115.R1 N115.R2 N115.R3 -> T1,T2,T3
+N117 constant 1 -> T5
+N118 add.wrap P17 N117 -> T5
+br B3(N115,N116,N116.R1,N116.R2,N118,P55)
+B12(P56:T0,P57:T1,P58:T2,P59:T3)
+N119 constant 1 -> T5
+N120 call.direct entity=@xpv_counts P56 P57 P58 P59 N119 -> T0,T1,T2,T3
+N121 call.foreign entity=@xpv_delete_file N38 N120.R3 -> T5,T3
+N122 call.foreign entity=@xpv_file_attributes N38 N121.R1 -> T5,T3
+N123 constant 4294967295 -> T5
+N124 int.compare N122 N123 -> T6 [2]
+N125 constant 1073741824 -> T5
+N126 call.direct entity=@xpv_flag N120.R1 N120.R2 N122.R1 N124 N125 -> T1,T2,T3
+N127 constant 2100 -> T4
+N128 constant 7018332756809640815 -> T4
+N129 checked.store.bits.le N126 N127 N128 N126.R2 -> T3 [8,1]
+N130 constant 2108 -> T4
+N131 constant 753549333707975785 -> T4
+N132 checked.store.bits.le N126 N130 N131 N129 -> T3 [8,1]
+N133 constant 2116 -> T4
+N134 constant 0 -> T4
+N135 checked.store.bits.le N126 N133 N134 N132 -> T3 [8,1]
+N136 address.offset N126 -> T1 [2200]
+N137 address.offset N126 -> T1 [2100]
+N138 constant 440 -> T4
+N139 checked.load.bits.le N126 N138 N135 -> T5,T3 [4,1]
+N140 constant 444 -> T4
+N141 checked.load.bits.le N126 N140 N139.R1 -> T5,T3 [4,1]
+N142 call.foreign entity=@xpv_format_two N136 N137 N139 N141 N141.R1 -> T5,T3
+N143 constant 4294967285 -> T5
+N144 call.foreign entity=@xpv_std_handle N143 N120 -> T4,T0
+N145 constant 0 -> T4
+N146 call.foreign entity=@xpv_write_view N144 N136 N142 N24 N145 N142.R1 -> T5,T3
+br B13(N144.R1,N126,N126.R1,N146.R1)
+B13(P60:T0,P61:T1,P62:T2,P63:T3)
+N147 constant 0 -> T4
+N148 constant 32768 -> T5
+N149 call.foreign entity=@xpv_shared_free N15 N147 N148 P60 -> T5,T0
+ret N149.R1 P61 P62 P63
+T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+T1 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T2 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T3 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T4 bits64
+T5 bits32
+T6 bits1
+end
+define @xpv_check_entry
+(T0,T1,T2,T2,T2,T2)->(T3,T0,T1,T2,T2,T2,T2)
+B0(P0:T0,P1:T1,P2:T2,P3:T2,P4:T2,P5:T2)
+N0 call.direct entity=@xpv_pure_checks -> T3
+N1 call.foreign entity=@xpv_get_command_line P2 -> T4,T2
+N2 constant 0 -> T4
+N3 constant 4096 -> T4
+N4 constant 12288 -> T3
+N5 constant 4 -> T3
+N6 call.foreign entity=@worker_alloc_view N2 N3 N4 N5 N1.R1 -> T5,T6,T2
+N7 heap.view N6 N6.R1 N6.R2 -> T5,T7,T2 [4096,1]
+N8 constant 0 -> T4
+N9 constant 0 -> T4
+N10 checked.store.bits.le N7 N8 N9 N7.R2 -> T2 [8,1]
+N11 constant 448 -> T4
+N12 constant 0 -> T4
+N13 checked.store.bits.le N7 N11 N12 N10 -> T2 [8,1]
+N14 address.offset N7 -> T5 [0]
+N15 call.foreign entity=@xpv_split_command_line N1 N14 N13 -> T4,T2
+N16 constant 0 -> T4
+N17 checked.load.bits.le N7 N16 N15.R1 -> T3,T2 [4,1]
+N18 constant 2 -> T3
+N19 int.compare N17 N18 -> T8 [1]
+cbr N19 B1(P0,P1,N7,N7.R1,N17.R1,P3,P4,P5) B2(P0,P1,N7,N7.R1,N17.R1,P3,P4,P5)
+B1(P6:T0,P7:T1,P8:T5,P9:T7,P10:T2,P11:T2,P12:T2,P13:T2)
+N20 address.offset P8 -> T5 [8]
+N21 constant 8 -> T4
+N22 add.wrap N15 N21 -> T4
+N23 constant 8 -> T4
+N24 call.foreign entity=@xpv_move_memory N20 N22 N23 P10 -> T2
+N25 constant 8 -> T4
+N26 checked.load.bits.le P8 N25 N24 -> T4,T2 [8,1]
+N27 constant 0 -> T4
+N28 constant 0 -> T3
+N29 call.foreign entity=@worker_init_apartment N27 N28 P7 -> T3,T1
+N30 call.direct entity=@xpv_fuzz N29.R1 P8 P9 N26.R1 N26 -> T1,T5,T7,T2
+N31 call.foreign entity=@worker_leave_apartment N30 -> T1
+br B2(P6,N31,N30.R1,N30.R2,N30.R3,P11,P12,P13)
+B2(P14:T0,P15:T1,P16:T5,P17:T7,P18:T2,P19:T2,P20:T2,P21:T2)
+N32 constant 448 -> T4
+N33 checked.load.bits.le P16 N32 P18 -> T3,T2 [4,1]
+N34 bit.or N0 N33 -> T3
+N35 call.foreign entity=@xpv_local_free N15 N33.R1 -> T4,T2
+N36 constant 0 -> T4
+N37 constant 32768 -> T3
+N38 call.foreign entity=@worker_free_view P16 N36 N37 P17 N35.R1 -> T3,T2
+N39 call.foreign entity=8718568ef087172920355a78db42489d2d7c3391463aebb73164f523cb03e5e4 N34 P15 -> T1
+ret N34 P14 N39 N38.R1 P19 P20 P21
+T0 form3 c0bccc4581f6497319c020d4f090f292851eaca295e91a3814668574aa3ec567
+T1 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T3 bits32
+T4 bits64
+T5 form2 ed7f465bd391df681fba3366051d89f1cf6dbd0fa4983971d7bb14a55f889d29
+T6 form4 933b152d7a3ae1cbd182fd6ece7825ad5a2536c7395b404382763b99acb94833
+T7 form4 053c0cc5fa60fb109dee697d038bf5c3f87f7ea1e9b07652db840c2ea260e6fc
+T8 bits1
+end
+replace F15 @xpv_check_entry

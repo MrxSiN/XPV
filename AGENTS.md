@@ -1,0 +1,41 @@
+# XPV AI instructions
+
+XPV is a Windows 11 x64 photo viewer. Read the numbered directives in this folder and the shared family contracts
+before changing anything. A stricter rule wins; ask the owner when two rules conflict.
+
+## Project: XPV
+
+- Everything executable here is XAX: production code, checks and fuzzing. Add no C#, Python, PowerShell or other
+  scripts. The build is the native compiler commands in `README.md`. Assets, image fixtures, JSON pins and Markdown
+  are not code.
+- `graph/XPV.xax` is authoritative. Change it with a small new transaction in `transactions/`, rooted at the current
+  graph. Do not rewrite an earlier transaction or regenerate unchanged objects.
+- `xax-toolchain.json` holds the only toolchain pin. Compare it with the latest `main` of XAX before starting and
+  before finishing.
+- Treat every image and path as untrusted. Check dimensions and the pixel budget before any decode allocation.
+  Limits and memory offsets are named in `docs/xpv.md`; update it with the graph.
+- Windows' image codecs (WIC) are the current decoding path. A third-party codec needs the owner's approval.
+- WinUI 3 is `BLOCKED` on https://github.com/MrxSiN/XAX/issues/474. Do not imitate it with another UI stack.
+- The `photo-*` graphs, their transactions, the other files in `docs` and the logs in `out` are PhotosX history. Keep
+  them unchanged.
+
+<!-- ecosystem-policy:begin version=2.0.0 repository=XPV -->
+
+Canonical: https://github.com/MrxSiN/.github/blob/main/ECOSYSTEM_POLICY.md (verify current version).
+
+## Universal rules
+
+- **Authority:** All humans, agents and automation MUST follow this policy, applicable project/family rules and scoped `AGENTS.md`. Local rules may strengthen but not weaken it; stop and ask on conflicts. Classify unknown repositories before development.
+- **Ownership:** XAX owns semantic graphs, verification, compilation, ABI and backends; BBC owns Brainfuck frontend, BFX and optimization; XAX-MCP owns MCP transport, tools, permissions and agent integration. Consumers own domain logic. No duplicated toolchains, reversed ownership or circular dependencies.
+- **Languages:** New/replaced production logic MUST use the project's designated XAX/Brainfuck architecture. Existing legacy code is not permission to extend it. No alternative language, hidden executable tooling or generated-source workaround. Assets, declarative formats and authorized retained code follow project rules.
+- **No hardcoding:** Discover, derive or configure dynamic values; prohibit secrets, machine/toolchain paths, device IDs, obfuscated host symbols, brittle offsets, undocumented magic numbers, duplicated settings and assumed capabilities. Validate discovery; reject ambiguity safely. Define documented invariant specification/ABI/protocol constants, stable public identifiers, test fixtures and exact dependency pins once; never disguise dynamic values as constants.
+- **Upstream issue → STOP → ASK:** If required XAX, BBC or XAX-MCP functionality is missing, unsupported, incomplete, incorrect or regressed, verify against latest upstream, identify its owner, search existing reports and open an issue (or reference/update an equivalent one). Include exact SHAs, reproduction, expected/actual behavior, evidence and impact. Record the URL, mark the entire task `BLOCKED-UPSTREAM`, stop implementation and ask the owner whether to continue. No automatic fixes, shims, private patches, language fallback, feature omission or downgrades. If reporting fails, supply proposed issue text and remain blocked; report security issues privately. Resume only with explicit recorded authorization; approval to resume does not waive other rules.
+- **Always latest, always pinned:** Every BBC/XAX consumer (and XAX-MCP where used) MUST use the latest official default-branch commit, pinned by exact SHA in an authoritative machine-readable manifest. Check upstream at task start, before completion and release; update pins, rebuild and verify actual artifact identities. No stale pins, floating refs or silent downgrades. Recheck and retest if upstream advances; stop if freshness is unverifiable. Incompatibility invokes the upstream stop rule. Historical pins are for labeled historical replay only.
+- **Three-repository development:** Any development task in XAX, BBC or XAX-MCP MUST include all three: obtain latest heads, read instructions/specs, assess impact, implement necessary changes in owning repos, synchronize pins/interfaces/docs/examples/artifacts and run relevant regression and integration tests. Record tested SHAs and justify unchanged repos; no artificial edits or commits. Use linked PRs and exact candidate SHAs for pre-merge integration; merge in dependency order, then repin to actual latest upstream heads, rebuild and reverify. Do not declare completion until all three are consistent and verified. Newly discovered upstream blockers trigger the stop rule even within an owner-requested task; explicit authorization to resolve a reported issue covers only that issue.
+- **Engineering:** Apply SOLID, DRY, KISS, YAGNI, Law of Demeter, Separation of Concerns and Boy Scout Rule. Prefer correctness, compatibility and safety before optimization; avoid scope creep. Measure performance against comparable baselines and verify behavior parity.
+- **Security:** Private vulnerability reporting, least privilege, input validation, sandbox integrity, sanitized logs and user privacy. No secret exposure, concealment, attestation spoofing or security bypass. Fail safely; preserve legitimate host behavior, fail closed for authorization/integrity checks.
+- **Evidence:** Record exact source/toolchain SHAs, artifact hashes, environment, commands, results and limitations. Distinguish EXECUTED, MEASURED, NOT RUN and BLOCKED; distinguish compile, emulator and physical-device results. Preserve historical evidence; no fabricated results or readiness claims based on builds alone. Verify provenance, signing and reproducibility where applicable.
+- **Git:** Work on branches; preserve unrelated edits. Use configured identity, plain commit/PR titles and no AI attribution. Link issues and PRs, document checks and blockers; owner reviews/merges. No direct default-branch pushes, force pushes, history rewrites or unauthorized releases. Update specs/docs at their authoritative source.
+- **Policy sync:** Keep applicable canonical sections in marked root `AGENTS.md` blocks; preserve and reconcile local instructions. Synchronize affected repos in linked PRs. Exceptions require explicit owner approval, scope, rationale, approval link and expiry/review condition; no self-approved exceptions or weakening security, evidence or integrity.
+
+<!-- ecosystem-policy:end -->

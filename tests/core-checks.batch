@@ -1,0 +1,375 @@
+R 0349c0d2296df1a7fdd95fc9188f33726a793a64a90d3dc67d4fcf63bc80fc42
+F1
+define @check_color
+()->(T0)
+B0()
+N0 constant 1560281343 -> T0
+N1 call.direct entity=F7 N0 -> T0
+N2 constant 1565281356 -> T0
+N3 int.compare N1 N2 -> T1 [2]
+N4 constant 16777215 -> T0
+N5 call.direct entity=F7 N4 -> T0
+N6 constant 16777215 -> T0
+N7 int.compare N5 N6 -> T1 [2]
+N8 bit.or N3 N7 -> T1
+N9 constant 4294901760 -> T0
+N10 call.direct entity=F7 N9 -> T0
+N11 constant 4280032284 -> T0
+N12 int.compare N10 N11 -> T1 [2]
+N13 bit.or N8 N12 -> T1
+N14 constant 2164260863 -> T0
+N15 call.direct entity=F2 N14 -> T0
+N16 constant 2163146751 -> T0
+N17 int.compare N15 N16 -> T1 [2]
+N18 bit.or N13 N17 -> T1
+N19 constant 268435556 -> T0
+N20 call.direct entity=F2 N19 -> T0
+N21 constant 270213671 -> T0
+N22 int.compare N20 N21 -> T1 [2]
+N23 bit.or N18 N22 -> T1
+N24 constant 4278190080 -> T0
+N25 call.direct entity=F2 N24 -> T0
+N26 constant 4278190080 -> T0
+N27 int.compare N25 N26 -> T1 [2]
+N28 bit.or N23 N27 -> T1
+N29 constant 301104408 -> T0
+N30 constant 256 -> T0
+N31 constant 255 -> T0
+N32 call.direct entity=F5 N29 N30 N31 -> T0
+N33 constant 301104408 -> T0
+N34 int.compare N32 N33 -> T1 [2]
+N35 bit.or N28 N34 -> T1
+N36 constant 301104408 -> T0
+N37 constant 256 -> T0
+N38 constant 295 -> T0
+N39 call.direct entity=F5 N36 N37 N38 -> T0
+N40 constant 301966656 -> T0
+N41 int.compare N39 N40 -> T1 [2]
+N42 bit.or N35 N41 -> T1
+N43 constant 301104408 -> T0
+N44 constant 256 -> T0
+N45 constant 215 -> T0
+N46 call.direct entity=F5 N43 N44 N45 -> T0
+N47 constant 298472704 -> T0
+N48 int.compare N46 N47 -> T1 [2]
+N49 bit.or N42 N48 -> T1
+N50 constant 301104408 -> T0
+N51 constant 0 -> T0
+N52 constant 255 -> T0
+N53 call.direct entity=F5 N50 N51 N52 -> T0
+N54 constant 293634176 -> T0
+N55 int.compare N53 N54 -> T1 [2]
+N56 bit.or N49 N55 -> T1
+N57 constant 301104408 -> T0
+N58 constant 512 -> T0
+N59 constant 255 -> T0
+N60 call.direct entity=F5 N57 N58 N59 -> T0
+N61 constant 301955584 -> T0
+N62 int.compare N60 N61 -> T1 [2]
+N63 bit.or N56 N62 -> T1
+N64 constant 293503359 -> T0
+N65 constant 128 -> T0
+N66 constant 255 -> T0
+N67 call.direct entity=F5 N64 N65 N66 -> T0
+N68 constant 293568639 -> T0
+N69 int.compare N67 N68 -> T1 [2]
+N70 bit.or N63 N69 -> T1
+N71 constant 301104408 -> T0
+N72 constant 513 -> T0
+N73 constant 255 -> T0
+N74 call.direct entity=F5 N71 N72 N73 -> T0
+N75 constant 301104408 -> T0
+N76 int.compare N74 N75 -> T1 [2]
+N77 bit.or N70 N76 -> T1
+N78 constant 301104408 -> T0
+N79 constant 256 -> T0
+N80 constant 511 -> T0
+N81 call.direct entity=F5 N78 N79 N80 -> T0
+N82 constant 301104408 -> T0
+N83 int.compare N81 N82 -> T1 [2]
+N84 bit.or N77 N83 -> T1
+N85 int.zero.extend N84 -> T0
+N86 constant 1 -> T0
+N87 mul.wrap N85 N86 -> T0
+ret N87
+T0 bits32
+T1 bits1
+end
+define @check_size
+()->(T0)
+B0()
+N0 constant 1 -> T2
+N1 constant 1 -> T2
+N2 constant 4 -> T2
+N3 call.direct entity=F8 N0 N1 N2 -> T2
+N4 constant 4 -> T2
+N5 int.compare N3 N4 -> T1 [2]
+N6 constant 10 -> T2
+N7 constant 5 -> T2
+N8 constant 200 -> T2
+N9 call.direct entity=F8 N6 N7 N8 -> T2
+N10 constant 200 -> T2
+N11 int.compare N9 N10 -> T1 [2]
+N12 bit.or N5 N11 -> T1
+N13 constant 10 -> T2
+N14 constant 5 -> T2
+N15 constant 199 -> T2
+N16 call.direct entity=F8 N13 N14 N15 -> T2
+N17 constant 0 -> T2
+N18 int.compare N16 N17 -> T1 [2]
+N19 bit.or N12 N18 -> T1
+N20 constant 0 -> T2
+N21 constant 5 -> T2
+N22 constant 200 -> T2
+N23 call.direct entity=F8 N20 N21 N22 -> T2
+N24 constant 0 -> T2
+N25 int.compare N23 N24 -> T1 [2]
+N26 bit.or N19 N25 -> T1
+N27 constant 10 -> T2
+N28 constant 0 -> T2
+N29 constant 200 -> T2
+N30 call.direct entity=F8 N27 N28 N29 -> T2
+N31 constant 0 -> T2
+N32 int.compare N30 N31 -> T1 [2]
+N33 bit.or N26 N32 -> T1
+N34 constant 2147483648 -> T2
+N35 constant 1 -> T2
+N36 constant 18446744073709551615 -> T2
+N37 call.direct entity=F8 N34 N35 N36 -> T2
+N38 constant 0 -> T2
+N39 int.compare N37 N38 -> T1 [2]
+N40 bit.or N33 N39 -> T1
+N41 constant 1 -> T2
+N42 constant 2147483648 -> T2
+N43 constant 18446744073709551615 -> T2
+N44 call.direct entity=F8 N41 N42 N43 -> T2
+N45 constant 0 -> T2
+N46 int.compare N44 N45 -> T1 [2]
+N47 bit.or N40 N46 -> T1
+N48 constant 2147483647 -> T2
+N49 constant 2147483647 -> T2
+N50 constant 18446744073709551615 -> T2
+N51 call.direct entity=F8 N48 N49 N50 -> T2
+N52 constant 18446744056529682436 -> T2
+N53 int.compare N51 N52 -> T1 [2]
+N54 bit.or N47 N53 -> T1
+N55 constant 2147483647 -> T2
+N56 constant 2147483647 -> T2
+N57 constant 18446744056529682435 -> T2
+N58 call.direct entity=F8 N55 N56 N57 -> T2
+N59 constant 0 -> T2
+N60 int.compare N58 N59 -> T1 [2]
+N61 bit.or N54 N60 -> T1
+N62 int.zero.extend N61 -> T0
+N63 constant 2 -> T0
+N64 mul.wrap N62 N63 -> T0
+ret N64
+T0 bits32
+T1 bits1
+T2 bits64
+end
+define @check_orientation
+()->(T0)
+B0()
+N0 constant 1 -> T2
+N1 constant 8 -> T2
+N2 constant 6 -> T2
+N3 constant 8589934593 -> T2
+N4 call.direct entity=F10 N0 N1 N2 N3 -> T2
+N5 constant 8589934593 -> T2
+N6 int.compare N4 N5 -> T1 [2]
+N7 constant 2 -> T2
+N8 constant 8 -> T2
+N9 constant 6 -> T2
+N10 constant 8589934593 -> T2
+N11 call.direct entity=F10 N7 N8 N9 N10 -> T2
+N12 constant 8589934598 -> T2
+N13 int.compare N11 N12 -> T1 [2]
+N14 bit.or N6 N13 -> T1
+N15 constant 3 -> T2
+N16 constant 8 -> T2
+N17 constant 6 -> T2
+N18 constant 8589934593 -> T2
+N19 call.direct entity=F10 N15 N16 N17 N18 -> T2
+N20 constant 12884901894 -> T2
+N21 int.compare N19 N20 -> T1 [2]
+N22 bit.or N14 N21 -> T1
+N23 constant 4 -> T2
+N24 constant 8 -> T2
+N25 constant 6 -> T2
+N26 constant 8589934593 -> T2
+N27 call.direct entity=F10 N23 N24 N25 N26 -> T2
+N28 constant 12884901889 -> T2
+N29 int.compare N27 N28 -> T1 [2]
+N30 bit.or N22 N29 -> T1
+N31 constant 5 -> T2
+N32 constant 8 -> T2
+N33 constant 6 -> T2
+N34 constant 8589934593 -> T2
+N35 call.direct entity=F10 N31 N32 N33 N34 -> T2
+N36 constant 4294967298 -> T2
+N37 int.compare N35 N36 -> T1 [2]
+N38 bit.or N30 N37 -> T1
+N39 constant 6 -> T2
+N40 constant 8 -> T2
+N41 constant 6 -> T2
+N42 constant 8589934593 -> T2
+N43 call.direct entity=F10 N39 N40 N41 N42 -> T2
+N44 constant 17179869186 -> T2
+N45 int.compare N43 N44 -> T1 [2]
+N46 bit.or N38 N45 -> T1
+N47 constant 7 -> T2
+N48 constant 8 -> T2
+N49 constant 6 -> T2
+N50 constant 8589934593 -> T2
+N51 call.direct entity=F10 N47 N48 N49 N50 -> T2
+N52 constant 17179869189 -> T2
+N53 int.compare N51 N52 -> T1 [2]
+N54 bit.or N46 N53 -> T1
+N55 constant 8 -> T2
+N56 constant 8 -> T2
+N57 constant 6 -> T2
+N58 constant 8589934593 -> T2
+N59 call.direct entity=F10 N55 N56 N57 N58 -> T2
+N60 constant 4294967301 -> T2
+N61 int.compare N59 N60 -> T1 [2]
+N62 bit.or N54 N61 -> T1
+N63 constant 6 -> T2
+N64 constant 8 -> T2
+N65 constant 6 -> T2
+N66 constant 6 -> T2
+N67 call.direct entity=F10 N63 N64 N65 N66 -> T2
+N68 constant 18446744073709551615 -> T2
+N69 int.compare N67 N68 -> T1 [2]
+N70 bit.or N62 N69 -> T1
+N71 constant 6 -> T2
+N72 constant 8 -> T2
+N73 constant 6 -> T2
+N74 constant 34359738368 -> T2
+N75 call.direct entity=F10 N71 N72 N73 N74 -> T2
+N76 constant 18446744073709551615 -> T2
+N77 int.compare N75 N76 -> T1 [2]
+N78 bit.or N70 N77 -> T1
+N79 constant 1 -> T2
+N80 constant 8 -> T2
+N81 constant 6 -> T2
+N82 constant 8 -> T2
+N83 call.direct entity=F10 N79 N80 N81 N82 -> T2
+N84 constant 18446744073709551615 -> T2
+N85 int.compare N83 N84 -> T1 [2]
+N86 bit.or N78 N85 -> T1
+N87 constant 0 -> T2
+N88 constant 8 -> T2
+N89 constant 6 -> T2
+N90 constant 0 -> T2
+N91 call.direct entity=F10 N87 N88 N89 N90 -> T2
+N92 constant 18446744073709551615 -> T2
+N93 int.compare N91 N92 -> T1 [2]
+N94 bit.or N86 N93 -> T1
+N95 constant 9 -> T2
+N96 constant 8 -> T2
+N97 constant 6 -> T2
+N98 constant 0 -> T2
+N99 call.direct entity=F10 N95 N96 N97 N98 -> T2
+N100 constant 18446744073709551615 -> T2
+N101 int.compare N99 N100 -> T1 [2]
+N102 bit.or N94 N101 -> T1
+N103 constant 1 -> T2
+N104 constant 0 -> T2
+N105 constant 6 -> T2
+N106 constant 0 -> T2
+N107 call.direct entity=F10 N103 N104 N105 N106 -> T2
+N108 constant 18446744073709551615 -> T2
+N109 int.compare N107 N108 -> T1 [2]
+N110 bit.or N102 N109 -> T1
+N111 constant 1 -> T2
+N112 constant 2147483647 -> T2
+N113 constant 1 -> T2
+N114 constant 2147483646 -> T2
+N115 call.direct entity=F10 N111 N112 N113 N114 -> T2
+N116 constant 2147483646 -> T2
+N117 int.compare N115 N116 -> T1 [2]
+N118 bit.or N110 N117 -> T1
+N119 int.zero.extend N118 -> T0
+N120 constant 4 -> T0
+N121 mul.wrap N119 N120 -> T0
+ret N121
+T0 bits32
+T1 bits1
+T2 bits64
+end
+define @check_crop
+()->(T0)
+B0()
+N0 constant 343597383780 -> T2
+N1 constant 0 -> T2
+N2 constant 343597383780 -> T2
+N3 call.direct entity=F6 N0 N1 N2 -> T1
+N4 constant 1 -> T1
+N5 int.compare N3 N4 -> T1 [2]
+N6 constant 343597383780 -> T2
+N7 constant 257698037850 -> T2
+N8 constant 85899345930 -> T2
+N9 call.direct entity=F6 N6 N7 N8 -> T1
+N10 constant 1 -> T1
+N11 int.compare N9 N10 -> T1 [2]
+N12 bit.or N5 N11 -> T1
+N13 constant 343597383780 -> T2
+N14 constant 257698037851 -> T2
+N15 constant 85899345930 -> T2
+N16 call.direct entity=F6 N13 N14 N15 -> T1
+N17 constant 0 -> T1
+N18 int.compare N16 N17 -> T1 [2]
+N19 bit.or N12 N18 -> T1
+N20 constant 343597383780 -> T2
+N21 constant 261993005146 -> T2
+N22 constant 85899345930 -> T2
+N23 call.direct entity=F6 N20 N21 N22 -> T1
+N24 constant 0 -> T1
+N25 int.compare N23 N24 -> T1 [2]
+N26 bit.or N19 N25 -> T1
+N27 constant 343597383780 -> T2
+N28 constant 0 -> T2
+N29 constant 343597383680 -> T2
+N30 call.direct entity=F6 N27 N28 N29 -> T1
+N31 constant 0 -> T1
+N32 int.compare N30 N31 -> T1 [2]
+N33 bit.or N26 N32 -> T1
+N34 constant 343597383780 -> T2
+N35 constant 4294967295 -> T2
+N36 constant 8589934594 -> T2
+N37 call.direct entity=F6 N34 N35 N36 -> T1
+N38 constant 0 -> T1
+N39 int.compare N37 N38 -> T1 [2]
+N40 bit.or N33 N39 -> T1
+N41 constant 345744867328 -> T2
+N42 constant 0 -> T2
+N43 constant 4294967297 -> T2
+N44 call.direct entity=F6 N41 N42 N43 -> T1
+N45 constant 0 -> T1
+N46 int.compare N44 N45 -> T1 [2]
+N47 bit.or N40 N46 -> T1
+N48 int.zero.extend N47 -> T0
+N49 constant 8 -> T0
+N50 mul.wrap N48 N49 -> T0
+ret N50
+T0 bits32
+T1 bits1
+T2 bits64
+end
+define @test_entry
+(T0)->(T1,T0)
+B0(P0:T0)
+N0 call.direct entity=@check_color -> T1
+N1 call.direct entity=@check_size -> T1
+N2 call.direct entity=@check_orientation -> T1
+N3 call.direct entity=@check_crop -> T1
+N4 bit.or N0 N1 -> T1
+N5 bit.or N2 N3 -> T1
+N6 bit.or N4 N5 -> T1
+N7 call.foreign entity=8718568ef087172920355a78db42489d2d7c3391463aebb73164f523cb03e5e4 N6 P0 -> T0
+ret N6 N7
+T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+T1 bits32
+end
+replace F1 @test_entry

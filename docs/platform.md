@@ -1,0 +1,26 @@
+# Windows platform findings
+
+The local XAX checkout matched upstream `main` at the commit in the [toolchain pin](../xax-toolchain.json). The SHA-256 of the checked-in Windows compiler seed matched the validated release 0059 record. This host has the Windows 11 SDK 10.0.26100 WIC headers and x64 Windows App Runtime packages installed. Their presence does not establish a graph-level WinUI binding. [XAX release records](https://github.com/MrxSiN/XAX/blob/e1920f9b5898ff4da6e574c735a54e2585ae8ee9/compiler/bootstrap/RELEASES)
+
+| Requirement | Status at the pin |
+| --- | --- |
+| Native Windows PE generation | The pinned x64 seed built the PhotosX viewer DLL, decode worker and viewer check executable. The SDK host loaded the DLL and displayed the three fixtures on native Windows. [Runtime results](handoff.md#windows-x64-build-and-smoke-run) |
+| COM consumption | The documented `win64-c` COM declarations call a vtable slot of a foreign interface handle. Upstream records Windows DXGI coverage. PhotosX's [WIC decode and tile-copy graph](wic.md) passed native semantic verification and awaits runtime validation. |
+| Callback entry | `win64-c` exposes an XAX function address. `win64-c-effect` adds non-memory effects for entry functions such as a WNDPROC. The upstream fixture uses a predefined Win32 window class and OS-managed state. |
+| WinRT and WinUI 3 | `BLOCKED` for native XAX startup and event authoring. The x64 photo viewer has an SDK-hosted startup and event path with native XAX DLL exports. |
+| Verified concurrent ownership | `BLOCKED` for claims that the verifier checks cross-thread ownership, races or deadlock. Upstream #350 tracks the thread and shared-memory model. |
+| Windows ARM64 PE | `BLOCKED`. The platform matrix has x64 Windows PE and AArch64 targets for other environments. It has no native Windows ARM64 PE target. |
+
+The [Windows ABI specification](https://github.com/MrxSiN/XAX/blob/e1920f9b5898ff4da6e574c735a54e2585ae8ee9/docs/11_ABI_PLATFORM.md#175-win64-callbacks-and-thread-handles), [COM specification](https://github.com/MrxSiN/XAX/blob/e1920f9b5898ff4da6e574c735a54e2585ae8ee9/XAX_SPEC.md#219h-windows-x86-64-hosted-profile-dlls-imports-com), [concurrency issue](https://github.com/MrxSiN/XAX/issues/350) and [platform matrix](https://github.com/MrxSiN/XAX/blob/e1920f9b5898ff4da6e574c735a54e2585ae8ee9/XAX_REPLACEMENT_MATRIX.json) record the upstream scope.
+
+## Native XAX WinUI delegate work
+
+`Microsoft.UI.Xaml.Application.Start` takes an `ApplicationInitializationCallback` and runs the application's message pump. A WinRT delegate is a COM object with an `IUnknown`-derived interface and an `Invoke` method. XAX's documented entry-pointer contract covers a function address. WinUI needs an interface object with stable identity, the SDK-defined IID, a vtable, reference counting and the lifetime to remain valid for as long as the host retains it. Event registration additionally needs a verified revoke and shutdown path. The selected SDK metadata must supply the interface and method definitions. [Microsoft Application.Start](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.application.start) · [WinRT type system](https://learn.microsoft.com/en-us/uwp/winrt-cref/winrt-type-system)
+
+XAX pointer storage rejects a pointer with local storage provenance when the verifier cannot express the referenced lifetime. The related upstream #468 records this for a `WNDCLASSEXA` string pointer. Its scoped acceptance is a Win32 window class. PhotosX opened #474 for the WinRT delegate object contract after checking for existing issues and pull requests. [XAX pointer storage rules](https://github.com/MrxSiN/XAX/blob/e1920f9b5898ff4da6e574c735a54e2585ae8ee9/XAX_SPEC.md#56-raw-operations) · [Related Win32 issue](https://github.com/MrxSiN/XAX/issues/468) · [WinRT delegate issue](https://github.com/MrxSiN/XAX/issues/474)
+
+The bounded upstream acceptance case is a canonical XAX graph that uses SDK metadata to activate XAML, passes a verified `ApplicationInitializationCallback` to `Application.Start`, creates a native WinUI 3 window and subscribes to and revokes a real WinRT event. It should exercise the delegate's IID and lifetime, dispatcher affinity, HRESULT propagation, and cleanup after early failure and normal shutdown. For an unpackaged framework-dependent run, initialize the selected Windows App SDK before any XAML calls and clean it up after XAML and its delegates are released. [Windows App SDK initialization](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/use-windows-app-sdk-run-time)
+
+## Codec work
+
+WIC decoding uses a separate outbound COM path. The [WIC graph](wic.md) opens read-only file streams, checks HRESULT before consuming an output handle, checks decoded dimensions and byte budget, reads frame count, container and orientation metadata, materializes a cached RGBA bitmap, bounds tile copies and releases acquired references. The separate [worker graph](background-decoding.md) keeps WIC and its buffers in one process and returns pixel data through a checked file response. ICC profiles, other EXIF fields, animation timing and export remain to be integrated. [Microsoft WIC decoder workflow](https://learn.microsoft.com/en-us/windows/win32/wic/-wic-decoder-howto-createusingfilename)

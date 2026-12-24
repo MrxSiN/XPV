@@ -1,0 +1,92 @@
+[
+  {
+    "Name": "D:\\GitHub\\PhotosX\\app\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\app\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\presentation\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\presentation\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\io\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\io\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\continuation\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\continuation\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-portable\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-portable\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\thumbnail-check\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\thumbnail-check\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\photo-commands-check\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\photo-commands-check\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\terra-fluent\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\terra-fluent\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\fluent-check\\PhotosX.exe.FriendlyAppName",
+    "Value": "PhotosX",
+    "Kind": "String"
+  },
+  {
+    "Name": "D:\\GitHub\\PhotosX\\out\\photosx-tests\\fluent-check\\PhotosX.exe.ApplicationCompany",
+    "Value": "PhotosX",
+    "Kind": "String"
+  }
+]

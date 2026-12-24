@@ -1,0 +1,5 @@
+Zoom passed: the WinUI controls enlarged and panned the fitted surface, reduced zoom and restored fit.
+Navigation passed: Left and Right and both buttons opened adjacent fixtures, reset zoom and stopped at folder boundaries.
+Thumbnails passed: decoded PNG and TIFF previews displayed, and Left and Right moved the selected tile with the photo.
+Folder passed: list selection, refresh and empty folder state.
+Virtualization passed: an offscreen selection scrolled into view with its own preview, and Left and Right tracked it.

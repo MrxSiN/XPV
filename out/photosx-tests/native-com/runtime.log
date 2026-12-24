@@ -1,0 +1,30 @@
+
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+OSArchitecture : 64-bit
+
+10.0.402
+e1920f9b5898ff4da6e574c735a54e2585ae8ee9
+
+Algorithm : SHA256
+Hash      : 10DD67571F5AB368F57D8F5275015AB437CEF4910D2267F934F1821984516B6B
+Path      : D:\GitHub\PhotosX\out\photosx-tests\native-com\PhotosXViewer.dll
+
+Algorithm : SHA256
+Hash      : CB20982F849944895CB54CF773DA807E9CDD1A8000AE449B034DCD36A5243BDD
+Path      : D:\GitHub\PhotosX\out\photosx-tests\native-com\photo-wic-checks.exe
+
+Algorithm : SHA256
+Hash      : 801876F03F3948AEA0CB57A42705101CAA1E1E8C0BE730BB3B4AABE34DB85471
+Path      : D:\GitHub\PhotosX\out\photosx-tests\native-com\photo-wic-file-checks.exe
+
+photo-wic-checks.exe exit 0
+photo-wic-file-checks.exe exit 0
+PASS SeekEnd: 0x80030019, stream ownership and open retry
+PASS SeekStart: 0x80030019, stream ownership and open retry
+PASS HeaderRead: 0x8003001E, stream ownership and open retry
+PASS PayloadRead: 0x8003001E, no upload or presentation, staged references released
+PASS QueryInterface: 0x80004002, checked temporary source ownership, presentation retry and retirement
+PASS Invalidate: 0x887A0005, checked temporary source ownership, presentation retry and retirement
+PASS AssignSource: 0x80070005, checked temporary source ownership, presentation retry and retirement
+bin/Release/net10.0/win-x64/NativeComChecks.exe exit 0
