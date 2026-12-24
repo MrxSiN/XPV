@@ -15,7 +15,7 @@ before changing anything. A stricter rule wins; ask the owner when two rules con
 - Treat every image and path as untrusted. Check dimensions and the pixel budget before any decode allocation.
   Limits and memory offsets are named in `docs/xpv.md`; update it with the graph.
 - Windows' image codecs (WIC) are the current decoding path. A third-party codec needs the owner's approval.
-- WinUI 3 is `BLOCKED` on https://github.com/MrxSiN/XAX/issues/474. Do not imitate it with another UI stack.
+- WinUI 3 is the only UI. Do not add a Win32 window or another UI stack.
 - The `photo-*` graphs, their transactions, the other files in `docs` and the logs in `out` are PhotosX history. Keep
   them unchanged.
 

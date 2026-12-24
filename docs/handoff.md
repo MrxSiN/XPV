@@ -2,7 +2,9 @@
 
 ## State
 
-The active XAX checkout is the sibling `XAX` directory. The pin is `e1920f9b5898ff4da6e574c735a54e2585ae8ee9`, seed release 0059. Upstream startup and delegate work is outside this increment. [Toolchain pin](../xax-toolchain.json)
+The active XAX checkout is the sibling `XAX` directory. The pin is `8960ccc8f9a7adab113817bbdb0a40e1407d5611`, seed release 0060-2. [Toolchain pin](../xax-toolchain.json) · [Move to 0060](#move-to-xax-release-0060-2026-12-25)
+
+The application is the WinUI 3 viewer `graph/XPV.xax`, described in [xpv.md](xpv.md). The rest of this section and the sections up to "Native WinUI startup" record the earlier PhotosX build.
 
 | Checkpoint | Canonical root CID |
 | --- | --- |
@@ -113,9 +115,7 @@ The WinUI 3 refresh uses the native TitleBar, Mica, themed surface and thumbnail
 - Keep one replaceable pending selection and at most one active, ready or retired job. Create job directories only when starting a selection. Use exact-generation acknowledgement after cleanup before reusing the job slot. Closing the selection invalidates active output and drops pending work. Draining an active process is the host's shutdown responsibility.
 - The SDK shell owns the `Image`. It lends a queried `IImage` reference and distinct initialized queue and frame pages to the viewer exports. The XAML dispatcher serializes page access. The legacy file-backed graph opener and the app's memory opener share validation logic in the host graph. App upload slices read from memory on the dispatcher. [Viewer contracts](viewer.md)
 
-## WinUI 3 upstream work
-
-The SDK shell supplies application startup and event handling for the photo-opening milestone. Native XAX WinRT delegate authoring and registration remain upstream work. [Issue #474](https://github.com/MrxSiN/XAX/issues/474)
+## WinUI 3 metadata
 
 Read-only metadata inspection used `Microsoft.UI.Xaml.winmd` from the installed x64 Windows App Runtime 1.8 package `8000.994.2142.0` and the Windows SDK `IBuffer` and `IBufferByteAccess` headers. The restored Windows App SDK 1.8.11 package contains a byte-identical `Microsoft.UI.Xaml.winmd`. The [viewer ABI table](viewer.md#abi-evidence) records the metadata hash, default interfaces, IIDs and method slots.
 
@@ -135,9 +135,9 @@ The first implementation increment is the timing baseline plus bounded adjacent 
 2. Extend x64 acceptance to WIC and WinUI factory fault injection, interrupted response reads, display scaling and accessibility. Complete release performance benchmarking and signed installation evidence. [Acceptance matrix](verification.md)
 3. Extend the folder gallery into an indexed library. Continue edit history and export, settings, and Windows integration against the [architecture](architecture.md). Keep toolchain and platform updates at reviewed exact pins.
 
-## Temporary XAX 0060 pin for native WinUI startup, 2026-12-24
+## Native WinUI startup, 2026-12-24
 
-The owner approved XAX branch `release/0060` for development only, as a temporary exception to the "latest main" pin rule. Do not ship a release from it. `xax-toolchain.json` keeps its `main` pin. The exception ends when 0060 is merged to `main`. [Issue #474](https://github.com/MrxSiN/XAX/issues/474) was still open on this date.
+Up to [Move to XAX release 0060](#move-to-xax-release-0060-2026-12-25), the sections below were built with a development commit of 0060, and the WinUI graph and program were named `XPV-winui`.
 
 | Item | Value |
 | --- | --- |
@@ -445,3 +445,27 @@ Independent review:
 | `NOT RUN` | A real theme, scale or display change, sleep, sign-out or shutdown, a second monitor, pictures of Alt+Tab and Task View, an elevated process, a second user session and a screen reader. |
 
 XAX observation, not reported yet: a function that takes the entry's heap-view pointer without its region makes `edit` exit 0 but write a store that `verify` and `resolve` reject with exit 2. It has not been reduced to a minimal case. The graph here does not contain that form.
+
+## Move to XAX release 0060, 2026-12-25
+
+XAX release 0060 is merged to `main`. The pin moved from `e1920f9b5898ff4da6e574c735a54e2585ae8ee9` (seed 0059) to that merge.
+
+| Item | Value |
+| --- | --- |
+| XAX commit | `8960ccc8f9a7adab113817bbdb0a40e1407d5611`, equal to the remote `main` when checked |
+| Release record | `compiler/bootstrap/RELEASES` lists 0060 and then 0060-2 as `validated`. The checked-in compiler is 0060-2. |
+| `compiler/bootstrap/windows/xaxc-windows-x86_64.exe` | SHA-256 `e782bfcdf5ea6b1f7f0f63e993a25a103c1af69b77deae18c7f2c15cd8bd711a`, equal to the 0060-2 record |
+| `graph/XPV.xax` (before: `graph/XPV-winui.xax`) | SHA-256 `a70e6944ff1d7939005431e386bcb3f272ffa4417310dee737531b8e69e6f23d`, unchanged |
+| `build/XPV.exe` (before: `build/XPV-winui.exe`) | SHA-256 `62ef044398c95096a39293f57bfefe7cca01ff0c60b3d94a1446a483dc0913b5`, unchanged |
+
+WinUI 3 is now the only UI, as the owner decided. The Win32 program and its graph are removed from the tree. The graph is still the second step of the build, because the WinUI transactions start from it, and `tests/xpv-checks.batch` uses it.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All 13 transactions replayed from the XAX base graph; each `edit` and `verify` exited 0. Every graph and both programs are byte-identical to the earlier ones. |
+| `EXECUTED` | The decoder checks alone and with the four fixtures, the zoom checks and the preview decoder checks exit 0. |
+| `EXECUTED` | The six `photo-*` graphs verify and build. The viewer checks and the worker are byte-identical to the recorded ones. The core, WIC, WIC file and viewer checks exit 0. |
+| `EXECUTED` | `winui-start.xax` builds to the recorded `d28115c1…` and exits 74 in 15 of 15 launches. The stall seen once on 2026-12-24 did not return. |
+| `EXECUTED` | XPV cold against the spare: same window state and pixels in six states. The option, `/?endspare`, 50 cycles with 30 closes on first sight, three launches at once, a killed spare and a corrupt file behave as before. |
+| `MEASURED` | Picture on screen, cold and with the spare, medians of 7 runs at 22% CPU load: 142 and 46 ms at 8.7 MP, 142 and 70 ms at 49.5 MP, 141 and 84 ms at 100.7 MP. Slowest run with the spare: 88 ms. The earlier run of the same file at 29% load gave 147 and 50, 152 and 73, 153 and 96 ms, so the difference is the load on the PC. |
+| `NOT RUN` | A replay of the PhotosX transactions, whose replay script is no longer in the repository. A new comparison with Photos and ImageGlass, because the program is the same file. |

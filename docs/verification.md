@@ -4,7 +4,7 @@ This document defines the acceptance criteria for XAX Photos. The [development r
 
 ## Evidence status
 
-The x64 Debug viewer smoke run is `EXECUTED`. It covers the unpackaged SDK shell, the three photo fixtures, the viewer check executable and the worker harness. Full release acceptance, performance, accessibility and packaging remain pending. The XAX toolchain pin is `e1920f9b5898ff4da6e574c735a54e2585ae8ee9` (Windows seed release 0059). Native XAX WinRT delegate authoring and Windows ARM64 PE generation remain `BLOCKED`. [Build and runtime results](handoff.md#windows-x64-build-and-smoke-run)
+The x64 Debug viewer smoke run is `EXECUTED`. It covers the unpackaged SDK shell, the three photo fixtures, the viewer check executable and the worker harness. Full release acceptance, performance, accessibility and packaging remain pending. The XAX toolchain pin is `8960ccc8f9a7adab113817bbdb0a40e1407d5611` (Windows seed release 0060-2). Windows ARM64 PE generation remains `BLOCKED`. [Build and runtime results](handoff.md#windows-x64-build-and-smoke-run)
 
 The verified graph contains integer SDR pixel operations, decoded-size and crop bounds, EXIF coordinate transforms, and 45 embedded runtime cases. The [core contracts](core.md) define the case coverage and exit codes.
 
@@ -26,7 +26,7 @@ For each build under test, record toolchain commit, host OS/build, target archit
 | File operations | Verify rename, copy, print, and delete-to-Recycle-Bin including confirmation, cancellation, read-only files, Unicode names, long paths, and filesystem failures. | `EXECUTED` for copy payloads, byte-exact Save as, Delete cancellation, and recycle and restore of a disposable PNG. Remaining cases are pending. |
 | Shortcuts and modes | Exercise every shortcut in the brief, including fullscreen, fit/actual-size zoom, slideshow, animated playback, and Escape context behavior. Verify the Settings shortcut reference. | `EXECUTED` for Left and Right, zoom in and out, and Fit. Actual size, fullscreen, slideshow, playback and remaining shortcuts are pending. |
 | Settings | Restart after changing each setting to confirm persistence. Corrupt settings and verify safe defaults. Test reset, theme, accessibility, cache limits, GPU toggle, privacy, and association instructions. | `NOT RUN`. |
-| Windows integration | Open via file association and Explorer activation. Verify activation arguments, multiple launches, and app identity. | `NOT RUN`. Native WinUI activation is `BLOCKED`. |
+| Windows integration | Open via file association and Explorer activation. Verify activation arguments, multiple launches, and app identity. | `NOT RUN`. |
 
 ## Correctness, resilience, and security
 

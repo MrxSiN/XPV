@@ -1,3 +1,6 @@
-# Development build on the temporary XAX 0060 exception, and a Microsoft runtime file
-build/XPV-winui.*
-build/Microsoft.WindowsAppRuntime.Bootstrap.dll
+# Build intermediates, and a Microsoft runtime file
+build/*
+!build/XPV.exe
+!build/XPV.ico
+!build/XPV.provenance
+!build/XPV.sha256

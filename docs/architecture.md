@@ -36,7 +36,7 @@ Use checked ABI definitions derived from the selected Windows SDK and Windows Ap
 - [x] Author and verify the bounded selection queue, generation-checked worker response, and genuine WinUI `Image` and `WriteableBitmap` presentation calls.
 - [x] Implement an SDK-hosted WinUI picker and dispatcher path into the native viewer DLL with EXIF display transforms.
 - [x] Build the x64 Debug viewer and exercise the live window with the PNG, orientation-6 TIFF and wide BMP fixtures.
-- [ ] Establish SDK metadata-derived WinUI 3 ABI support, including delegate ownership and dispatch. [Upstream issue #474](https://github.com/MrxSiN/XAX/issues/474)
+- [x] Establish WinUI 3 startup, delegate ownership and dispatch in native XAX (XAX release 0060). [Upstream issue #474](https://github.com/MrxSiN/XAX/issues/474)
 - [ ] Integrate decoding, rendering, gallery, editor, shell and settings.
 - [ ] Audit every release feature, action, dependency, resource, ownership path and test before distribution.
 - [ ] Build x64 debug and release, execute the tests, measure performance and validate signed installation and removal.

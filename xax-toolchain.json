@@ -1,8 +1,8 @@
 {
-  "xaxCommit": "e1920f9b5898ff4da6e574c735a54e2585ae8ee9",
-  "windowsSeedRelease": "0059",
+  "xaxCommit": "8960ccc8f9a7adab113817bbdb0a40e1407d5611",
+  "windowsSeedRelease": "0060-2",
   "windowsSeedPath": "compiler/bootstrap/windows/xaxc-windows-x86_64.exe",
-  "windowsSeedSha256": "6c569cfc3aa8cfa9f31e59c4d0a91325ac6ee3d3552d22b188552792f4221742",
+  "windowsSeedSha256": "e782bfcdf5ea6b1f7f0f63e993a25a103c1af69b77deae18c7f2c15cd8bd711a",
   "windowsTarget": "x86_64-windows-pe-v1",
   "baseGraphPath": "compiler/integration/windows_helpers/hash_request.xax",
   "baseGraphSha256": "2fa5e8dee84f063191823cc06053604cda6eba5248b39444d4b6a9a0b8fb0551",

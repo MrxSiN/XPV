@@ -7,7 +7,7 @@ Reference for `graph/XPV.xax`. Batches cannot carry comments, so its limits and 
 | Name | Value | Meaning |
 | --- | --- | --- |
 | `max_source_side` | 65535 | Longest side accepted, in pixels |
-| `max_source_pixels` | 268435456 Win32, 536870912 WinUI | Most pixels accepted (2^28 and 2^29), checked before any pixel decode |
+| `max_source_pixels` | 536870912 | Most pixels accepted (2^29), checked before any pixel decode |
 | `max_dib_bytes` | 2147483647 | Largest decoded bitmap |
 | `max_path_units` | 1700 | Path buffer in UTF-16 units, so 1699 plus the terminator |
 | `decode_grace_ms` | 150 | Time a decode may take before the "Opening" window appears |
@@ -18,7 +18,7 @@ An image over the source limit exits with `0x88982F51`.
 
 ## Resolution
 
-Every format uses the same path. The decoded size is the largest fit inside the primary screen, never enlarged. The codec scales while decoding, so memory follows the screen size where the format allows it. The window then shows that bitmap at 100% or smaller. The Win32 build has no zoom, so it has no full-resolution decode. The WinUI build zooms and decodes the visible source rectangle on demand (below).
+Every format uses the same path. The decoded size is the largest fit inside the primary screen, never enlarged. The codec scales while decoding, so memory follows the screen size where the format allows it. The window then shows that bitmap at 100% or smaller. Zooming decodes the visible source rectangle on demand (below).
 
 ## Decode thread
 
@@ -32,29 +32,11 @@ A worker thread decodes with its own memory page and COM apartment. It copies it
 
 EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other literals in the graph are Windows SDK constants.
 
-## WinUI 3 build (`graph/XPV-winui.xax`)
+## WinUI 3 window
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below), and `transactions/xpv-winui-parallel.batch` moves it to its own thread, `transactions/xpv-winui-preview-fast.batch` makes its decoder faster, and `transactions/xpv-winui-startup.batch` shows the window without its open animation (below), and `transactions/xpv-winui-icon.batch` gives the window the exe's icon and a title bar in the app theme (below), and `transactions/xpv-winui-spare.batch` adds the ready spare and its menu (below). Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme) and `-spare` (ready spare and its menu). [Build commands](../README.md#build)
 
-Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
-
-```powershell
-$xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
-& $xax edit graph\XPV.xax transactions\xpv-winui.batch build\XPV-winui.base.xax
-& $xax edit build\XPV-winui.base.xax transactions\xpv-winui-controls.batch build\XPV-winui.controls.xax
-& $xax edit build\XPV-winui.controls.xax transactions\xpv-winui-zoom.batch build\XPV-winui.zoom.xax
-& $xax edit build\XPV-winui.zoom.xax transactions\xpv-winui-limit.batch build\XPV-winui.limit.xax
-& $xax edit build\XPV-winui.limit.xax transactions\xpv-winui-pan.batch build\XPV-winui.pan.xax
-& $xax edit build\XPV-winui.pan.xax transactions\xpv-winui-preview.batch build\XPV-winui.preview.xax
-& $xax edit build\XPV-winui.preview.xax transactions\xpv-winui-parallel.batch build\XPV-winui.parallel.xax
-& $xax edit build\XPV-winui.parallel.xax transactions\xpv-winui-preview-fast.batch build\XPV-winui.preview-fast.xax
-& $xax edit build\XPV-winui.preview-fast.xax transactions\xpv-winui-startup.batch build\XPV-winui.startup.xax
-& $xax edit build\XPV-winui.startup.xax transactions\xpv-winui-icon.batch build\XPV-winui.icon.xax
-& $xax edit build\XPV-winui.icon.xax transactions\xpv-winui-spare.batch graph\XPV-winui.xax
-& $xax verify graph\XPV-winui.xax build\XPV-winui.verify
-& $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
-& $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
-```
+`XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
 The decode thread starts before the runtime bootstrap. Its wrapper reads a message-only window handle from the shared record (offset 32), runs the decode, starting the preview thread first when the file allows one (below), and posts `WM_APP` as its last action. Only the UI thread calls XAML or runs delegates. Closing during a decode leaves the record and thread to process exit.
 
@@ -125,7 +107,7 @@ The switches contain `?`, which a Windows path cannot contain.
 | `/?spare` | Become the waiting spare. Exits at once if the option is off, the process is elevated or a spare exists |
 | `/?endspare` | End a waiting spare. Returns when it has gone, or after 5 seconds. Exits 0, also when none is waiting |
 
-A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV-winui.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV-winui.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
+A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
 
 A right click on the photo, `Shift+F10` or the Menu key opens a menu with one checkable item, **Keep XPV ready for faster opening**, checked by default. The menu is created on the first request. Unchecking it ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the item keeps showing the stored setting.
 
@@ -143,7 +125,7 @@ Huffman tables are rejected when over-subscribed or when a DC category is above 
 
 The UI thread shows the preview stretched over the final photo rectangle, with the final title and window size, and replaces it in one step. Zoom and pan work during the preview; detail decodes start once the full decode is shown. A preview is never shown once the full result exists. There is no size threshold: a small progressive photo shows a coarse picture for a moment, and the stretched preview can be off by up to 7 source pixels at the right and bottom edges, 31 for a thinned one.
 
-The `release/0060` compiler allocates registers only for a function with at most four machine parameters and one machine result, whose calls pass no more than four. Any other function keeps every value on the stack, which made the first decoder five or more times slower. Keep the decoder's functions within those limits; the checks do not measure speed. Entropy bits are held left-aligned in 64 bits, and a table of the next 11 bits gives most codes and their difference in one load.
+The pinned compiler allocates registers only for a function with at most four machine parameters and one machine result, whose calls pass no more than four. Any other function keeps every value on the stack, which made the first decoder five or more times slower. Keep the decoder's functions within those limits; the checks do not measure speed. Entropy bits are held left-aligned in 64 bits, and a table of the next 11 bits gives most codes and their difference in one load.
 
 #### Threads, ownership and cancellation
 
@@ -241,7 +223,7 @@ The worker's WIC call for a region is not incremental. For a progressive JPEG th
 
 The detail job is an 8192-byte page of 8-byte fields: generation 0, message window 8, stored rectangle 16–40, output size 48–56, transform 64, stored size 72–80, cancel 88, `HRESULT` 96, pixels 104, pixel size 112–120, shown rectangle 128, done 136, interfaces 144–208, path 512. The shared record adds the stored size at 40 and the orientation at 48.
 
-A decode failure exits with its `HRESULT`, as in the Win32 build. Otherwise:
+A decode failure exits with its `HRESULT`. Otherwise:
 
 | Exit | Meaning |
 | ---: | --- |
@@ -263,7 +245,7 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 
 ## Checks
 
-`tests/xpv-checks.batch` replaces the entry point with a check program. Without an argument it tests the fit, orientation and source-limit functions. With an image path it also decodes 600 deterministic mutations of that file (300 per pass, seed 2463534242) and looks for leaks. Exit code 0 is a pass.
+`tests/xpv-checks.batch` is rooted at the graph after `xpv-safe-decode` (`build/xpv-safe-decode.xax` in the build commands), and replaces its entry point with a check program for the decoder. That graph still has the 2^28 source limit. Without an argument it tests the fit, orientation and source-limit functions. With an image path it also decodes 600 deterministic mutations of that file (300 per pass, seed 2463534242) and looks for leaks. Exit code 0 is a pass.
 
 | Exit bits | Failure |
 | --- | --- |
@@ -277,13 +259,13 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 | 30 | Temporary file left behind |
 | 31 | The unmodified image did not decode |
 
-`tests/xpv-winui-zoom-checks.batch` is rooted at `graph/XPV-winui.xax` and checks the zoom functions, the orientation mapping for all eight values, the 2^29 source limit and the decisions of the ready spare. It takes no argument; exit 0 is a pass.
+`tests/xpv-winui-zoom-checks.batch` is rooted at `graph/XPV.xax` and checks the zoom functions, the orientation mapping for all eight values, the 2^29 source limit and the decisions of the ready spare. It takes no argument; exit 0 is a pass.
 
 ```powershell
-& $xax edit graph\XPV-winui.xax tests\xpv-winui-zoom-checks.batch build\XPV-winui.checks.xax
-& $xax verify build\XPV-winui.checks.xax build\XPV-winui.checks.verify
-& $xax resolve build\XPV-winui.checks.xax build\XPV-winui.checks.snapshot
-& $xax build build\XPV-winui.checks.snapshot build\XPV-winui.checks.exe build\XPV-winui.checks.provenance
+& $xax edit graph\XPV.xax tests\xpv-winui-zoom-checks.batch build\XPV.checks.xax
+& $xax verify build\XPV.checks.xax build\XPV.checks.verify
+& $xax resolve build\XPV.checks.xax build\XPV.checks.snapshot
+& $xax build build\XPV.checks.snapshot build\XPV.checks.exe build\XPV.checks.provenance
 ```
 
 | Exit bit | Failure |
@@ -298,7 +280,7 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 
 Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerShell's `$LASTEXITCODE`, not with `$?` in Git Bash.
 
-`tests/xpv-jpeg-dc-checks.batch` is rooted at `graph/XPV-winui.xax` and checks the preview decoder on hand-made streams, including 40000 deterministic mutations (seed 2463534242). It takes no argument and writes and removes `xpv-jpeg-check.tmp` in the current folder; exit 0 is a pass. Build it like the zoom checks.
+`tests/xpv-jpeg-dc-checks.batch` is rooted at `graph/XPV.xax` and checks the preview decoder on hand-made streams, including 40000 deterministic mutations (seed 2463534242). It takes no argument and writes and removes `xpv-jpeg-check.tmp` in the current folder; exit 0 is a pass. Build it like the zoom checks.
 
 | Exit bit | Failure |
 | --- | --- |
