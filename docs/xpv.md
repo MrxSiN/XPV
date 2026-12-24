@@ -34,7 +34,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 build (`graph/XPV-winui.xax`)
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below), and `transactions/xpv-winui-parallel.batch` moves it to its own thread, `transactions/xpv-winui-preview-fast.batch` makes its decoder faster, and `transactions/xpv-winui-startup.batch` shows the window without its open animation (below), and `transactions/xpv-winui-icon.batch` gives the window the exe's icon and a title bar in the app theme (below). Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below), and `transactions/xpv-winui-parallel.batch` moves it to its own thread, `transactions/xpv-winui-preview-fast.batch` makes its decoder faster, and `transactions/xpv-winui-startup.batch` shows the window without its open animation (below), and `transactions/xpv-winui-icon.batch` gives the window the exe's icon and a title bar in the app theme (below), and `transactions/xpv-winui-spare.batch` adds the ready spare and its menu (below). Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
 Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
 
@@ -49,7 +49,8 @@ $xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
 & $xax edit build\XPV-winui.preview.xax transactions\xpv-winui-parallel.batch build\XPV-winui.parallel.xax
 & $xax edit build\XPV-winui.parallel.xax transactions\xpv-winui-preview-fast.batch build\XPV-winui.preview-fast.xax
 & $xax edit build\XPV-winui.preview-fast.xax transactions\xpv-winui-startup.batch build\XPV-winui.startup.xax
-& $xax edit build\XPV-winui.startup.xax transactions\xpv-winui-icon.batch graph\XPV-winui.xax
+& $xax edit build\XPV-winui.startup.xax transactions\xpv-winui-icon.batch build\XPV-winui.icon.xax
+& $xax edit build\XPV-winui.icon.xax transactions\xpv-winui-spare.batch graph\XPV-winui.xax
 & $xax verify graph\XPV-winui.xax build\XPV-winui.verify
 & $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
 & $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
@@ -108,6 +109,29 @@ Before the window is shown the UI thread sends it the exe's icon resource (ID 1)
 The title bar is dark exactly when the app theme is: the thread reads the foreground colour from `UISettings`, and sets `DWMWA_USE_IMMERSIVE_DARK_MODE` (20) when that colour is light. It reads it again on `WM_SETTINGCHANGE`, through a message posted to itself, because a broadcast is a call into the UI thread. A failed load or call leaves the icon or title bar as it was. The photo area stays black in both themes.
 
 These messages reach the thread through a procedure chained onto the XAML window's with `SetWindowLongPtrW`; the previous one is kept in the window property `XPVproc`.
+
+### Ready spare
+
+After the user closes a photo window, that process starts one more XPV with `/?spare` as its last step. The spare starts the runtime, builds the window, keeps it hidden and waits. The next launch hands it the photo and exits with 0, and the spare becomes the window. Nothing else starts a spare: there is no autostart, scheduled task or service, and a launch without a photo starts none.
+
+There is at most one per user session, held by the named event `Local\XPV.spare`; a second one that finds it exits. No spare is started when the option is off, the process is elevated, Windows is shutting down or announced the end of the session to that window, or the window failed. A spare that fails before it has a photo ends without a dialog and is not restarted: only the next closed window starts one.
+
+A waiting spare has no visible window, so it is not on the taskbar, in Alt+Tab or in Task View. When the photo arrives it reads the screen size, DPI and title bar theme again. A launch opens the photo itself when no spare is ready, when the spare is not the same exe file run by the same user, when it refuses, ends or does not answer the request within 200 ms, or when it has not shown the window after 5 seconds. A spare that cannot open the file before its window is up ends, so the launcher reports the error with the same message and exit code as without a spare. A failure after the window appeared is reported by that window, and the launcher has already exited with 0.
+
+The switches contain `?`, which a Windows path cannot contain.
+
+| Switch | Effect |
+| --- | --- |
+| `/?spare` | Become the waiting spare. Exits at once if the option is off, the process is elevated or a spare exists |
+| `/?endspare` | End a waiting spare. Returns when it has gone, or after 5 seconds. Exits 0, also when none is waiting |
+
+A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV-winui.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV-winui.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
+
+A right click on the photo, `Shift+F10` or the Menu key opens a menu with one checkable item, **Keep XPV ready for faster opening**, checked by default. The menu is created on the first request. Unchecking it ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the item keeps showing the stored setting.
+
+Other programs of the same user can send a waiting spare one thing: `WM_COPYDATA` to its message-only window of class `STATIC` titled `XPVres`, with data type `0x31767058`, 8 to 3400 bytes that hold exactly one NUL-terminated UTF-16 path, and in `wParam` an event handle duplicated into the spare, which the spare signals and closes. It is taken only while the spare waits, and only for an existing local file in drive-letter form (no network path, no stream name); the file is then opened with the same checks and limits as one from the command line. A program can also end the spare through the named event, or keep one from starting by creating that event first. Before it sends a path, the launcher checks that the window belongs to a process running the same exe file as the same user.
+
+A waiting spare costs, on the machine in the evidence below: 41 MB private bytes (37 MB after a minute), 58 MB working set of which 13 MB private, 624 handles, 7.4 MB of GPU memory, 266 ms of CPU time to get ready and none while waiting. It writes nothing to disk. The exe grew by 15872 bytes with the spare and the menu.
 
 ### First-pass preview
 
@@ -253,7 +277,7 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 | 30 | Temporary file left behind |
 | 31 | The unmodified image did not decode |
 
-`tests/xpv-winui-zoom-checks.batch` is rooted at `graph/XPV-winui.xax` and checks the zoom functions, the orientation mapping for all eight values and the 2^29 source limit. It takes no argument; exit 0 is a pass.
+`tests/xpv-winui-zoom-checks.batch` is rooted at `graph/XPV-winui.xax` and checks the zoom functions, the orientation mapping for all eight values, the 2^29 source limit and the decisions of the ready spare. It takes no argument; exit 0 is a pass.
 
 ```powershell
 & $xax edit graph\XPV-winui.xax tests\xpv-winui-zoom-checks.batch build\XPV-winui.checks.xax
@@ -270,6 +294,7 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 | 7, 8, 9 | `float` bits; keys; sign extension |
 | 10, 11 | Source limit; fit |
 | 12 | Detail already covers the view |
+| 13 | Ready spare: the option value, a request's header, whether a successor is wanted |
 
 Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerShell's `$LASTEXITCODE`, not with `$?` in Git Bash.
 
@@ -282,6 +307,25 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 6, 7, 8 | Rejected entropy data; reading from a file; leaks |
 | 9, 10 | Mutations; separate and repeated scans |
 | 11, 12 | Cancellation; eligibility and 100 opens without a growing handle count or memory |
+
+## Evidence, 2026-12-25, ready spare
+
+One 2560x1440 screen at 100% scaling, dark app theme, compiler XAX `ae718dfc`.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | Both check programs, re-rooted, exit 0. A wrong expectation for any of the three new decisions makes the zoom checks exit 8192. |
+| `EXECUTED` | Cold and spare windows were the same in window state and pixel for pixel through open, maximise, restore, `F11`, `Esc`, resize, wheel, drag, minimise and the menu, for five photos, for a test build at DPI 192 and for one with the other theme's title bar. |
+| `EXECUTED` | No window of a waiting spare was visible from its start on, and it had no taskbar entry; a served window had the same taskbar icon as a cold one. Frames captured while the window appeared showed none brighter than both the screen before and the final one. |
+| `EXECUTED` | Launched from a foreground window, the spare's window came to the front and `Esc` closed it without a click, as for a cold start; a launcher without that right gets a window behind it in both cases. |
+| `EXECUTED` | A second photo while one was open, three launches at once, two windows closed together, a launch without a photo, damaged files, an `Opening` window with `F11`, `Esc` and close, a spare that was killed, suspended, failed to start or ended after taking a request, another copy's spare, 16 refused requests, `WM_CLOSE`, a simulated end of session and the Restart Manager. Never more than one spare waited. |
+| `EXECUTED` | 50 cycles of serve, close and next spare: the right photo every time and one process afterwards; the waiting spare had 624 handles and 40.7 to 40.8 MB private bytes at cycles 1, 25 and 50. |
+| `EXECUTED` | 40 served windows closed as soon as they appeared, among them during a slow decode: exit 0 every time and one spare afterwards. The earlier closes of a cold start behave as before. |
+| `EXECUTED` | The menu by right click, `Shift+F10` and the Menu key; UI Automation reads the item's name and toggle state. A test build whose write fails shows the message. The value written by an app started outside this session's package was read back from the real `HKCU` by a process outside it, then removed. |
+| `EXECUTED` | Cold start ignores a launcher's request for a maximised or minimised window, so the spare need not treat it differently. |
+| `MEASURED` | Picture on screen, median of 10 rotating runs, mains power, CPU load 21 to 27%, previous build cold / this build cold / spare: 216 / 216 / 40 ms (small), 228 / 238 / 62 ms (medium), 228 / 228 / 77 ms (large). The spare's largest single value was 95 ms. |
+| `MEASURED` | A waiting spare used 0 ms of CPU time over 62 seconds. |
+| `NOT RUN` | Alt+Tab and Task View as pictures; a real theme, scale or display change, sleep, sign-out or shutdown; `WM_DPICHANGED` sent from outside (Windows refuses it with error 1159); an elevated process; a second user session; a screen reader. |
 
 ## Evidence, 2026-12-25, window icon and title bar
 

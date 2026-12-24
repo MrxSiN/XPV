@@ -423,3 +423,25 @@ An empty WinUI 3 window from XAX showed its content at about 150 ms on a busy PC
 
 - A spare process that waits with a hidden window becomes part of the WinUI build. It is on by default if no UI bug is found, with an option to turn it off. There is no autostart.
 - The change from preview to sharp picture must be almost impossible to notice.
+
+### Ready spare, on by default
+
+`transactions/xpv-winui-spare.batch` follows `xpv-winui-icon.batch` and gives the current `graph/XPV-winui.xax`. Behaviour, option, switches and cost are in `docs/xpv.md`, "Ready spare". No UI bug was found, so it is on by default, as the owner decided.
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV-winui.xax` | SHA-256 `a70e6944ff1d7939005431e386bcb3f272ffa4417310dee737531b8e69e6f23d` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `62ef044398c95096a39293f57bfefe7cca01ff0c60b3d94a1446a483dc0913b5` |
+
+Independent review:
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | A replay and build gave the same graph and executable. Both check programs exit 0. |
+| `EXECUTED` | Cold and spare windows had the same state and pixels when opened, maximised, in fullscreen, after Esc, resized and with the menu open (one 49.5 MP photo). |
+| `EXECUTED` | Unchecking the option ended the waiting spare and none followed the next close; checking it brought the spare back. `/?endspare` left no process. The registry writes of this review went to the session's private view of `HKCU`. |
+| `EXECUTED` | 50 cycles, 30 of them closed at first sight: all served by the spare, all exit 0, one process afterwards, 38.8 to 39.4 MB private bytes and 621 handles. Three launches at once gave three windows and one spare after closing. A killed spare gave a cold start. A corrupt file showed the error dialog. |
+| `MEASURED` | Picture on screen, cold and with the spare, medians of 7 runs at 29% CPU load: 147 and 50 ms at 8.7 MP, 152 and 73 ms at 49.5 MP, 153 and 96 ms at 100.7 MP. The slowest run with the spare took 109 ms. |
+| `NOT RUN` | A real theme, scale or display change, sleep, sign-out or shutdown, a second monitor, pictures of Alt+Tab and Task View, an elevated process, a second user session and a screen reader. |
+
+XAX observation, not reported yet: a function that takes the entry's heap-view pointer without its region makes `edit` exit 0 but write a store that `verify` and `resolve` reject with exit 2. It has not been reduced to a minimal case. The graph here does not contain that form.
