@@ -32,6 +32,38 @@ A worker thread decodes with its own memory page and COM apartment. It copies it
 
 EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other literals in the graph are Windows SDK constants.
 
+## WinUI 3 build (`graph/XPV-winui.xax`)
+
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. Argument and path checks, the decoder, the decode thread body and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+
+The decode thread starts before the runtime bootstrap. Its wrapper reads a message-only window handle from the shared record (offset 32), runs the decode and posts `WM_APP` as its last action. Only the UI thread calls XAML or runs delegates. Closing during a decode leaves the record and thread to process exit. The picture is stretched uniformly, so a small image is enlarged, and the window is not sized to the picture.
+
+| State block offset | Content |
+| --- | --- |
+| 0, 8, 16 | Start callback: frees, calls, last argument |
+| 24, 32, 40 | `Loaded` handler: frees, calls, last argument |
+| 48, 56, 64, 72 | Window, element, event token, handler registered |
+| 80, 88 | Failure code, application |
+| 96, 104, 112, 192, 208 | Class name and title strings |
+| 120, 128, 136, 264 | Temporary object, content element, its `IUIElement`, application statics |
+| 144, 152, 160, 168, 176, 184 | Shared record, thread, decode done, shown, decode failed, message window |
+| 200, 216–256, 272 | Ready to show, bitmap and image interfaces, XAML window handle |
+
+A decode failure exits with its `HRESULT`, as in the Win32 build. Otherwise:
+
+| Exit | Meaning |
+| ---: | --- |
+| 0 | Both delegates ran once and were freed once |
+| 1–6 | State block, bootstrap, `RoInitialize`, class names, application statics, callback object |
+| 7, 8, 9 | `Start` failed; the callback, or the `Loaded` handler, did not run exactly once |
+| 11–21 | In the callback: application, window and content creation, `put_Content`, handler, `Activate` |
+| 31 | `remove_Loaded` failed |
+| 41, 42 | The callback object, or the handler object, was not freed exactly once |
+| 50–53 | Message window, title, window handle, `IImage` |
+| 54–57 | DIB, `WriteableBitmap`, pixel buffer, `Image` properties |
+
+The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the process with `0xC000027B`. The verifier does not check COM reference counts or the raw memory copies.
+
 ## Checks
 
 `tests/xpv-checks.batch` replaces the entry point with a check program. Without an argument it tests the fit, orientation and source-limit functions. With an image path it also decodes 600 deterministic mutations of that file (300 per pass, seed 2463534242) and looks for leaks. Exit code 0 is a pass.

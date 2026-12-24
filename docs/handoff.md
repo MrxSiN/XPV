@@ -154,4 +154,28 @@ The owner approved XAX branch `release/0060` for development only, as a temporar
 | `EXECUTED`, not passed | The first launch did not exit within 15 seconds and was ended by the harness. Its state was not captured and the cause is unknown. |
 | `EXECUTED` | The next 44 launches of the same file exited 74. Five copies with different file hashes also exited 74, so a first-launch scan of an unknown file did not reproduce the stall. |
 | `NOT RUN` | Performance measurements. Another session was running the XAX test suite on this PC. |
-| `NOT RUN` | The native XPV startup, main window and event handler. Work stopped at the startup gate for the owner's decision. |
+| Decision | The owner accepted the unexplained stall, asked to proceed, and chose WinUI 3 only: no Win32 window before WinUI loads. The launch-to-photo target stays 100 ms, with about 0.3 s as an interim target for this first build. |
+
+### Native WinUI 3 viewer, first build
+
+`transactions/xpv-winui.batch` on `graph/XPV.xax` gives `graph/XPV-winui.xax`. The Win32 graph and `build/XPV.exe` are unchanged and stay the working app until the WinUI build matches them. [State, exit codes and limits](xpv.md#winui-3-build-graphxpv-winuixax)
+
+| Item | Value |
+| --- | --- |
+| Root CID | `e5974a9e20d06649bc9aad494bbe7720d7172413bbb8b4e306b4424dab1e0d15` |
+| `graph/XPV-winui.xax` | SHA-256 `3480c3668ec847374c54a43700ff328f33bad87d859ee60304f6a042091e3c55` |
+| `build/XPV-winui.exe` (not committed) | 60,416 bytes, SHA-256 `429c4ffc2bf3c9042aa7ab49fc6511f06eaecf5cf063a5b1b4673c04aebd56b0` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay of the transaction, `verify`, `resolve` and `build` gave the same graph and executable. |
+| `EXECUTED` | Empty window with `Loaded`, then the title, then the photo, each tested on its own: 10, 10 and 12 normal closes, all exit 0. |
+| `EXECUTED` | The fixtures and JPEGs up to 259 megapixels display upright. A 476-megapixel JPEG is rejected with `0x88982F51`. |
+| `EXECUTED` | 70 closes from 0 to 552 ms after the window appeared all exited 0, with no process left. |
+| `EXECUTED` | Corrupt, missing, non-image and network inputs give the Win32 build's exit codes. |
+| `EXECUTED` | Forced failures: missing bootstrap DLL (loader error `0xC0000135`), an unavailable runtime version (exit 2), activation (15), `IImage` query (53) and pixel buffer (56). |
+| `NOT RUN` | The other failure codes, a leak test over time, COM reference counts of XAML objects (only the two delegates are counted) and performance. |
+
+A completion message handled while the window was closing first made two of about 40 closes exit 55. The handler now checks that the window still exists. About 150 later closes and the 70 above did not repeat it, which is not proof.
+
+Not yet equal to the Win32 build: keyboard shortcuts and fullscreen, small images shown at 100%, a window sized to the photo, and the "Opening" title.
