@@ -134,3 +134,24 @@ The first implementation increment is the timing baseline plus bounded adjacent 
 1. Start with the timing baseline and adjacent JPEG preview prefetch. [Large-photo and GPU roadmap](#large-photo-and-gpu-roadmap)
 2. Extend x64 acceptance to WIC and WinUI factory fault injection, interrupted response reads, display scaling and accessibility. Complete release performance benchmarking and signed installation evidence. [Acceptance matrix](verification.md)
 3. Extend the folder gallery into an indexed library. Continue edit history and export, settings, and Windows integration against the [architecture](architecture.md). Keep toolchain and platform updates at reviewed exact pins.
+
+## Temporary XAX 0060 pin for native WinUI startup, 2026-12-24
+
+The owner approved XAX branch `release/0060` for development only, as a temporary exception to the "latest main" pin rule. Do not ship a release from it. `xax-toolchain.json` keeps its `main` pin. The exception ends when 0060 is merged to `main`. [Issue #474](https://github.com/MrxSiN/XAX/issues/474) was still open on this date.
+
+| Item | Value |
+| --- | --- |
+| XAX commit | `ae718dfca849accbf2e62542b9291b3319ca27fb` |
+| `compiler/bootstrap/windows/xaxc-windows-x86_64.exe` (0059 seed) | SHA-256 `6c569cfc3aa8cfa9f31e59c4d0a91325ac6ee3d3552d22b188552792f4221742` |
+| `winui-start.xax` | SHA-256 `6e7f5519ae65fc447da776abea65bdfca7a71e545404777369aa4627fa202555` |
+| `winui-start.exe` | 8,192 bytes, SHA-256 `d28115c16f4d0c67410f69010e2c10e90a3d5cc0ed22888bfbf2e5b64d8f000f`, equal to the upstream record |
+| `Microsoft.WindowsAppRuntime.Bootstrap.dll` 2.7.2 | SHA-256 `795aad638b5ec9b1c77f18b65d6e0fa2c9952c7d7f33a8c7fd6545bcea849ad2`, valid Microsoft signature |
+| `Microsoft.UI.Xaml.winmd` 2.7.2 | SHA-256 `3f7dfa198dca0f7c94a826e4f73b228f9b2e500ad460df7c8e67bd6c0638d466` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | `verify`, `resolve` and `build` of the unchanged `winui-start.xax` succeeded on Windows 11 build 26300. |
+| `EXECUTED`, not passed | The first launch did not exit within 15 seconds and was ended by the harness. Its state was not captured and the cause is unknown. |
+| `EXECUTED` | The next 44 launches of the same file exited 74. Five copies with different file hashes also exited 74, so a first-launch scan of an unknown file did not reproduce the stall. |
+| `NOT RUN` | Performance measurements. Another session was running the XAX test suite on this PC. |
+| `NOT RUN` | The native XPV startup, main window and event handler. Work stopped at the startup gate for the owner's decision. |
