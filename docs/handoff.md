@@ -327,3 +327,35 @@ Known problem: the XAX decoder needs about 1.6 s of CPU for the DC scans of the 
 | `EXECUTED` | Each completion order, produced by scratch builds that delay one thread. The preview never replaces the final picture. |
 | `EXECUTED` | 100 opens left the handle count unchanged. Baseline JPEG and PNG start no preview thread. |
 | `NOT RUN` | A second monitor, other display scaling, touch and pen. |
+
+### Faster preview decoder
+
+`transactions/xpv-winui-preview-fast.batch` follows `xpv-winui-parallel.batch` and gives the current `graph/XPV-winui.xax`. It fixes the slow decoder noted above.
+
+| Item | Value |
+| --- | --- |
+| Root CID | `7ef13f85a22c88518e0e68875ca32f3c7d148c96b74ea958d2acc1e9fd98cc4e` |
+| `graph/XPV-winui.xax` | SHA-256 `865061a5895cf9c6b1af26ebf6e51ccd88a26acd82d257b2f5ecf96d8ac3c273` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `43a8da9e12a0b6bb5196d4099f4a3ff3d917108185a24f87a87bdda39bca445f` |
+
+Cause: XAX `ae718dfc` allocates registers only for functions with at most 4 machine parameters and 1 machine result, whose calls pass at most 4 values. The hot functions had 5 parameters, so every value went through the stack. They now fit the limit, and an 11-bit table decodes most codes in one step.
+
+`MEASURED` 2026-12-25 on a busy PC, medians of 4 alternating rounds, same method as the table above.
+
+| Photo | Build | First picture, ms | Final picture, ms | CPU, ms | Peak private memory, MB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 50.3 MP, original | `1e94d4d` | 283 | 478 | 907 | 203 |
+| | fast preview | 232 | 469 | 664 | 203 |
+| 100.7 MP, re-saved | `1e94d4d` | 435 | 1355 | 1868 | 355 |
+| | fast preview | 271 | 1262 | 1469 | 354 |
+| 476.1 MP, original | `1e94d4d` | 1885 | 4472 | 6445 | 1468 |
+| | fast preview | 263 | 4509 | 4805 | 1428 |
+
+The first picture now takes about 230 to 270 ms whatever the size, so startup is the limit.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay and build gave the same graph and executable. Both check programs exit 0. |
+| `EXECUTED` | Old and new decoder agree on 134,376 valid, damaged and truncated streams. On 360 photos they accept the same 261. 257 previews are identical and 4 very large ones are thinned on purpose. |
+| `EXECUTED` | 40 closes on first sight and 30 closes from 0 to 1160 ms exited 0. |
+| `NOT RUN` | The delayed-thread builds were not repeated, because the threading did not change. A second monitor, other display scaling, touch and pen. |
