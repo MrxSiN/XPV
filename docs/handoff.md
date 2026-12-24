@@ -223,3 +223,27 @@ Known gaps: no zoom, leaving fullscreen that began during "Opening" restores the
 | `NOT RUN` | Performance, scaling other than 100%, a second monitor, touch and pen. |
 
 Known limit: the Windows codec decodes all coefficients of a progressive JPEG again for every detail decode. On a 476-megapixel photo each pan step peaks at about 1.4 GB and then returns to about 70 MB. A crafted file at the limit reaches about 3.1 GB.
+
+### Initial performance baseline, 2026-12-24
+
+`MEASURED` on a busy PC with the owner's approval, for comparison after the XAX 0060 release. Another session's tests kept the CPU 44% to 79% busy, viewer included, so repeat this on an idle PC before drawing conclusions.
+
+- XPV: commit `c67985b`, `build/XPV-winui.exe` SHA-256 `0b6d1dc8d886f09f62d8b0dfc1559caf2ee4efbb641806bf3983e692ca9ed36b`, XAX `ae718dfca849accbf2e62542b9291b3319ca27fb`.
+- Microsoft Photos 2608.1401.21.0 and ImageGlass 10.0.906.0. AMD Ryzen 9 5900HS, 2560x1440 at 165 Hz, balanced power plan, mains power, Windows 10.0.26300.
+- Method: 5 rounds in rotating order, new process each time, files already in the disk cache. Each photo is a progressive JPEG with a magenta block in the middle. "Photo" is the time from launch until the window's centre pixel is magenta. It does not show whether a viewer drew a preview first. CPU time and private memory are read 1.5 s later. XPV starts directly and the others through their registered file type, which adds some shell time to theirs.
+
+| Photo | Viewer | Window, ms | Photo, ms (min to max) | CPU, ms | Private memory, MB | Peak, MB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 3508x2480, 8.7 MP | XPV | 99 | 246 (229 to 358) | 422 | 63 | 78 |
+| | Photos | 490 | 925 (799 to 1647) | 2250 | 144 | 166 |
+| | ImageGlass | 354 | 744 (630 to 906) | 1031 | 275 | 287 |
+| 10000x4948, 49.5 MP | XPV | 97 | 1228 (1158 to 1418) | 1453 | 66 | 196 |
+| | Photos | 406 | 892 (836 to 3236) | 2969 | 276 | 278 |
+| | ImageGlass | 334 | 663 (642 to 702) | 1953 | 735 | 798 |
+| 12288x8192, 100.7 MP | XPV | 100 | 1451 (1421 to 1805) | 1703 | 64 | 342 |
+| | Photos | 397 | 981 (906 to 3810) | 3078 | 405 | 405 |
+| | ImageGlass | 345 | 679 (653 to 790) | 2438 | 1298 | 1302 |
+
+Values are medians. Installed size: XPV 0.5 MB with the bootstrap DLL, Photos 527 MB, ImageGlass 106 MB. XPV and Photos also use the shared Windows App Runtime, about 120 MB.
+
+XPV uses the least CPU time, memory and storage in all three cases. It is the fastest only on the small photo, and it misses the 100 ms target in every case. On the larger photos the decode dominates.
