@@ -444,7 +444,7 @@ Independent review:
 | `MEASURED` | Picture on screen, cold and with the spare, medians of 7 runs at 29% CPU load: 147 and 50 ms at 8.7 MP, 152 and 73 ms at 49.5 MP, 153 and 96 ms at 100.7 MP. The slowest run with the spare took 109 ms. |
 | `NOT RUN` | A real theme, scale or display change, sleep, sign-out or shutdown, a second monitor, pictures of Alt+Tab and Task View, an elevated process, a second user session and a screen reader. |
 
-XAX observation, not reported yet: a function that takes the entry's heap-view pointer without its region makes `edit` exit 0 but write a store that `verify` and `resolve` reject with exit 2. It has not been reduced to a minimal case. The graph here does not contain that form.
+XAX observation: a function that takes the entry's heap-view pointer without its region makes `verify` and `resolve` exit 2 without a record. `edit` exits 0, which is by design. The graph here does not contain that form. [Reported as XAX issue 519](https://github.com/MrxSiN/XAX/issues/519)
 
 ## Move to XAX release 0060, 2026-12-25
 
@@ -469,3 +469,8 @@ WinUI 3 is now the only UI, as the owner decided. The Win32 program and its grap
 | `EXECUTED` | XPV cold against the spare: same window state and pixels in six states. The option, `/?endspare`, 50 cycles with 30 closes on first sight, three launches at once, a killed spare and a corrupt file behave as before. |
 | `MEASURED` | Picture on screen, cold and with the spare, medians of 7 runs at 22% CPU load: 142 and 46 ms at 8.7 MP, 142 and 70 ms at 49.5 MP, 141 and 84 ms at 100.7 MP. Slowest run with the spare: 88 ms. The earlier run of the same file at 29% load gave 147 and 50, 152 and 73, 153 and 96 ms, so the difference is the load on the PC. |
 | `NOT RUN` | A replay of the PhotosX transactions, whose replay script is no longer in the repository. A new comparison with Photos and ImageGlass, because the program is the same file. |
+
+Two XAX problems still occur with 0060-2 and were reproduced and reported. Neither blocks XPV, whose code avoids both.
+
+- [Issue 519](https://github.com/MrxSiN/XAX/issues/519): the missing diagnostic described under "Ready spare".
+- [Issue 520](https://github.com/MrxSiN/XAX/issues/520): functions with more than four machine parameters, or calls passing more than four values, run 1.7 to 3 times slower because everything stays on the stack.
