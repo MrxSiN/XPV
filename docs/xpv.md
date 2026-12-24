@@ -34,7 +34,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 build (`graph/XPV-winui.xax`)
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below), and `transactions/xpv-winui-parallel.batch` moves it to its own thread, and `transactions/xpv-winui-preview-fast.batch` makes its decoder faster. Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below), and `transactions/xpv-winui-parallel.batch` moves it to its own thread, `transactions/xpv-winui-preview-fast.batch` makes its decoder faster, and `transactions/xpv-winui-startup.batch` shows the window without its open animation (below). Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
 Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
 
@@ -47,7 +47,8 @@ $xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
 & $xax edit build\XPV-winui.limit.xax transactions\xpv-winui-pan.batch build\XPV-winui.pan.xax
 & $xax edit build\XPV-winui.pan.xax transactions\xpv-winui-preview.batch build\XPV-winui.preview.xax
 & $xax edit build\XPV-winui.preview.xax transactions\xpv-winui-parallel.batch build\XPV-winui.parallel.xax
-& $xax edit build\XPV-winui.parallel.xax transactions\xpv-winui-preview-fast.batch graph\XPV-winui.xax
+& $xax edit build\XPV-winui.parallel.xax transactions\xpv-winui-preview-fast.batch build\XPV-winui.preview-fast.xax
+& $xax edit build\XPV-winui.preview-fast.xax transactions\xpv-winui-startup.batch graph\XPV-winui.xax
 & $xax verify graph\XPV-winui.xax build\XPV-winui.verify
 & $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
 & $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
@@ -58,6 +59,46 @@ The decode thread starts before the runtime bootstrap. Its wrapper reads a messa
 Just before `Activate` the UI thread polls the thread with a zero timeout and never waits. A finished decode is shown before the window appears. Otherwise the window opens with an `opening_client_width` by `opening_client_height` client titled `Opening <name>`, and `WM_APP` shows the photo later.
 
 The window content is a `Canvas` with a transparent brush, so the whole client receives input. The photo is an `Image` child placed with `UIElement.Translation` and `Scale` from physical pixels and the current DPI. At fit, one bitmap pixel is at most one physical pixel: a larger window shows the photo centred at that size, a smaller one shrinks it uniformly. The DPI is read again on every resize and input. The window client is the bitmap fitted inside the primary work area, at least `min_client_width` by `min_client_height`, centred. A window that the user moved or resized while it showed `Opening` is left alone.
+
+### Startup
+
+The window-open animation hid the picture until about 185 ms after process creation and still moved it until about 285 ms. Just before `Activate` the UI thread sets `DWMWA_TRANSITIONS_FORCEDISABLED` (3) on its window with `DwmSetWindowAttribute` (`dwmapi.dll`), and the `Loaded` handler clears it. The animation is chosen when the window is shown, so clearing it at `Loaded` does not start it again, and minimise, restore and close animate as before. The result of both calls is ignored. A window closed before `Loaded` closes without the animation.
+
+Timeline of the build before this change, instrumented, warm file cache, on a busy 2560x1440 165 Hz machine. Medians in ms from process creation for a 32x48 photo and a 50-megapixel progressive one:
+
+| Point | 32x48 | 50 MP |
+| --- | --- | --- |
+| Loader done | 9 | 9 |
+| Runtime bootstrap done | 13 | 13 |
+| Before `Application.Start` | 21 | 21 |
+| Start callback | 31 | 33 |
+| Window created | 62 | 67 |
+| Content built and picture set | 62 | 69 |
+| `Activate` returned | 70 | 78 |
+| `Loaded` | 103 | 116 |
+| First change on screen | 119 | 129 |
+| Picture visible | 185 | 184 |
+| Picture at rest | 282 | 289 |
+
+An empty WinUI 3 window is visible after about 150 ms on this machine, so 100 ms is out of reach for this process model.
+
+| Candidate | Effect on picture visible, 32x48 / 50 MP | Note |
+| --- | --- | --- |
+| Window transitions off | 185 to 148 / 184 to 168 ms | Used. No size change |
+| Cloak the window until `Loaded` | 185 to 148 / 184 to 165 ms | Not used: the window stays invisible if `Loaded` never comes |
+| Runtime files beside the exe, no bootstrap | None | 121 MB with the full package, 28.9 MB in the 15 DLLs loaded; no automatic servicing |
+| Direct3D device created on an early thread | Within noise | |
+| `SwapChainPanel` or composition surface | `NOT RUN` | The bitmap upload costs 1.2 ms for a preview and 4 ms for a final picture |
+| Delay-loaded DLLs | `NOT RUN` | All nine static imports were needed |
+| Work moved after the first frame | `NOT RUN` | Only 0.7 ms is movable |
+| No application resources | Already so | |
+| `CompositionTarget.Rendering`, a minimal self-contained file set | `NOT RUN` | |
+| Resident process | `NOT RUN` | Owner's decision |
+
+Known follow-ups:
+
+- The preview thins a DC picture wider or taller than `preview_max_side` by 2 or 4, so a photo 21504 pixels wide previews at 1344.
+- When the preview's input ends without a marker, the decoder drops the eight oldest unread bits. This is kept so that output matches the previous decoder.
 
 ### First-pass preview
 
@@ -232,6 +273,19 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 6, 7, 8 | Rejected entropy data; reading from a file; leaks |
 | 9, 10 | Mutations; separate and repeated scans |
 | 11, 12 | Cancellation; eligibility and 100 opens without a growing handle count or memory |
+
+## Evidence, 2026-12-25, startup
+
+Same machine, busy with other work, warm file cache.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The transaction chain replays and builds. Both check programs, re-rooted, exit 0. |
+| `EXECUTED` | Minimise, restore and close show 9 to 21 in-between frames as in the previous build, also on a window opened on a slow photo; a build that never clears the attribute shows none or one. |
+| `EXECUTED` | F11, Alt+Enter and Esc, F11 and Esc on an `Opening` window, damaged files, a file that fails after its preview, 40 closes on first sight and 60 early closes behave as before. Handle, GDI and USER counts are unchanged. |
+| `MEASURED` | Median of 14, picture visible and at rest, 32x48 photo 182 and 279 to 149 and 149 ms, 50 MP photo 181 and 283 to 157 and 157 ms. |
+| `MEASURED` | App, median of 6, first picture against the previous build: 100.7 MP 455 to 342 ms, 50 MP 396 to 342 ms, 476 MP 411 to 291 ms. Final picture, CPU time and memory are within the spread. |
+| `NOT RUN` | A failing `DwmSetWindowAttribute` (its result is unused), cold start, a second monitor or a scale other than 100%, Windows with animations turned off. |
 
 ## Evidence, 2026-12-25, faster preview decoder
 

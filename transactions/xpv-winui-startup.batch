@@ -1,0 +1,673 @@
+R 7ef13f85a22c88518e0e68875ca32f3c7d148c96b74ea958d2acc1e9fd98cc4e
+F20
+define @dwm_attr
+object 6 0xde02666f726569676e2d66756e6374696f6e2d76310777696e36342d630a64776d6170692e646c6c1544776d53657457696e646f77417474726962757465068c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b5270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6c59bac6e0a7dd2b413a7afe42265004d671afefd4551f699df1c1ead6e303d6a670bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a0370bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+define @invoke_loaded
+(T0,T1,T1,T1)->(T0,T2)
+B0(P0:T0,P1:T1,P2:T1,P3:T1)
+N0 constant 48 -> T1
+N1 add.wrap P1 N0 -> T1
+N2 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P0 N1 -> T0,T1
+N3 constant 24 -> T1
+N4 sub.wrap N2.R1 N3 -> T1
+N5 constant 32 -> T1
+N6 add.wrap N4 N5 -> T1
+N7 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N2 N6 -> T0,T1
+N8 constant 1 -> T1
+N9 add.wrap N7.R1 N8 -> T1
+N10 constant 32 -> T1
+N11 add.wrap N4 N10 -> T1
+N12 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N7 N11 N9 -> T0
+N13 stack.alloc -> T3,T4,T5 [8,8]
+N14 constant 0 -> T1
+N15 store.bits.le N13 N14 N13.R2 -> T5 [8,8]
+N16 constant 0 -> T1
+N17 store.bits.le N13 N16 N15 -> T5 [8,8]
+N18 constant 272 -> T1
+N19 add.wrap N4 N18 -> T1
+N20 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N12 N19 -> T0,T1
+N21 constant 3 -> T2
+N22 constant 4 -> T2
+N23 call.foreign entity=@dwm_attr N20.R1 N21 N13 N22 N20 N17 -> T2,T0,T5
+N24 stack.end N13.R1 N23.R2
+N25 constant 72 -> T1
+N26 add.wrap N4 N25 -> T1
+N27 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N23.R1 N26 -> T0,T1
+N28 constant 0 -> T1
+N29 int.compare N27.R1 N28 -> T6 [2]
+cbr N29 B1(N27,N4) B4(N27,N4)
+B1(P4:T0,P5:T1)
+N30 constant 56 -> T1
+N31 add.wrap P5 N30 -> T1
+N32 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P4 N31 -> T0,T1
+N33 constant 64 -> T1
+N34 add.wrap P5 N33 -> T1
+N35 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N32 N34 -> T0,T1
+N36 call.foreign entity=6b5195ea5e32bb9045f478d58602cb65b5be95f4f1623e4a61adc94bc32c3053 N32.R1 N35.R1 N35 -> T2,T0
+N37 constant 72 -> T1
+N38 add.wrap P5 N37 -> T1
+N39 constant 0 -> T1
+N40 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N36.R1 N38 N39 -> T0
+N41 constant 2147483648 -> T2
+N42 bit.and N36 N41 -> T2
+N43 constant 0 -> T2
+N44 int.compare N42 N43 -> T6 [2]
+cbr N44 B2(N40,P5) B3(N40,P5)
+B2(P6:T0,P7:T1)
+N45 constant 80 -> T1
+N46 add.wrap P7 N45 -> T1
+N47 constant 31 -> T1
+N48 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e P6 N46 N47 -> T0
+N49 constant 31 -> T2
+N50 call.foreign entity=98cdba7e8a662872275b1308409f9f5ce056daf2bfbd9ecd1f91ed775994badf N49 N48 -> T0
+br B3(N50,P7)
+B3(P8:T0,P9:T1)
+br B4(P8,P9)
+B4(P10:T0,P11:T1)
+N51 stack.alloc -> T3,T4,T5 [8,8]
+N52 constant 0 -> T1
+N53 store.bits.le N51 N52 N51.R2 -> T5 [8,8]
+N54 constant 136 -> T1
+N55 add.wrap P11 N54 -> T1
+N56 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P10 N55 -> T0,T1
+N57 constant 3 -> T2
+N58 call.foreign entity=28ef121868fcd04bec5dec6d26d0c6b71f3e7d7766353a71b57e28c323e1f3d4 N56.R1 N57 N51 N56 N53 -> T2,T0,T5
+N59 stack.end N51.R1 N58.R2
+N60 constant 0 -> T2
+ret N58.R1 N60
+T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+T1 bits64
+T2 bits32
+T3 form2 59bac6e0a7dd2b413a7afe42265004d671afefd4551f699df1c1ead6e303d6a6
+T4 form4 34a90e6582f27450d8fa1564f4f4d8342f8ccf58a047d8e9b6bec6e5f7ffe4b6
+T5 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+T6 bits1
+end
+define @invoke_start
+(T0,T1,T1)->(T0,T2)
+B0(P0:T0,P1:T1,P2:T1)
+N0 constant 48 -> T1
+N1 add.wrap P1 N0 -> T1
+N2 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P0 N1 -> T0,T1
+N3 constant 8 -> T1
+N4 add.wrap N2.R1 N3 -> T1
+N5 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N2 N4 -> T0,T1
+N6 constant 1 -> T1
+N7 add.wrap N5.R1 N6 -> T1
+N8 constant 8 -> T1
+N9 add.wrap N2.R1 N8 -> T1
+N10 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N5 N9 N7 -> T0
+N11 constant 16 -> T1
+N12 add.wrap N2.R1 N11 -> T1
+N13 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N10 N12 P2 -> T0
+N14 constant 96 -> T1
+N15 add.wrap N2.R1 N14 -> T1
+N16 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N13 N15 -> T0,T1
+N17 constant 6513703234351752791 -> T1
+N18 constant 15751116585698319265 -> T1
+N19 call.direct entity=bdea23e15af09c2aa02849ef853777bef161e29434cb31f1e08d955bcc527bc1 N16 N16.R1 N17 N18 -> T0,T1
+N20 constant 120 -> T1
+N21 add.wrap N2.R1 N20 -> T1
+N22 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N19 N21 N19.R1 -> T0
+N23 constant 120 -> T1
+N24 add.wrap N2.R1 N23 -> T1
+N25 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N22 N24 -> T0,T1
+N26 constant 0 -> T1
+N27 int.compare N25.R1 N26 -> T3 [2]
+N28 constant 11 -> T1
+cbr N27 B1(N25,N2.R1) B29(N25,N2.R1,N28)
+B1(P3:T0,P4:T1)
+N29 constant 120 -> T1
+N30 add.wrap P4 N29 -> T1
+N31 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P3 N30 -> T0,T1
+N32 call.direct entity=304e21376e737d0187ad8acb9fe4473381b027010fb2e758c6f2c148f5a16e4f N31 N31.R1 -> T0,T1
+N33 constant 88 -> T1
+N34 add.wrap P4 N33 -> T1
+N35 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N32 N34 N32.R1 -> T0
+N36 constant 120 -> T1
+N37 add.wrap P4 N36 -> T1
+N38 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N35 N37 -> T0,T1
+N39 call.direct entity=f8e4dab0a83ab70165d4db55ec119241d73d54889d769704fdff3a89b07f2af8 N38 N38.R1 -> T0
+N40 constant 120 -> T1
+N41 add.wrap P4 N40 -> T1
+N42 constant 0 -> T1
+N43 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N39 N41 N42 -> T0
+N44 constant 88 -> T1
+N45 add.wrap P4 N44 -> T1
+N46 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N43 N45 -> T0,T1
+N47 constant 0 -> T1
+N48 int.compare N46.R1 N47 -> T3 [2]
+N49 constant 12 -> T1
+cbr N48 B2(N46,P4) B29(N46,P4,N49)
+B2(P5:T0,P6:T1)
+N50 constant 104 -> T1
+N51 add.wrap P6 N50 -> T1
+N52 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P5 N51 -> T0,T1
+N53 constant 5918486305381291318 -> T1
+N54 constant 8497216741929291665 -> T1
+N55 call.direct entity=bdea23e15af09c2aa02849ef853777bef161e29434cb31f1e08d955bcc527bc1 N52 N52.R1 N53 N54 -> T0,T1
+N56 constant 120 -> T1
+N57 add.wrap P6 N56 -> T1
+N58 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N55 N57 N55.R1 -> T0
+N59 constant 120 -> T1
+N60 add.wrap P6 N59 -> T1
+N61 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N58 N60 -> T0,T1
+N62 constant 0 -> T1
+N63 int.compare N61.R1 N62 -> T3 [2]
+N64 constant 13 -> T1
+cbr N63 B3(N61,P6) B29(N61,P6,N64)
+B3(P7:T0,P8:T1)
+N65 constant 120 -> T1
+N66 add.wrap P8 N65 -> T1
+N67 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P7 N66 -> T0,T1
+N68 call.direct entity=304e21376e737d0187ad8acb9fe4473381b027010fb2e758c6f2c148f5a16e4f N67 N67.R1 -> T0,T1
+N69 constant 48 -> T1
+N70 add.wrap P8 N69 -> T1
+N71 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N68 N70 N68.R1 -> T0
+N72 constant 120 -> T1
+N73 add.wrap P8 N72 -> T1
+N74 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N71 N73 -> T0,T1
+N75 call.direct entity=f8e4dab0a83ab70165d4db55ec119241d73d54889d769704fdff3a89b07f2af8 N74 N74.R1 -> T0
+N76 constant 120 -> T1
+N77 add.wrap P8 N76 -> T1
+N78 constant 0 -> T1
+N79 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N75 N77 N78 -> T0
+N80 constant 48 -> T1
+N81 add.wrap P8 N80 -> T1
+N82 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N79 N81 -> T0,T1
+N83 constant 0 -> T1
+N84 int.compare N82.R1 N83 -> T3 [2]
+N85 constant 14 -> T1
+cbr N84 B4(N82,P8) B29(N82,P8,N85)
+B4(P9:T0,P10:T1)
+N86 constant 48 -> T1
+N87 add.wrap P10 N86 -> T1
+N88 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P9 N87 -> T0,T1
+N89 constant 192 -> T1
+N90 add.wrap P10 N89 -> T1
+N91 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N88 N90 -> T0,T1
+N92 call.foreign entity=69f13a754de7ee0e2e11a3721101c72cde69bf52d5f567299a10ab9c2c4d1bf6 N88.R1 N91.R1 N91 -> T2,T0
+N93 constant 2147483648 -> T2
+N94 bit.and N92 N93 -> T2
+N95 constant 0 -> T2
+N96 int.compare N94 N95 -> T3 [1]
+N97 constant 51 -> T1
+cbr N96 B5(N92.R1,P10) B29(N92.R1,P10,N97)
+B5(P11:T0,P12:T1)
+N98 call.direct entity=6c7919bae131778604c3f1639aedf5779fee8390afac4b1dafe00d3e59e98a2e P11 P12 -> T0,T1
+N99 constant 0 -> T1
+N100 int.compare N98.R1 N99 -> T3 [1]
+cbr N100 B6(N98,P12) B29(N98,P12,N98.R1)
+B6(P13:T0,P14:T1)
+N101 constant 48 -> T1
+N102 add.wrap P14 N101 -> T1
+N103 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P13 N102 -> T0,T1
+N104 constant 136 -> T1
+N105 add.wrap P14 N104 -> T1
+N106 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N103 N105 -> T0,T1
+N107 call.foreign entity=09b5f13591d9e1ceee54410abd60cc929b9ffbc485b2e23adbaa9d6d7f19e837 N103.R1 N106.R1 N106 -> T2,T0
+N108 constant 2147483648 -> T2
+N109 bit.and N107 N108 -> T2
+N110 constant 0 -> T2
+N111 int.compare N109 N110 -> T3 [1]
+N112 constant 18 -> T1
+cbr N111 B7(N107.R1,P14) B29(N107.R1,P14,N112)
+B7(P15:T0,P16:T1)
+N113 function.address entity=@invoke_loaded -> T4
+N114 pointer.address N113 -> T1 [1]
+N115 constant 24 -> T1
+N116 add.wrap P16 N115 -> T1
+N117 constant 6620126297234488709 -> T1
+N118 constant 14705838980845362048 -> T1
+N119 call.direct entity=62f63a94ddd1d00c4ada7f8b3757fed000b7e5720b6b84376805d51411192050 P15 N117 N118 N114 N116 -> T0,T1
+N120 constant 120 -> T1
+N121 add.wrap P16 N120 -> T1
+N122 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N119 N121 N119.R1 -> T0
+N123 constant 120 -> T1
+N124 add.wrap P16 N123 -> T1
+N125 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N122 N124 -> T0,T1
+N126 constant 0 -> T1
+N127 int.compare N125.R1 N126 -> T3 [2]
+N128 constant 19 -> T1
+cbr N127 B8(N125,P16) B29(N125,P16,N128)
+B8(P17:T0,P18:T1)
+N129 constant 56 -> T1
+N130 add.wrap P18 N129 -> T1
+N131 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P17 N130 -> T0,T1
+N132 constant 120 -> T1
+N133 add.wrap P18 N132 -> T1
+N134 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N131 N133 -> T0,T1
+N135 stack.alloc -> T5,T6,T7 [8,8]
+N136 constant 0 -> T1
+N137 store.bits.le N135 N136 N135.R2 -> T7 [8,8]
+N138 call.foreign entity=bae3e8d002b71600443340fde40c0478b26e3a18b7b76212ee4eaac9d746b18f N131.R1 N134.R1 N135 N134 N137 -> T2,T0,T7
+N139 load.bits.le N135 N138.R2 -> T1,T7 [8,8]
+N140 stack.end N135.R1 N139.R1
+N141 constant 64 -> T1
+N142 add.wrap P18 N141 -> T1
+N143 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N138.R1 N142 N139 -> T0
+N144 constant 2147483648 -> T2
+N145 bit.and N138 N144 -> T2
+N146 constant 0 -> T2
+N147 int.compare N145 N146 -> T3 [1]
+N148 int.zero.extend N147 -> T1
+N149 constant 72 -> T1
+N150 add.wrap P18 N149 -> T1
+N151 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N143 N150 N148 -> T0
+N152 constant 120 -> T1
+N153 add.wrap P18 N152 -> T1
+N154 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N151 N153 -> T0,T1
+N155 call.foreign entity=e64dbb7fa37f85ec31249903779fe75e439f77b6fede296253ce609f210f57de N154.R1 N154 -> T2,T0
+N156 constant 120 -> T1
+N157 add.wrap P18 N156 -> T1
+N158 constant 0 -> T1
+N159 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N155.R1 N157 N158 -> T0
+N160 constant 72 -> T1
+N161 add.wrap P18 N160 -> T1
+N162 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N159 N161 -> T0,T1
+N163 constant 0 -> T1
+N164 int.compare N162.R1 N163 -> T3 [2]
+N165 constant 20 -> T1
+cbr N164 B9(N162,P18) B29(N162,P18,N165)
+B9(P19:T0,P20:T1)
+N166 function.address entity=dcab5dc15fd891fdd14e35a2ebc96fb317aab71fb53693d746b2174127bcadaa -> T4
+N167 pointer.address N166 -> T1 [1]
+N168 constant 296 -> T1
+N169 add.wrap P20 N168 -> T1
+N170 constant 5944076596354279372 -> T1
+N171 constant 273783124748765593 -> T1
+N172 call.direct entity=62f63a94ddd1d00c4ada7f8b3757fed000b7e5720b6b84376805d51411192050 P19 N170 N171 N167 N169 -> T0,T1
+N173 constant 120 -> T1
+N174 add.wrap P20 N173 -> T1
+N175 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N172 N174 N172.R1 -> T0
+N176 constant 120 -> T1
+N177 add.wrap P20 N176 -> T1
+N178 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N175 N177 -> T0,T1
+N179 constant 0 -> T1
+N180 int.compare N178.R1 N179 -> T3 [2]
+N181 constant 58 -> T1
+cbr N180 B10(N178,P20) B29(N178,P20,N181)
+B10(P21:T0,P22:T1)
+N182 constant 136 -> T1
+N183 add.wrap P22 N182 -> T1
+N184 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P21 N183 -> T0,T1
+N185 constant 120 -> T1
+N186 add.wrap P22 N185 -> T1
+N187 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N184 N186 -> T0,T1
+N188 stack.alloc -> T5,T6,T7 [8,8]
+N189 constant 0 -> T1
+N190 store.bits.le N188 N189 N188.R2 -> T7 [8,8]
+N191 call.foreign entity=a81887b90cbbf1c45931d2f8c61c6d0515ff6beb6b926f478a639b3363274b90 N184.R1 N187.R1 N188 N187 N190 -> T2,T0,T7
+N192 load.bits.le N188 N191.R2 -> T1,T7 [8,8]
+N193 stack.end N188.R1 N192.R1
+N194 constant 320 -> T1
+N195 add.wrap P22 N194 -> T1
+N196 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N191.R1 N195 N192 -> T0
+N197 constant 2147483648 -> T2
+N198 bit.and N191 N197 -> T2
+N199 constant 0 -> T2
+N200 int.compare N198 N199 -> T3 [1]
+N201 int.zero.extend N200 -> T1
+N202 constant 328 -> T1
+N203 add.wrap P22 N202 -> T1
+N204 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N196 N203 N201 -> T0
+N205 constant 120 -> T1
+N206 add.wrap P22 N205 -> T1
+N207 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N204 N206 -> T0,T1
+N208 call.foreign entity=e64dbb7fa37f85ec31249903779fe75e439f77b6fede296253ce609f210f57de N207.R1 N207 -> T2,T0
+N209 constant 120 -> T1
+N210 add.wrap P22 N209 -> T1
+N211 constant 0 -> T1
+N212 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N208.R1 N210 N211 -> T0
+N213 constant 328 -> T1
+N214 add.wrap P22 N213 -> T1
+N215 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N212 N214 -> T0,T1
+N216 constant 0 -> T1
+N217 int.compare N215.R1 N216 -> T3 [2]
+N218 constant 58 -> T1
+cbr N217 B11(N215,P22) B29(N215,P22,N218)
+B11(P23:T0,P24:T1)
+N219 constant 136 -> T1
+N220 add.wrap P24 N219 -> T1
+N221 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P23 N220 -> T0,T1
+N222 constant 1 -> T2
+N223 call.foreign entity=0a9db19573ce7ec15a03874a16dbcc71950fc377091b59ef27167eef1eefb40b N221.R1 N222 N221 -> T2,T0
+N224 constant 2147483648 -> T2
+N225 bit.and N223 N224 -> T2
+N226 constant 0 -> T2
+N227 int.compare N225 N226 -> T3 [1]
+N228 constant 62 -> T1
+cbr N227 B12(N223.R1,P24) B29(N223.R1,P24,N228)
+B12(P25:T0,P26:T1)
+N229 constant 136 -> T1
+N230 add.wrap P26 N229 -> T1
+N231 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P25 N230 -> T0,T1
+N232 constant 0 -> T2
+N233 call.foreign entity=908993c045df00eb14f73dde074e2c90e6132e8ea07e7f6c13e2f758479f5aff N231.R1 N232 N231 -> T2,T0
+N234 constant 2147483648 -> T2
+N235 bit.and N233 N234 -> T2
+N236 constant 0 -> T2
+N237 int.compare N235 N236 -> T3 [1]
+N238 constant 62 -> T1
+cbr N237 B13(N233.R1,P26) B29(N233.R1,P26,N238)
+B13(P27:T0,P28:T1)
+N239 call.direct entity=6c68ada8cf3f325c3c87c201db0e07bb2360eabd0ccacbd02f2a84ac075c69d4 P27 P28 -> T0,T1
+N240 constant 0 -> T1
+N241 int.compare N239.R1 N240 -> T3 [1]
+cbr N241 B14(N239,P28) B29(N239,P28,N239.R1)
+B14(P29:T0,P30:T1)
+N242 constant 48 -> T1
+N243 add.wrap P30 N242 -> T1
+N244 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P29 N243 -> T0,T1
+N245 constant 5527811106540470030 -> T1
+N246 constant 13499482577854369446 -> T1
+N247 call.direct entity=80c23f5b5fae5ab7a8b469f2996841fbcf69b0470fc0f0223faadb7530c2c9ae N244 N244.R1 N245 N246 -> T0,T1
+N248 constant 120 -> T1
+N249 add.wrap P30 N248 -> T1
+N250 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N247 N249 N247.R1 -> T0
+N251 constant 120 -> T1
+N252 add.wrap P30 N251 -> T1
+N253 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N250 N252 -> T0,T1
+N254 constant 0 -> T1
+N255 int.compare N253.R1 N254 -> T3 [2]
+N256 constant 52 -> T1
+cbr N255 B15(N253,P30) B29(N253,P30,N256)
+B15(P31:T0,P32:T1)
+N257 stack.alloc -> T5,T6,T7 [8,8]
+N258 constant 0 -> T1
+N259 store.bits.le N257 N258 N257.R2 -> T7 [8,8]
+N260 constant 120 -> T1
+N261 add.wrap P32 N260 -> T1
+N262 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P31 N261 -> T0,T1
+N263 call.foreign entity=d1cfde5efc011d139f7975619b5d262b23a06fe76bfbbc8635397522de3d4a85 N262.R1 N257 N262 N259 -> T2,T0,T7
+N264 load.bits.le N257 N263.R2 -> T1,T7 [8,8]
+N265 stack.end N257.R1 N264.R1
+N266 constant 272 -> T1
+N267 add.wrap P32 N266 -> T1
+N268 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N263.R1 N267 N264 -> T0
+N269 constant 120 -> T1
+N270 add.wrap P32 N269 -> T1
+N271 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N268 N270 -> T0,T1
+N272 call.direct entity=f8e4dab0a83ab70165d4db55ec119241d73d54889d769704fdff3a89b07f2af8 N271 N271.R1 -> T0
+N273 constant 120 -> T1
+N274 add.wrap P32 N273 -> T1
+N275 constant 0 -> T1
+N276 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N272 N274 N275 -> T0
+N277 constant 2147483648 -> T2
+N278 bit.and N263 N277 -> T2
+N279 constant 0 -> T2
+N280 int.compare N278 N279 -> T3 [1]
+N281 constant 52 -> T1
+cbr N280 B16(N276,P32) B29(N276,P32,N281)
+B16(P33:T0,P34:T1)
+N282 constant 48 -> T1
+N283 add.wrap P34 N282 -> T1
+N284 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P33 N283 -> T0,T1
+N285 constant 5920575662329871013 -> T1
+N286 constant 6730189341871018405 -> T1
+N287 call.direct entity=80c23f5b5fae5ab7a8b469f2996841fbcf69b0470fc0f0223faadb7530c2c9ae N284 N284.R1 N285 N286 -> T0,T1
+N288 constant 120 -> T1
+N289 add.wrap P34 N288 -> T1
+N290 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N287 N289 N287.R1 -> T0
+N291 constant 120 -> T1
+N292 add.wrap P34 N291 -> T1
+N293 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N290 N292 -> T0,T1
+N294 constant 0 -> T1
+N295 int.compare N293.R1 N294 -> T3 [2]
+N296 constant 61 -> T1
+cbr N295 B17(N293,P34) B29(N293,P34,N296)
+B17(P35:T0,P36:T1)
+N297 stack.alloc -> T5,T6,T7 [8,8]
+N298 constant 0 -> T1
+N299 store.bits.le N297 N298 N297.R2 -> T7 [8,8]
+N300 constant 120 -> T1
+N301 add.wrap P36 N300 -> T1
+N302 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P35 N301 -> T0,T1
+N303 call.foreign entity=ab9aa632074dd75f49ea4d60f3d160a7fc03d7ea53d3ed58e32b8c35e785b715 N302.R1 N297 N302 N299 -> T2,T0,T7
+N304 load.bits.le N297 N303.R2 -> T1,T7 [8,8]
+N305 stack.end N297.R1 N304.R1
+N306 constant 288 -> T1
+N307 add.wrap P36 N306 -> T1
+N308 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N303.R1 N307 N304 -> T0
+N309 constant 120 -> T1
+N310 add.wrap P36 N309 -> T1
+N311 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N308 N310 -> T0,T1
+N312 call.direct entity=f8e4dab0a83ab70165d4db55ec119241d73d54889d769704fdff3a89b07f2af8 N311 N311.R1 -> T0
+N313 constant 120 -> T1
+N314 add.wrap P36 N313 -> T1
+N315 constant 0 -> T1
+N316 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N312 N314 N315 -> T0
+N317 constant 2147483648 -> T2
+N318 bit.and N303 N317 -> T2
+N319 constant 0 -> T2
+N320 int.compare N318 N319 -> T3 [1]
+N321 constant 288 -> T1
+N322 add.wrap P36 N321 -> T1
+N323 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N316 N322 -> T0,T1
+N324 constant 0 -> T1
+N325 int.compare N323.R1 N324 -> T3 [2]
+N326 bit.and N320 N325 -> T3
+N327 constant 61 -> T1
+cbr N326 B18(N323,P36) B29(N323,P36,N327)
+B18(P37:T0,P38:T1)
+N328 constant 152 -> T1
+N329 add.wrap P38 N328 -> T1
+N330 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P37 N329 -> T0,T1
+N331 constant 0 -> T2
+N332 call.foreign entity=a429e461c97293e8d388ba38bfb3d04251fb1abde6dda0b4393b1ebec5d5e716 N330.R1 N331 N330 -> T2,T0
+N333 constant 0 -> T2
+N334 int.compare N332 N333 -> T3 [1]
+cbr N334 B19(N332.R1,P38) B21(N332.R1,P38)
+B19(P39:T0,P40:T1)
+N335 constant 160 -> T1
+N336 add.wrap P40 N335 -> T1
+N337 constant 1 -> T1
+N338 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e P39 N336 N337 -> T0
+N339 constant 200 -> T1
+N340 add.wrap P40 N339 -> T1
+N341 constant 1 -> T1
+N342 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N338 N340 N341 -> T0
+N343 call.direct entity=f479be9e6cc8731bcaceff899bdc86081be36eda0f162423b3db090061b76ce5 N342 P40 -> T0
+N344 constant 80 -> T1
+N345 add.wrap P40 N344 -> T1
+N346 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N343 N345 -> T0,T1
+N347 constant 0 -> T1
+N348 int.compare N346.R1 N347 -> T3 [1]
+cbr N348 B20(N346,P40) B29(N346,P40,N346.R1)
+B20(P41:T0,P42:T1)
+br B23(P41,P42)
+B21(P43:T0,P44:T1)
+N349 stack.alloc -> T5,T6,T7 [24,8]
+N350 constant 0 -> T1
+N351 store.bits.le N349 N350 N349.R2 -> T7 [8,8]
+N352 address.offset N349 -> T5 [8]
+N353 constant 0 -> T1
+N354 store.bits.le N352 N353 N351 -> T7 [8,8]
+N355 address.offset N349 -> T5 [16]
+N356 constant 0 -> T1
+N357 store.bits.le N355 N356 N354 -> T7 [8,8]
+N358 constant 30962681237209167 -> T1
+N359 store.bits.le N349 N358 N357 -> T7 [8,8]
+N360 address.offset N349 -> T5 [8]
+N361 constant 9007641643581545 -> T1
+N362 store.bits.le N360 N361 N359 -> T7 [8,8]
+N363 stack.alloc -> T5,T6,T7 [8,8]
+N364 constant 0 -> T1
+N365 store.bits.le N363 N364 N363.R2 -> T7 [8,8]
+N366 constant 8 -> T2
+N367 call.foreign entity=855ec3739ee58860c3782f4718a9af82fb1452fe0b02ad39af9c9f4c7f6fdecb N349 N366 N363 P43 N362 N365 -> T2,T0,T7,T7
+N368 load.bits.le N363 N367.R3 -> T1,T7 [8,8]
+N369 stack.end N349.R1 N367.R2
+N370 stack.end N363.R1 N368.R1
+N371 constant 192 -> T1
+N372 add.wrap P44 N371 -> T1
+N373 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N367.R1 N372 -> T0,T1
+N374 stack.alloc -> T5,T6,T7 [8,8]
+N375 constant 0 -> T1
+N376 store.bits.le N374 N375 N374.R2 -> T7 [8,8]
+N377 call.foreign entity=050e393aa2dd4b1a6481b51386132720cafe6af4b0818d7b644f7bd4b2327303 N368 N373.R1 N374 N373 N376 -> T2,T0,T7
+N378 load.bits.le N374 N377.R2 -> T1,T7 [8,8]
+N379 stack.end N374.R1 N378.R1
+N380 call.foreign entity=96a3313e31a8ccc301714646b55edc1fcd6967215a900e32af94d23c73de27e6 N368 N377.R1 -> T2,T0
+N381 constant 48 -> T1
+N382 add.wrap P44 N381 -> T1
+N383 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N380.R1 N382 -> T0,T1
+N384 call.foreign entity=69f13a754de7ee0e2e11a3721101c72cde69bf52d5f567299a10ab9c2c4d1bf6 N383.R1 N378 N383 -> T2,T0
+N385 call.foreign entity=96a3313e31a8ccc301714646b55edc1fcd6967215a900e32af94d23c73de27e6 N378 N384.R1 -> T2,T0
+N386 constant 2147483648 -> T2
+N387 bit.and N367 N386 -> T2
+N388 constant 0 -> T2
+N389 int.compare N387 N388 -> T3 [1]
+N390 constant 2147483648 -> T2
+N391 bit.and N377 N390 -> T2
+N392 constant 0 -> T2
+N393 int.compare N391 N392 -> T3 [1]
+N394 bit.and N389 N393 -> T3
+N395 constant 2147483648 -> T2
+N396 bit.and N384 N395 -> T2
+N397 constant 0 -> T2
+N398 int.compare N396 N397 -> T3 [1]
+N399 bit.and N394 N398 -> T3
+N400 constant 51 -> T1
+cbr N399 B22(N385.R1,P44) B29(N385.R1,P44,N400)
+B22(P45:T0,P46:T1)
+N401 constant 800 -> T1
+N402 constant 600 -> T1
+N403 call.direct entity=5d800ce81787cb21cfaac4fd19c73303a090405e615a958aad064332ad7d88e1 P45 P46 N401 N402 -> T0
+br B23(N403,P46)
+B23(P47:T0,P48:T1)
+N404 stack.alloc -> T5,T6,T7 [48,8]
+N405 constant 0 -> T1
+N406 store.bits.le N404 N405 N404.R2 -> T7 [8,8]
+N407 address.offset N404 -> T5 [8]
+N408 constant 0 -> T1
+N409 store.bits.le N407 N408 N406 -> T7 [8,8]
+N410 address.offset N404 -> T5 [16]
+N411 constant 0 -> T1
+N412 store.bits.le N410 N411 N409 -> T7 [8,8]
+N413 address.offset N404 -> T5 [24]
+N414 constant 0 -> T1
+N415 store.bits.le N413 N414 N412 -> T7 [8,8]
+N416 address.offset N404 -> T5 [32]
+N417 constant 0 -> T1
+N418 store.bits.le N416 N417 N415 -> T7 [8,8]
+N419 address.offset N404 -> T5 [40]
+N420 constant 0 -> T1
+N421 store.bits.le N419 N420 N418 -> T7 [8,8]
+N422 constant 184 -> T1
+N423 add.wrap P48 N422 -> T1
+N424 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P47 N423 -> T0,T1
+N425 constant 32770 -> T2
+N426 constant 32770 -> T2
+N427 constant 1 -> T2
+N428 call.foreign entity=e43b1a69666730d518d3c5fc3643678b698a53ca369736236268b3652c22ee1c N404 N424.R1 N425 N426 N427 N424 N421 -> T2,T0,T7
+N429 stack.end N404.R1 N428.R2
+N430 constant 0 -> T2
+N431 int.compare N428 N430 -> T3 [2]
+cbr N431 B24(N428.R1,P48) B25(N428.R1,P48)
+B24(P49:T0,P50:T1)
+N432 constant 808 -> T1
+N433 add.wrap P50 N432 -> T1
+N434 constant 1 -> T1
+N435 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e P49 N433 N434 -> T0
+br B25(N435,P50)
+B25(P51:T0,P52:T1)
+N436 constant 808 -> T1
+N437 add.wrap P52 N436 -> T1
+N438 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P51 N437 -> T0,T1
+N439 constant 0 -> T1
+N440 int.compare N438.R1 N439 -> T3 [2]
+cbr N440 B26(N438,P52) B27(N438,P52)
+B26(P53:T0,P54:T1)
+N441 constant 200 -> T1
+N442 add.wrap P54 N441 -> T1
+N443 constant 1 -> T1
+N444 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e P53 N442 N443 -> T0
+N445 call.direct entity=68ad2b7e875ca431dd12925ceac11ea2b406f41d32943186448d8056ed5a9dd7 N444 P54 -> T0
+br B27(N445,P54)
+B27(P55:T0,P56:T1)
+N446 stack.alloc -> T5,T6,T7 [8,8]
+N447 constant 0 -> T1
+N448 store.bits.le N446 N447 N446.R2 -> T7 [8,8]
+N449 constant 1 -> T1
+N450 store.bits.le N446 N449 N448 -> T7 [8,8]
+N451 constant 272 -> T1
+N452 add.wrap P56 N451 -> T1
+N453 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P55 N452 -> T0,T1
+N454 constant 3 -> T2
+N455 constant 4 -> T2
+N456 call.foreign entity=@dwm_attr N453.R1 N454 N446 N455 N453 N450 -> T2,T0,T7
+N457 stack.end N446.R1 N456.R2
+N458 constant 48 -> T1
+N459 add.wrap P56 N458 -> T1
+N460 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N456.R1 N459 -> T0,T1
+N461 call.foreign entity=b0b1f97fc2ccda1cb85c553637b273f122dcd7e8b5771b069df7408f24369ab5 N460.R1 N460 -> T2,T0
+N462 constant 2147483648 -> T2
+N463 bit.and N461 N462 -> T2
+N464 constant 0 -> T2
+N465 int.compare N463 N464 -> T3 [1]
+N466 constant 21 -> T1
+cbr N465 B28(N461.R1,P56) B29(N461.R1,P56,N466)
+B28(P57:T0,P58:T1)
+N467 constant 280 -> T1
+N468 add.wrap P58 N467 -> T1
+N469 constant 1 -> T1
+N470 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e P57 N468 N469 -> T0
+N471 constant 88 -> T1
+N472 add.wrap P58 N471 -> T1
+N473 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N470 N472 -> T0,T1
+N474 call.direct entity=f8e4dab0a83ab70165d4db55ec119241d73d54889d769704fdff3a89b07f2af8 N473 N473.R1 -> T0
+N475 constant 88 -> T1
+N476 add.wrap P58 N475 -> T1
+N477 constant 0 -> T1
+N478 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N474 N476 N477 -> T0
+N479 constant 128 -> T1
+N480 add.wrap P58 N479 -> T1
+N481 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N478 N480 -> T0,T1
+N482 call.direct entity=f8e4dab0a83ab70165d4db55ec119241d73d54889d769704fdff3a89b07f2af8 N481 N481.R1 -> T0
+N483 constant 128 -> T1
+N484 add.wrap P58 N483 -> T1
+N485 constant 0 -> T1
+N486 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N482 N484 N485 -> T0
+N487 constant 200 -> T1
+N488 add.wrap P58 N487 -> T1
+N489 constant 1 -> T1
+N490 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N486 N488 N489 -> T0
+N491 call.direct entity=68ad2b7e875ca431dd12925ceac11ea2b406f41d32943186448d8056ed5a9dd7 N490 P58 -> T0
+N492 call.direct entity=f479be9e6cc8731bcaceff899bdc86081be36eda0f162423b3db090061b76ce5 N491 P58 -> T0
+N493 constant 0 -> T2
+ret N492 N493
+B29(P59:T0,P60:T1,P61:T1)
+N494 constant 80 -> T1
+N495 add.wrap P60 N494 -> T1
+N496 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e P59 N495 P61 -> T0
+N497 constant 48 -> T1
+N498 add.wrap P60 N497 -> T1
+N499 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N496 N498 -> T0,T1
+N500 constant 0 -> T1
+N501 int.compare N499.R1 N500 -> T3 [2]
+cbr N501 B30(N499,P60) B31(N499,P60)
+B30(P62:T0,P63:T1)
+N502 constant 48 -> T1
+N503 add.wrap P63 N502 -> T1
+N504 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P62 N503 -> T0,T1
+N505 call.foreign entity=37de5dcfafc62bc8a8f24ead1301b7546879269a7fa0e39d2b9bdc319a980863 N504.R1 N504 -> T2,T0
+br B31(N505.R1,P63)
+B31(P64:T0,P65:T1)
+N506 call.direct entity=19f3f1f1fe2fbdf6b210c80df7c9f7e3a682bfbba94dffeac3f616fea594678b P64 P65 -> T0
+N507 constant 0 -> T2
+N508 call.foreign entity=98cdba7e8a662872275b1308409f9f5ce056daf2bfbd9ecd1f91ed775994badf N507 N506 -> T0
+N509 constant 0 -> T2
+ret N508 N509
+T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
+T1 bits64
+T2 bits32
+T3 bits1
+T4 form2 eccb2498ae9101c964011742acfd26b9ec9c794d31c5814995b25ca1318343a5
+T5 form2 59bac6e0a7dd2b413a7afe42265004d671afefd4551f699df1c1ead6e303d6a6
+T6 form4 34a90e6582f27450d8fa1564f4f4d8342f8ccf58a047d8e9b6bec6e5f7ffe4b6
+T7 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
+end
+replace F20 @invoke_loaded
+replace F69 @invoke_start

@@ -359,3 +359,46 @@ The first picture now takes about 230 to 270 ms whatever the size, so startup is
 | `EXECUTED` | Old and new decoder agree on 134,376 valid, damaged and truncated streams. On 360 photos they accept the same 261. 257 previews are identical and 4 very large ones are thinned on purpose. |
 | `EXECUTED` | 40 closes on first sight and 30 closes from 0 to 1160 ms exited 0. |
 | `NOT RUN` | The delayed-thread builds were not repeated, because the threading did not change. A second monitor, other display scaling, touch and pen. |
+
+### No opening animation, and a second comparison
+
+`transactions/xpv-winui-startup.batch` follows `xpv-winui-preview-fast.batch` and gives the current `graph/XPV-winui.xax`. It turns the window transitions off before `Activate` and on again at `Loaded`. [Startup timeline and rejected options](xpv.md#winui-3-build-graphxpv-winuixax)
+
+| Item | Value |
+| --- | --- |
+| Root CID | `dca91c10b0ffe25943172d534044abcfde2bbe921b2a7b1e93cd27be5351bd86` |
+| `graph/XPV-winui.xax` | SHA-256 `969aec3fa2e2a5440b679d1b78962fbc7c60353b36d68352588f97d04f196134` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `f6423bfd4db9bd1cb6867d4363f0b173ca0153f3d2a2ef5c7bd1e0156fc778df` |
+
+`MEASURED` 2026-12-25 on a quieter PC (CPU 5% to 33%, viewer included; mains power). Same method and photos as the initial baseline: medians of 6 rounds for XPV and 5 for the others. Photos and ImageGlass had each photo alone in its folder, because ImageGlass's memory and CPU time were much higher with other large photos beside it. The baseline's folder held all three photos, so its ImageGlass figures are probably too high.
+
+| Photo | Viewer | Window, ms | Photo, ms (min to max) | CPU, ms | Private memory, MB | Peak, MB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 8.7 MP | XPV | 76 | 150 (139 to 164) | 336 | 63 | 79 |
+| | Photos | 266 | 565 (544 to 727) | 1594 | 145 | 167 |
+| | ImageGlass | 220 | 376 (363 to 564) | 547 | 251 | 264 |
+| 49.5 MP | XPV | 77 | 149 (141 to 159) | 1016 | 68 | 202 |
+| | Photos | 263 | 587 (553 to 1270) | 2516 | 309 | 311 |
+| | ImageGlass | 215 | 372 (365 to 1516) | 1203 | 678 | 741 |
+| 100.7 MP | XPV | 77 | 146 (136 to 163) | 1148 | 70 | 354 |
+| | Photos | 282 | 621 (599 to 1565) | 2516 | 448 | 448 |
+| | ImageGlass | 221 | 410 (377 to 2105) | 2078 | 1385 | 1396 |
+
+"Photo" is the first picture. For XPV that is the 1/8-size preview, and the full picture follows after about 1.0 s at 100.7 MP. The other viewers may also show a preview first. Their slowest run was in each case the first one after the photo was copied to a new folder, which suggests a cache. That is one sample per photo.
+
+XPV previous build against this one, screenshot method, medians of 4 rounds:
+
+| Photo | First picture, ms | Final picture, ms |
+| --- | ---: | ---: |
+| 50.3 MP, original | 203 to 169 | 359 to 354 |
+| 100.7 MP, re-saved | 262 to 149 | 1005 to 1005 |
+| 476.1 MP, original | 255 to 142 | 3430 to 3434 |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay and build gave the same graph and executable. Both check programs exit 0. |
+| `EXECUTED` | 40 closes on first sight and 30 closes from 0 to 1160 ms exited 0. |
+| `EXECUTED` | Minimise, restore and close still animate. |
+| `NOT RUN` | A cold start after a reboot, a second monitor, other display scaling, touch and pen. |
+
+An empty WinUI 3 window from XAX showed its content at about 150 ms on a busy PC, so the 100 ms target looks out of reach for a cold start. The owner accepts 150 ms unless a resident process, now being prototyped outside the repository, proves worthwhile.
