@@ -34,7 +34,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 build (`graph/XPV-winui.xax`)
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only. Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
 Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
 
@@ -43,7 +43,8 @@ $xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
 & $xax edit graph\XPV.xax transactions\xpv-winui.batch build\XPV-winui.base.xax
 & $xax edit build\XPV-winui.base.xax transactions\xpv-winui-controls.batch build\XPV-winui.controls.xax
 & $xax edit build\XPV-winui.controls.xax transactions\xpv-winui-zoom.batch build\XPV-winui.zoom.xax
-& $xax edit build\XPV-winui.zoom.xax transactions\xpv-winui-limit.batch graph\XPV-winui.xax
+& $xax edit build\XPV-winui.zoom.xax transactions\xpv-winui-limit.batch build\XPV-winui.limit.xax
+& $xax edit build\XPV-winui.limit.xax transactions\xpv-winui-pan.batch graph\XPV-winui.xax
 & $xax verify graph\XPV-winui.xax build\XPV-winui.verify
 & $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
 & $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
@@ -64,6 +65,8 @@ The geometry (anchor, clamp, limits, visible rectangle, orientation mapping, `fl
 ### Full detail
 
 When the shown scale needs more pixels than the decoded bitmap has, and `settle_ms` after the last zoom or pan input, a worker thread opens the file again and decodes the visible source rectangle plus a margin of a quarter of the client on each side: clipper on the stored rectangle (mapped back through the EXIF orientation), Fant scaler only below 100%, 32bppPBGRA converter, then the rotator. The output is at most one and a half times the client in each direction. A second `Image` shows it over the base picture, which stays visible meanwhile.
+
+No decode starts while the visible source rectangle, without the margin, is inside the detail already shown and the decode scale is the same. The decode scale is the zoom, capped at 100%, so zooming above 100% reuses the detail too. Nothing else is cached and no decoder is kept.
 
 One decode runs at a time and at most one request waits. Every input gives a new generation; a result of an older one is freed unshown. The worker copies in strips of `detail_strip_rows` rows and stops between strips when replaced. Returning to fit drops the detail. A failed detail decode (file deleted or changed) leaves the base picture. Closing during a decode leaves the thread and its memory to process exit.
 
@@ -97,7 +100,7 @@ The worker's WIC call for a region is not incremental. For a progressive JPEG th
 | 408–432 | Zoomed flag, zoom (2^24 is 100%), picture origin x, y |
 | 440–480 | Client width, height, DPI, dragging, last cursor x, y |
 | 488–520 | Fit zoom, canvas children, photo and detail elements |
-| 528–576 | Generation, job, job thread, pending, detail shown, its source rectangle and size |
+| 528–576 | Generation, job, job thread, pending, decode scale of the detail shown (0 none), its source rectangle and size |
 | 584–600 | `Canvas` and brush class names, brush |
 | 608 + 40·n | Input handler n: frees, calls, last argument, event token, registered |
 
@@ -155,6 +158,9 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 | 4, 5, 6 | Decoded size; screen length; zoom limits and wheel |
 | 7, 8, 9 | `float` bits; keys; sign extension |
 | 10, 11 | Source limit; fit |
+| 12 | Detail already covers the view |
+
+Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerShell's `$LASTEXITCODE`, not with `$?` in Git Bash.
 
 ## Evidence, 2026-12-24, WinUI zoom
 
@@ -166,9 +172,10 @@ Same machine. Memory is the process private bytes, a count, not a timing. Perfor
 | `EXECUTED` | At 100% and after five pans, 476-megapixel progressive, 460-megapixel baseline and 225-megapixel progressive JPEGs differ from Pillow's decode by a mean of 0.00. Peak private bytes: 1445 MB, 143 MB and 803 MB. |
 | `EXECUTED` | A crafted 23170×23170 4:4:4 progressive JPEG is shown and zoomed with a 3187 MB peak; 23171×23171 is rejected with `0x88982F51`. |
 | `EXECUTED` | 200 zoom and pan cycles left handles, GDI and USER objects and private bytes no higher. Closing 0 to 2.5 s after `Ctrl+1` on the large progressive photos exited with 0. |
+| `EXECUTED` | With decodes counted in a scratch build on the 476-megapixel progressive photo: 40-pixel pans, zoom to 125% and back, and leaving fullscreen started none; a pan beyond the margin, 80%, back to 100%, fullscreen and fit then 100% each started one. Every view at 100% matched the source pixels exactly. Peak private bytes: 1463 MB; a skipped pan stayed at about 73 MB. |
 | `NOT RUN` | Performance, a second monitor or a scale other than 100%, touch and pen. |
 
-A crafted progressive JPEG within the WinUI limit can make the Windows codec commit about 3.1 GB, and each pan of it does so again.
+A crafted progressive JPEG within the WinUI limit can make the Windows codec commit about 3.1 GB, and each new detail decode of it does so again.
 
 ## Evidence, 2026-12-23
 

@@ -1,6 +1,19 @@
 # XPV
 
-XPV (X Photo Viewer) is a Windows 11 x64 viewer for a single local photo. Its application code is an XAX semantic graph compiled directly to `build/XPV.exe`. Image decoding uses the codecs installed with Windows (WIC). The WinUI 3 shell is deferred until [XAX issue #474](https://github.com/MrxSiN/XAX/issues/474) is resolved, so there is no gallery, zoom, folder navigation or editing yet.
+XPV (X Photo Viewer) is a Windows 11 x64 viewer for a single local photo. Its application code is an XAX semantic graph compiled directly to a PE executable. Image decoding uses the codecs installed with Windows (WIC). There is no gallery, folder navigation or editing yet.
+
+There are two builds:
+
+| | `build/XPV.exe` | `build/XPV-winui.exe` |
+| --- | --- | --- |
+| Window | Win32 | WinUI 3 |
+| Zoom and pan | No | Yes, up to 800% with full-resolution detail |
+| Largest photo | 268 megapixels | 536 megapixels |
+| Needs | Windows 11 | Windows App Runtime 2.7 and `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside the exe |
+| Compiler | The revision in `xax-toolchain.json` | XAX `release/0060`, a temporary exception recorded in [the handoff](docs/handoff.md) |
+| Use | | Development only, not for release |
+
+## Win32 build
 
 ```powershell
 .\build\XPV.exe 'D:\Photos\photo.jpg'
@@ -10,7 +23,30 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 
 **F11** or **Alt+Enter** toggles fullscreen. **Esc** leaves fullscreen, or closes the window. Launching without a file exits with 0. Network paths are rejected.
 
+## WinUI 3 build
+
+```powershell
+.\build\XPV-winui.exe 'D:\Photos\photo.jpg'
+```
+
+It opens the same way, without scaling small photos up, and has the same keys. In addition:
+
+| Input | Action |
+| --- | --- |
+| Wheel | Zoom about the cursor |
+| `+`, `-` | Zoom about the centre |
+| `Ctrl+0` | Fit |
+| `Ctrl+1` | 100% of the source pixels |
+| Double click | Toggle fit and 100% |
+| Left drag | Pan |
+
+When zoomed past the screen-sized bitmap, it decodes only the visible part of the file. For a large progressive JPEG the Windows codec then needs much memory for a moment, about 1.4 GB at 476 megapixels.
+
+[The build commands and behaviour](docs/xpv.md#winui-3-build-graphxpv-winuixax) are in the viewer internals.
+
 ## Build
+
+These commands build the Win32 viewer.
 
 The canonical graph is `graph/XPV.xax`, authored by `transactions/xpv.batch` and then `transactions/xpv-safe-decode.batch`. The first batch also holds the icon. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
@@ -29,7 +65,7 @@ To build the check program, edit `graph\XPV.xax` with `tests\xpv-checks.batch`, 
 
 ## Status
 
-The viewer opens JPEG, PNG, BMP, GIF and TIFF files. Images over 268 megapixels are rejected. Photos that take longer than 150 ms to decode show an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored. The WinUI 3 shell is `BLOCKED` on [XAX issue #474](https://github.com/MrxSiN/XAX/issues/474).
+Both builds open JPEG, PNG, BMP, GIF and TIFF files and reject larger photos than their limit. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
 
 See [viewer internals](docs/xpv.md) for limits, test evidence and what has not been tested, and [AGENTS.md](AGENTS.md) for the development rules.
 ## Earlier work

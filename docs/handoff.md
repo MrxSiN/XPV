@@ -247,3 +247,21 @@ Known limit: the Windows codec decodes all coefficients of a progressive JPEG ag
 Values are medians. Installed size: XPV 0.5 MB with the bootstrap DLL, Photos 527 MB, ImageGlass 106 MB. XPV and Photos also use the shared Windows App Runtime, about 120 MB.
 
 XPV uses the least CPU time, memory and storage in all three cases. It is the fastest only on the small photo, and it misses the 100 ms target in every case. On the larger photos the decode dominates.
+
+### Fewer decodes while panning
+
+`transactions/xpv-winui-pan.batch` follows `xpv-winui-limit.batch` and gives the current `graph/XPV-winui.xax`. The baseline above was measured before it.
+
+| Item | Value |
+| --- | --- |
+| Root CID | `a0569837e577c40056518eba7f4ed6b52aac7c5a993217f81022e9410c4f6900` |
+| `graph/XPV-winui.xax` | SHA-256 `245a0fcf580f08395d25afdca5ce92b6451821cce1654b996b59a526f05c5ed4` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `ba03f8b3caf426e05b3d64eaf061c9c926e1df3648e3c463aecb359da504cb3b` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay and build gave the same graph and executable. The zoom check program exits 0, and a mutant without the bottom-edge test fails. |
+| `EXECUTED` | Independent check: after pans of 40, 500 and 300 pixels at 100%, all 2,300,311 captured pixels matched, and the source offset moved by exactly the drag distance. |
+| `EXECUTED` | 40 closes on first sight exited 0. |
+| `EXECUTED` | On a 476-megapixel progressive JPEG, 40-pixel pans started no decode. A pan beyond the margin started one, with a peak of about 1.4 GB. |
+| `NOT RUN` | Performance of this build. |
