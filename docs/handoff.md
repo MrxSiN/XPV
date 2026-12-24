@@ -200,3 +200,26 @@ Correction: this build exits 9 when it is closed before `Loaded` fires (40 of 40
 | `NOT RUN` | A real 150% display, a second monitor, forced exits 59, 61 and 62, and focus after a launch from Explorer. |
 
 Known gaps: no zoom, leaving fullscreen that began during "Opening" restores the 800x600 window, and holding F11 repeats the toggle.
+
+### Zoom, pan, full detail and the higher source limit
+
+`transactions/xpv-winui-zoom.batch`, then `transactions/xpv-winui-limit.batch`, follow `xpv-winui-controls.batch` and give the current `graph/XPV-winui.xax`. This replaces the "no zoom" gap above.
+
+| Item | Value |
+| --- | --- |
+| Root CID | `77b89b6c39cf3f3f610361f78647acc514c65c75d56b139c4837eb383cecdea5` |
+| `graph/XPV-winui.xax` | SHA-256 `8f82be3aaa482d37eb04414c4422c7c7bd38a6197107d8887ca030abf8c4da61` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `0b6d1dc8d886f09f62d8b0dfc1559caf2ee4efbb641806bf3983e692ca9ed36b` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay of all four transactions and a build gave the same graph and executable. |
+| `EXECUTED` | `tests/xpv-winui-zoom-checks.batch` exits 0. A mutant with orientation 6 broken exits 1. |
+| `EXECUTED` | Independent check at 100%: all 2,300,311 captured pixels of a 4096x3000 BMP matched their source position. |
+| `EXECUTED` | At 100%, TIFF in all 8 orientations, PNG and BMP matched the source exactly, also after panning. |
+| `EXECUTED` | 40 closes on first sight exited 0. So did closes during a detail decode. |
+| `EXECUTED` | Both 476-megapixel progressive JPEGs open. A crafted 23170x23170 JPEG opens and 23171x23171 is rejected with `0x88982F51`. |
+| `EXECUTED` | 200 zoom and pan cycles moved handles from 644 to 635, with GDI and USER objects unchanged. |
+| `NOT RUN` | Performance, scaling other than 100%, a second monitor, touch and pen. |
+
+Known limit: the Windows codec decodes all coefficients of a progressive JPEG again for every detail decode. On a 476-megapixel photo each pan step peaks at about 1.4 GB and then returns to about 70 MB. A crafted file at the limit reaches about 3.1 GB.

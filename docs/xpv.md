@@ -7,7 +7,7 @@ Reference for `graph/XPV.xax`. Batches cannot carry comments, so its limits and 
 | Name | Value | Meaning |
 | --- | --- | --- |
 | `max_source_side` | 65535 | Longest side accepted, in pixels |
-| `max_source_pixels` | 268435456 | Most pixels accepted (2^28), checked before any pixel decode |
+| `max_source_pixels` | 268435456 Win32, 536870912 WinUI | Most pixels accepted (2^28 and 2^29), checked before any pixel decode |
 | `max_dib_bytes` | 2147483647 | Largest decoded bitmap |
 | `max_path_units` | 1700 | Path buffer in UTF-16 units, so 1699 plus the terminator |
 | `decode_grace_ms` | 150 | Time a decode may take before the "Opening" window appears |
@@ -18,7 +18,7 @@ An image over the source limit exits with `0x88982F51`.
 
 ## Resolution
 
-Every format uses the same path. The decoded size is the largest fit inside the primary screen, never enlarged. The codec scales while decoding, so memory follows the screen size where the format allows it. The window then shows that bitmap at 100% or smaller. There is no zoom, so there is no full-resolution or tiled decode.
+Every format uses the same path. The decoded size is the largest fit inside the primary screen, never enlarged. The codec scales while decoding, so memory follows the screen size where the format allows it. The window then shows that bitmap at 100% or smaller. The Win32 build has no zoom, so it has no full-resolution decode. The WinUI build zooms and decodes the visible source rectangle on demand (below).
 
 ## Decode thread
 
@@ -34,14 +34,16 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 build (`graph/XPV-winui.xax`)
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only. Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
 Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
 
 ```powershell
 $xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
 & $xax edit graph\XPV.xax transactions\xpv-winui.batch build\XPV-winui.base.xax
-& $xax edit build\XPV-winui.base.xax transactions\xpv-winui-controls.batch graph\XPV-winui.xax
+& $xax edit build\XPV-winui.base.xax transactions\xpv-winui-controls.batch build\XPV-winui.controls.xax
+& $xax edit build\XPV-winui.controls.xax transactions\xpv-winui-zoom.batch build\XPV-winui.zoom.xax
+& $xax edit build\XPV-winui.zoom.xax transactions\xpv-winui-limit.batch graph\XPV-winui.xax
 & $xax verify graph\XPV-winui.xax build\XPV-winui.verify
 & $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
 & $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
@@ -51,7 +53,29 @@ The decode thread starts before the runtime bootstrap. Its wrapper reads a messa
 
 Just before `Activate` the UI thread polls the thread with a zero timeout and never waits. A finished decode is shown before the window appears. Otherwise the window opens with an `opening_client_width` by `opening_client_height` client titled `Opening <name>`, and `WM_APP` shows the photo later.
 
-One bitmap pixel is at most one physical pixel: `MaxWidth` and `MaxHeight` are the bitmap size times 96 over the window's DPI, computed once when the photo is shown, so a later move to a monitor with another scale does not recompute it. A larger window shows the photo centred at that size, a smaller one shrinks it uniformly. The window client is the bitmap fitted inside the primary work area, at least `min_client_width` by `min_client_height`, centred. A window that the user moved or resized while it showed `Opening` is left alone.
+The window content is a `Canvas` with a transparent brush, so the whole client receives input. The photo is an `Image` child placed with `UIElement.Translation` and `Scale` from physical pixels and the current DPI. At fit, one bitmap pixel is at most one physical pixel: a larger window shows the photo centred at that size, a smaller one shrinks it uniformly. The DPI is read again on every resize and input. The window client is the bitmap fitted inside the primary work area, at least `min_client_width` by `min_client_height`, centred. A window that the user moved or resized while it showed `Opening` is left alone.
+
+### Zoom and pan
+
+Zoom is screen pixels per source pixel. Fit is the minimum and 800% of the source the maximum. The wheel zooms by 1.25 per notch about the cursor, `+` and `-` about the centre, `Ctrl+0` fits, `Ctrl+1` shows 100% of the source, a double click toggles between fit and 100%, and a left drag pans. The photo cannot be dragged off screen: an axis smaller than the client is centred, a larger one leaves no gap at its edges. Resize and fullscreen keep fit, or keep the centre point and clamp again. A drag starts where the cursor is when the press is handled, so movement before that is not applied.
+
+The geometry (anchor, clamp, limits, visible rectangle, orientation mapping, `float` bits, keys) is in pure functions. Nothing extra happens at startup beyond registering five handlers (wheel, pressed, moved, double-tapped, size changed).
+
+### Full detail
+
+When the shown scale needs more pixels than the decoded bitmap has, and `settle_ms` after the last zoom or pan input, a worker thread opens the file again and decodes the visible source rectangle plus a margin of a quarter of the client on each side: clipper on the stored rectangle (mapped back through the EXIF orientation), Fant scaler only below 100%, 32bppPBGRA converter, then the rotator. The output is at most one and a half times the client in each direction. A second `Image` shows it over the base picture, which stays visible meanwhile.
+
+One decode runs at a time and at most one request waits. Every input gives a new generation; a result of an older one is freed unshown. The worker copies in strips of `detail_strip_rows` rows and stops between strips when replaced. Returning to fit drops the detail. A failed detail decode (file deleted or changed) leaves the base picture. Closing during a decode leaves the thread and its memory to process exit.
+
+The worker's WIC call for a region is not incremental. For a progressive JPEG the Windows codec decodes the whole coefficient set again for every request, about 1.4 GB of temporary commit for a 476-megapixel photo (see Evidence). The bitmap limit of `max_dib_bytes` and the source limits are checked before every allocation.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `zoom_max` | 8 | Screen pixels per source pixel |
+| `wheel_notch_factor` | 1.25 | Zoom per wheel notch and per `+` |
+| `settle_ms` | 120 | Quiet time before a detail decode; the timer exists only during a gesture |
+| `detail_margin` | 1/4 of the client | Extra source area decoded on each side |
+| `detail_strip_rows` | 256 | Rows per copy between cancel checks |
 
 `F11` and `Alt+Enter` toggle fullscreen and `Esc` leaves it; otherwise `Esc` closes the window. The photo element takes focus without a click. Keys pressed before it has focus are ignored. After fullscreen was entered during `Opening`, leaving it returns to the opening size.
 
@@ -68,7 +92,16 @@ One bitmap pixel is at most one physical pixel: `MaxWidth` and `MaxHeight` are t
 | 280, 288 | Window activated, `AppWindow` |
 | 296, 304, 312 | `KeyDown` handler: frees, calls, last argument |
 | 320, 328, 336 | `KeyDown` event token, handler registered, fullscreen |
-| 344–359, 360 | Window rectangle as placed, unused |
+| 344–359, 360 | Window rectangle as placed, path |
+| 368–400 | Source width, height (as shown), EXIF orientation, bitmap width, height |
+| 408–432 | Zoomed flag, zoom (2^24 is 100%), picture origin x, y |
+| 440–480 | Client width, height, DPI, dragging, last cursor x, y |
+| 488–520 | Fit zoom, canvas children, photo and detail elements |
+| 528–576 | Generation, job, job thread, pending, detail shown, its source rectangle and size |
+| 584–600 | `Canvas` and brush class names, brush |
+| 608 + 40·n | Input handler n: frees, calls, last argument, event token, registered |
+
+The detail job is an 8192-byte page of 8-byte fields: generation 0, message window 8, stored rectangle 16–40, output size 48–56, transform 64, stored size 72–80, cancel 88, `HRESULT` 96, pixels 104, pixel size 112–120, shown rectangle 128, done 136, interfaces 144–208, path 512. The shared record adds the stored size at 40 and the orientation at 48.
 
 A decode failure exits with its `HRESULT`, as in the Win32 build. Otherwise:
 
@@ -85,6 +118,8 @@ A decode failure exits with its `HRESULT`, as in the Win32 build. Otherwise:
 | 54–57 | DIB, `WriteableBitmap`, pixel buffer, `Image` properties and size limits |
 | 58, 59, 60 | `KeyDown` handler or registration; `remove_KeyDown`; the handler object was not freed exactly once |
 | 61, 62 | `AppWindow`; tab stop and focus visuals |
+| 63, 64 | `Canvas`, brush or children; input handler or registration |
+| 65, 66 | An input `remove_` failed; an input handler object was not freed exactly once |
 
 The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the process with `0xC000027B`. The verifier does not check COM reference counts or the raw memory copies.
 
@@ -103,6 +138,37 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 | 29 | Leak |
 | 30 | Temporary file left behind |
 | 31 | The unmodified image did not decode |
+
+`tests/xpv-winui-zoom-checks.batch` is rooted at `graph/XPV-winui.xax` and checks the zoom functions, the orientation mapping for all eight values and the 2^29 source limit. It takes no argument; exit 0 is a pass.
+
+```powershell
+& $xax edit graph\XPV-winui.xax tests\xpv-winui-zoom-checks.batch build\XPV-winui.checks.xax
+& $xax verify build\XPV-winui.checks.xax build\XPV-winui.checks.verify
+& $xax resolve build\XPV-winui.checks.xax build\XPV-winui.checks.snapshot
+& $xax build build\XPV-winui.checks.snapshot build\XPV-winui.checks.exe build\XPV-winui.checks.provenance
+```
+
+| Exit bit | Failure |
+| --- | --- |
+| 0 | Orientation mapping and WIC transform |
+| 1, 2, 3 | Clamp; zoom about a point; visible source rectangle |
+| 4, 5, 6 | Decoded size; screen length; zoom limits and wheel |
+| 7, 8, 9 | `float` bits; keys; sign extension |
+| 10, 11 | Source limit; fit |
+
+## Evidence, 2026-12-24, WinUI zoom
+
+Same machine. Memory is the process private bytes, a count, not a timing. Performance was not measured.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | At 100% the client equals the source pixels exactly for TIFF with all eight orientations, PNG and BMP, after panning, at the corners and after returning from fit. |
+| `EXECUTED` | At 100% and after five pans, 476-megapixel progressive, 460-megapixel baseline and 225-megapixel progressive JPEGs differ from Pillow's decode by a mean of 0.00. Peak private bytes: 1445 MB, 143 MB and 803 MB. |
+| `EXECUTED` | A crafted 23170×23170 4:4:4 progressive JPEG is shown and zoomed with a 3187 MB peak; 23171×23171 is rejected with `0x88982F51`. |
+| `EXECUTED` | 200 zoom and pan cycles left handles, GDI and USER objects and private bytes no higher. Closing 0 to 2.5 s after `Ctrl+1` on the large progressive photos exited with 0. |
+| `NOT RUN` | Performance, a second monitor or a scale other than 100%, touch and pen. |
+
+A crafted progressive JPEG within the WinUI limit can make the Windows codec commit about 3.1 GB, and each pan of it does so again.
 
 ## Evidence, 2026-12-23
 
