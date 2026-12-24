@@ -34,7 +34,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 build (`graph/XPV-winui.xax`)
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below). Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
 Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
 
@@ -44,7 +44,8 @@ $xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
 & $xax edit build\XPV-winui.base.xax transactions\xpv-winui-controls.batch build\XPV-winui.controls.xax
 & $xax edit build\XPV-winui.controls.xax transactions\xpv-winui-zoom.batch build\XPV-winui.zoom.xax
 & $xax edit build\XPV-winui.zoom.xax transactions\xpv-winui-limit.batch build\XPV-winui.limit.xax
-& $xax edit build\XPV-winui.limit.xax transactions\xpv-winui-pan.batch graph\XPV-winui.xax
+& $xax edit build\XPV-winui.limit.xax transactions\xpv-winui-pan.batch build\XPV-winui.pan.xax
+& $xax edit build\XPV-winui.pan.xax transactions\xpv-winui-preview.batch graph\XPV-winui.xax
 & $xax verify graph\XPV-winui.xax build\XPV-winui.verify
 & $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
 & $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
@@ -55,6 +56,36 @@ The decode thread starts before the runtime bootstrap. Its wrapper reads a messa
 Just before `Activate` the UI thread polls the thread with a zero timeout and never waits. A finished decode is shown before the window appears. Otherwise the window opens with an `opening_client_width` by `opening_client_height` client titled `Opening <name>`, and `WM_APP` shows the photo later.
 
 The window content is a `Canvas` with a transparent brush, so the whole client receives input. The photo is an `Image` child placed with `UIElement.Translation` and `Scale` from physical pixels and the current DPI. At fit, one bitmap pixel is at most one physical pixel: a larger window shows the photo centred at that size, a smaller one shrinks it uniformly. The DPI is read again on every resize and input. The window client is the bitmap fitted inside the primary work area, at least `min_client_width` by `min_client_height`, centred. A window that the user moved or resized while it showed `Opening` is left alone.
+
+### First-pass preview
+
+For a progressive JPEG the Windows codec entropy-decodes every scan before it gives any pixel. The decode thread therefore first reads the file itself, decodes only the DC coefficients and posts that picture, at one pixel per 8x8 block, before it starts WIC. The decoder is written in XAX from ITU-T T.81; it has no IDCT and reads no AC data. WIC still decides whether the file is valid: after a preview, a failed decode ends the process exactly as it does without one.
+
+A preview is made only for `SOF2` with 8-bit precision, one or three components and sampling factors 1 to 4, when DC first scans (`Ss` = 0, `Se` = 0, `Ah` = 0), interleaved or one component each, cover every component before any other scan. The photos tested have one scan per component (Y, then Cb, then Cr), so the decoder reads until each component has its DC. Restart intervals, the successive-approximation shift, the EXIF orientation and the Adobe transform marker are honoured. Anything else, and any inconsistency, silently means no preview. Baseline JPEG and other formats take the old path.
+
+Huffman tables are rejected when over-subscribed or when a DC category is above 11. Every read, table index and block index is checked, the source limits are applied before any allocation, and the file is read through a 64 KiB buffer; other segments are skipped by length.
+
+The UI thread shows the preview stretched over the final photo rectangle, with the final title and window size, and replaces it in one step. Zoom and pan work during the preview; detail decodes start once the full decode is shown. A preview that arrives after the decode finished is dropped. There is no size threshold: a small progressive photo shows a coarse picture for a moment, and the stretched preview can be off by up to 7 source pixels at the right and bottom edges.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `preview_header_and_scan_bytes` | 67108864 | Most bytes read or skipped up to the end of the last DC scan |
+| `preview_input_bytes` | 65536 | File read buffer |
+| `preview_view_bytes` | 1048576 | Decoder work area; component samples are a separate allocation bounded by the source limits |
+
+| Decoder work area offset | Content |
+| --- | --- |
+| 0–248 | Input, bit reader, frame and scan state, output size |
+| 256 + 64·n | Component n (0–2): identifier, sampling, tables, predictor, shift, plane |
+| 512, 544 | Quantisation DC values; DC table presence |
+| 1024, 2560 | Powers of two; Huffman code counts |
+| 3000–3047 | Record given to the caller: pixels, width, height, orientation, source width and height |
+| 3064, 3072, 3080 | MCUs across and down; component planes |
+| 65536, 131072 | Input buffer; EXIF segment |
+| 196608, 393216 | Block staging and composing rows; output pixels |
+| 458752 | Huffman lookup tables |
+
+The shared record adds the preview pixels at 64, their size at 72, the oriented source size at 80 and the orientation at 88; the decoder's record is at 96–143 and the rotation objects at 144–168. State offsets 808–832 hold preview arrived, the natural size of the shown bitmap and preview shown. The preview message is `WM_APP` + 2.
 
 ### Zoom and pan
 
@@ -161,6 +192,27 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 | 12 | Detail already covers the view |
 
 Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerShell's `$LASTEXITCODE`, not with `$?` in Git Bash.
+
+`tests/xpv-jpeg-dc-checks.batch` is rooted at `graph/XPV-winui.xax` and checks the preview decoder on hand-made streams, including 40000 deterministic mutations (seed 2463534242). It takes no argument and writes and removes `xpv-jpeg-check.tmp` in the current folder; exit 0 is a pass. Build it like the zoom checks.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0, 1, 2 | Pixels; sampling factors; restart intervals |
+| 3, 4, 5 | Colour; EXIF orientation; rejected headers |
+| 6, 7, 8 | Rejected entropy data; reading from a file; leaks |
+| 9, 10 | Mutations; separate and repeated scans |
+
+## Evidence, 2026-12-25, first-pass preview
+
+Same machine. Performance was not measured.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The preview checks and the regenerated zoom checks exit 0. Scratch mutants of the decoder make the preview checks fail. |
+| `EXECUTED` | Against Pillow's decode of the same DC scans: gray, 4:4:4 and 4:1:1 match exactly; 4:2:2, 4:2:0 and 4:4:0 differ by at most 6 (chroma upsampling), for sizes that are not multiples of 8 or 16 and with restart markers. 87 real photos differ by a mean of at most 0.38. Of 360 photos, the 261 progressive ones get a preview and the 92 baseline and 7 PNG ones do not. |
+| `EXECUTED` | A scratch build confirms the preview is on screen before the final picture, at the same window size and title, for all eight orientations, and not for a baseline JPEG or a PNG. |
+| `EXECUTED` | Zoom and pan during the preview of a 150-megapixel photo end pixel-identical to the previous build. 54 closes before, during and after the preview exited with 0. Files damaged after the DC scans end with the same exit code as in the previous build, also when the preview was already shown. |
+| `NOT RUN` | Performance, a second monitor or a scale other than 100%, touch and pen. |
 
 ## Evidence, 2026-12-24, WinUI zoom
 

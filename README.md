@@ -40,6 +40,8 @@ It opens the same way, without scaling small photos up, and has the same keys. I
 | Double click | Toggle fit and 100% |
 | Left drag | Pan |
 
+A large progressive JPEG first appears as a coarse 1/8-resolution picture and sharpens when Windows has decoded it.
+
 When zoomed past the screen-sized bitmap, it decodes only the visible part of the file. For a large progressive JPEG the Windows codec then needs much memory for a moment, about 1.4 GB at 476 megapixels.
 
 [The build commands and behaviour](docs/xpv.md#winui-3-build-graphxpv-winuixax) are in the viewer internals.

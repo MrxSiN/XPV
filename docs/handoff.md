@@ -265,3 +265,34 @@ XPV uses the least CPU time, memory and storage in all three cases. It is the fa
 | `EXECUTED` | 40 closes on first sight exited 0. |
 | `EXECUTED` | On a 476-megapixel progressive JPEG, 40-pixel pans started no decode. A pan beyond the margin started one, with a peak of about 1.4 GB. |
 | `NOT RUN` | Performance of this build. |
+
+### First-pass preview of progressive JPEGs
+
+`transactions/xpv-winui-preview.batch` follows `xpv-winui-pan.batch` and gives the current `graph/XPV-winui.xax`. An XAX decoder reads only the DC scans, which hold the photo at 1/8 size, and shows them until the Windows codec has the final picture. Any other or inconsistent file gets no preview.
+
+| Item | Value |
+| --- | --- |
+| Root CID | `c2e6619543286323c76304a0215a02b0aec39d5164a7ac5daea91a8f62138af3` |
+| `graph/XPV-winui.xax` | SHA-256 `48ff50853a9c7e5e53cd51376c917e0334ca510626ec6618f4080b4c4f47a626` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `1e18b8147aa60581f19f7806e56a25fdc62a963889c08df1dd24d19f4dd32a9b` |
+
+`MEASURED` 2026-12-25 on a busy PC (CPU 40% to 47%, viewer included), medians of 5 rounds (7 for the small photo), alternating the two builds. "Final" is the last change seen at eight points in the picture.
+
+| Photo | Build | First picture, ms | Final picture, ms | CPU, ms | Peak private memory, MB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 8.7 MP | `f7ea93b` | 240 | 406 | 438 | 78 |
+| | preview | 204 | 385 | 469 | 79 |
+| 49.5 MP | `f7ea93b` | 1060 | 1060 | 1266 | 196 |
+| | preview | 235 | 1221 | 1359 | 202 |
+| 100.7 MP | `f7ea93b` | 1263 | 1263 | 1453 | 342 |
+| | preview | 360 | 1648 | 1750 | 354 |
+
+The final picture comes later on large photos because the preview and the full decode run one after the other. These three files were re-saved by Pillow with one interleaved DC scan. The owner's own photos store one DC scan per component, so more of the file is read, and they have not been timed.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay and build gave the same graph and executable. `tests/xpv-jpeg-dc-checks.batch` (79 cases with 40,000 mutations) and the zoom checks exit 0, and mutants of the decoder make the checks fail. |
+| `EXECUTED` | 40 closes on first sight, 30 closes from 0 to 1160 ms during preview and full decode, and a 476-megapixel photo all exited 0. |
+| `EXECUTED` | In 360 photos, all 261 progressive JPEGs get a preview and the 92 baseline JPEGs and 7 PNGs do not. |
+| `EXECUTED` | Files damaged after the DC scans end with the same exit code as before. |
+| `NOT RUN` | A second monitor, other display scaling, touch and pen. |
