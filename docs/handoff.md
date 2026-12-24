@@ -296,3 +296,34 @@ The final picture comes later on large photos because the preview and the full d
 | `EXECUTED` | In 360 photos, all 261 progressive JPEGs get a preview and the 92 baseline JPEGs and 7 PNGs do not. |
 | `EXECUTED` | Files damaged after the DC scans end with the same exit code as before. |
 | `NOT RUN` | A second monitor, other display scaling, touch and pen. |
+
+### Preview and full decode in parallel
+
+`transactions/xpv-winui-parallel.batch` follows `xpv-winui-preview.batch` and gives the current `graph/XPV-winui.xax`. [Who frees what in each completion order](xpv.md#winui-3-build-graphxpv-winuixax)
+
+| Item | Value |
+| --- | --- |
+| Root CID | `584f6a9f2880af803562927f60f0c639169eb0da66e04147c00d7bb177085103` |
+| `graph/XPV-winui.xax` | SHA-256 `a6eb80e6859e127d89ed3e997856d0b51291e07b8a2cea1f78a5720bcffb7528` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `50abb359241ebf4218b74196c08c58c2b099d706ab98693a3f3afa7c76852d53` |
+
+`MEASURED` 2026-12-25 on a busy PC, medians of 4 alternating rounds. Times come from screenshots compared with the settled picture, so they are accurate to about 60 ms and the capturing itself slows both builds a little. Do not compare them with the tables above. The two original photos store one DC scan per component.
+
+| Photo | Build | First picture, ms | Final picture, ms | CPU, ms | Peak private memory, MB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 100.7 MP, re-saved | `2d8a6fb` | 415 | 1513 | 1766 | 354 |
+| | parallel | 433 | 1213 | 1742 | 355 |
+| 50.3 MP, original | `2d8a6fb` | 316 | 668 | 820 | 203 |
+| | parallel | 273 | 465 | 899 | 204 |
+| 476.1 MP, original | `2d8a6fb` | 1745 | 5752 | 5938 | 1470 |
+| | parallel | 1801 | 4102 | 6055 | 1468 |
+
+Known problem: the XAX decoder needs about 1.6 s of CPU for the DC scans of the 476-megapixel photo and about 0.3 s for the 100.7-megapixel one, over 100 ns per block. That delays the first picture of very large photos.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay and build gave the same graph and executable. Both check programs exit 0, and mutants of the new code fail them. |
+| `EXECUTED` | 40 closes on first sight and 30 closes from 0 to 1160 ms exited 0. |
+| `EXECUTED` | Each completion order, produced by scratch builds that delay one thread. The preview never replaces the final picture. |
+| `EXECUTED` | 100 opens left the handle count unchanged. Baseline JPEG and PNG start no preview thread. |
+| `NOT RUN` | A second monitor, other display scaling, touch and pen. |

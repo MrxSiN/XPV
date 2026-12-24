@@ -34,7 +34,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 build (`graph/XPV-winui.xax`)
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below). Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. `transactions/xpv-winui-zoom.batch`, rooted at that, adds zoom, pan and full detail. `transactions/xpv-winui-limit.batch` then raises `max_source_pixels` for this build only, and `transactions/xpv-winui-pan.batch` skips detail decodes that would show nothing new. `transactions/xpv-winui-preview.batch` adds the first-pass preview of progressive JPEGs (below), and `transactions/xpv-winui-parallel.batch` moves it to its own thread. Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
 Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
 
@@ -45,13 +45,14 @@ $xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
 & $xax edit build\XPV-winui.controls.xax transactions\xpv-winui-zoom.batch build\XPV-winui.zoom.xax
 & $xax edit build\XPV-winui.zoom.xax transactions\xpv-winui-limit.batch build\XPV-winui.limit.xax
 & $xax edit build\XPV-winui.limit.xax transactions\xpv-winui-pan.batch build\XPV-winui.pan.xax
-& $xax edit build\XPV-winui.pan.xax transactions\xpv-winui-preview.batch graph\XPV-winui.xax
+& $xax edit build\XPV-winui.pan.xax transactions\xpv-winui-preview.batch build\XPV-winui.preview.xax
+& $xax edit build\XPV-winui.preview.xax transactions\xpv-winui-parallel.batch graph\XPV-winui.xax
 & $xax verify graph\XPV-winui.xax build\XPV-winui.verify
 & $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
 & $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
 ```
 
-The decode thread starts before the runtime bootstrap. Its wrapper reads a message-only window handle from the shared record (offset 32), runs the decode and posts `WM_APP` as its last action. Only the UI thread calls XAML or runs delegates. Closing during a decode leaves the record and thread to process exit.
+The decode thread starts before the runtime bootstrap. Its wrapper reads a message-only window handle from the shared record (offset 32), runs the decode, starting the preview thread first when the file allows one (below), and posts `WM_APP` as its last action. Only the UI thread calls XAML or runs delegates. Closing during a decode leaves the record and thread to process exit.
 
 Just before `Activate` the UI thread polls the thread with a zero timeout and never waits. A finished decode is shown before the window appears. Otherwise the window opens with an `opening_client_width` by `opening_client_height` client titled `Opening <name>`, and `WM_APP` shows the photo later.
 
@@ -59,13 +60,34 @@ The window content is a `Canvas` with a transparent brush, so the whole client r
 
 ### First-pass preview
 
-For a progressive JPEG the Windows codec entropy-decodes every scan before it gives any pixel. The decode thread therefore first reads the file itself, decodes only the DC coefficients and posts that picture, at one pixel per 8x8 block, before it starts WIC. The decoder is written in XAX from ITU-T T.81; it has no IDCT and reads no AC data. WIC still decides whether the file is valid: after a preview, a failed decode ends the process exactly as it does without one.
+For a progressive JPEG the Windows codec entropy-decodes every scan before it gives any pixel. XPV therefore also reads the file itself on a second thread, decodes only the DC coefficients and posts that picture, at one pixel per 8x8 block, while WIC works. The final picture does not wait for it. The decoder is written in XAX from ITU-T T.81; it has no IDCT and reads no AC data. WIC still decides whether the file is valid: after a preview, a failed decode ends the process exactly as it does without one.
 
 A preview is made only for `SOF2` with 8-bit precision, one or three components and sampling factors 1 to 4, when DC first scans (`Ss` = 0, `Se` = 0, `Ah` = 0), interleaved or one component each, cover every component before any other scan. The photos tested have one scan per component (Y, then Cb, then Cr), so the decoder reads until each component has its DC. Restart intervals, the successive-approximation shift, the EXIF orientation and the Adobe transform marker are honoured. Anything else, and any inconsistency, silently means no preview. Baseline JPEG and other formats take the old path.
 
 Huffman tables are rejected when over-subscribed or when a DC category is above 11. Every read, table index and block index is checked, the source limits are applied before any allocation, and the file is read through a 64 KiB buffer; other segments are skipped by length.
 
-The UI thread shows the preview stretched over the final photo rectangle, with the final title and window size, and replaces it in one step. Zoom and pan work during the preview; detail decodes start once the full decode is shown. A preview that arrives after the decode finished is dropped. There is no size threshold: a small progressive photo shows a coarse picture for a moment, and the stretched preview can be off by up to 7 source pixels at the right and bottom edges.
+The UI thread shows the preview stretched over the final photo rectangle, with the final title and window size, and replaces it in one step. Zoom and pan work during the preview; detail decodes start once the full decode is shown. A preview is never shown once the full result exists. There is no size threshold: a small progressive photo shows a coarse picture for a moment, and the stretched preview can be off by up to 7 source pixels at the right and bottom edges.
+
+#### Threads, ownership and cancellation
+
+The decode thread reads the header up to the frame header (`jpeg_eligible`). Only for a `SOF2`, 8-bit, one- or three-component frame does it create the preview thread; it closes that handle at once and starts WIC. Baseline JPEG, PNG and other files get no second thread. Nothing waits for the preview thread.
+
+| Thread | Owns | Last action |
+| --- | --- | --- |
+| Decode | WIC objects, the decoded bitmap until it posts, the decode result fields of the shared record | Sets the cancel word (offset 176), then posts `WM_APP` |
+| Preview | Its work area, component planes, rotation objects and the pixels until it publishes them at offset 64 | Posts `WM_APP` + 2, exactly once, with or without pixels |
+
+The preview decoder reads the cancel word before every block row, when scanning and when composing; once set it frees its buffers and publishes nothing. The pixel address is written last, so a nonzero value at offset 64 means the UI thread owns the pixels, and only the UI thread frees them:
+
+| Order | What happens to the preview |
+| --- | --- |
+| Preview message, then full result | Shown, then replaced; the pixels are freed once uploaded |
+| Cancel word set before the preview thread finished | Freed by the preview thread, never published |
+| Published, full result handled before the preview message | Freed with the decode's leftovers when the full picture is shown; the message finds nothing |
+| Published after the full picture was shown | Freed when the message arrives |
+| Both waiting when the window becomes ready | Freed unshown, because the cancel word is set |
+
+On close at any time nothing is waited for. Pixels published by then are freed by the UI thread if the decode had finished; everything a running thread holds, and the shared record page, which is never freed once the decode thread exists, goes with the process.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -81,11 +103,12 @@ The UI thread shows the preview stretched over the final photo rectangle, with t
 | 1024, 2560 | Powers of two; Huffman code counts |
 | 3000–3047 | Record given to the caller: pixels, width, height, orientation, source width and height |
 | 3064, 3072, 3080 | MCUs across and down; component planes |
+| 3088, 3096, 3104 | Cancel word address and copy; header-only flag |
 | 65536, 131072 | Input buffer; EXIF segment |
 | 196608, 393216 | Block staging and composing rows; output pixels |
 | 458752 | Huffman lookup tables |
 
-The shared record adds the preview pixels at 64, their size at 72, the oriented source size at 80 and the orientation at 88; the decoder's record is at 96–143 and the rotation objects at 144–168. State offsets 808–832 hold preview arrived, the natural size of the shown bitmap and preview shown. The preview message is `WM_APP` + 2.
+The shared record adds the preview pixels at 64, their size at 72, the oriented source size at 80 and the orientation at 88; the decoder's record is at 96–143 the rotation objects at 144–168, the cancel word at 176 and, in counting builds only, at 184 whether a preview thread was started. State offsets 808–832 hold preview arrived, the natural size of the shown bitmap and preview shown. The preview message is `WM_APP` + 2.
 
 ### Zoom and pan
 
@@ -201,6 +224,20 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 3, 4, 5 | Colour; EXIF orientation; rejected headers |
 | 6, 7, 8 | Rejected entropy data; reading from a file; leaks |
 | 9, 10 | Mutations; separate and repeated scans |
+| 11, 12 | Cancellation; eligibility and 100 opens without a growing handle count or memory |
+
+## Evidence, 2026-12-25, preview on its own thread
+
+Same machine. Performance was not measured.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The preview checks and the regenerated zoom checks exit 0. Scratch mutants that ignore the cancel word, read past the frame header when checking eligibility or keep the file open make the preview checks fail. |
+| `EXECUTED` | Scratch builds that delay one thread produced each order in the table above, for an upright and a rotated 54-megapixel progressive photo. A baseline JPEG and a PNG started no preview thread. |
+| `EXECUTED` | Closes every 50 ms from 0 to 1500 ms, in the normal build and with either thread delayed, and 100 early and first-sight closes, exited with 0. Over 100 opens the handle count stayed at 630–632 (progressive) and 625–627 (baseline). |
+| `EXECUTED` | Files damaged after the DC scans end with the same exit code as in the previous build. Zoom at 100% and zoom during the preview match the previous build pixel for pixel. |
+| `EXECUTED` | A rotated progressive photo differs from the build without the preview by at most 1 of 255 after a preview was shown, as in the previous build, and not at all when it was not. |
+| `NOT RUN` | Performance, a second monitor or a scale other than 100%, touch and pen. |
 
 ## Evidence, 2026-12-25, first-pass preview
 
