@@ -178,4 +178,25 @@ The owner approved XAX branch `release/0060` for development only, as a temporar
 
 A completion message handled while the window was closing first made two of about 40 closes exit 55. The handler now checks that the window still exists. About 150 later closes and the 70 above did not repeat it, which is not proof.
 
-Not yet equal to the Win32 build: keyboard shortcuts and fullscreen, small images shown at 100%, a window sized to the photo, and the "Opening" title.
+Correction: this build exits 9 when it is closed before `Loaded` fires (40 of 40 closes on first sight). The 70 closes above started too late to show it. The next transaction fixes it.
+
+### Controls, window size and photo before window
+
+`transactions/xpv-winui-controls.batch` follows `xpv-winui.batch` and gives the current `graph/XPV-winui.xax`.
+
+| Item | Value |
+| --- | --- |
+| Root CID | `f0cde1acb747ec3eb0574cad4baf00e30f25a8ee90a93817fcc289813065e83b` |
+| `graph/XPV-winui.xax` | SHA-256 `486c1cc953d5c1e9c187d48ad9844d7d1402027afa51e817f4bb68a26484fa8c` |
+| `build/XPV-winui.exe` (not committed) | SHA-256 `75e6c4eb4a036e9c855f6f83b6b9bedc26a6e1019a3b57a332415818f9179ce7` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | An independent replay of both transactions and a build gave the same graph and executable. |
+| `EXECUTED` | 40 closes on first sight and 25 closes over the first 600 ms exited 0. The four fixtures exited 0. |
+| `EXECUTED` | The photo is set before `Activate` when its decode has finished, and after it otherwise. Scratch variants proved both paths. |
+| `EXECUTED` | Photos up to the work area show at exactly their pixel size at 96 DPI. A scratch build forced to 144 DPI kept one bitmap pixel to one physical pixel. |
+| `EXECUTED` | F11, Alt+Enter and Esc with real key input. 50 fullscreen toggles moved handles from 628 to 631 and GDI objects from 15 to 15. |
+| `NOT RUN` | A real 150% display, a second monitor, forced exits 59, 61 and 62, and focus after a launch from Explorer. |
+
+Known gaps: no zoom, leaving fullscreen that began during "Opening" restores the 800x600 window, and holding F11 repeats the toggle.

@@ -34,9 +34,26 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 build (`graph/XPV-winui.xax`)
 
-`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. Argument and path checks, the decoder, the decode thread body and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`transactions/xpv-winui.batch` is rooted at `graph/XPV.xax` and replaces its entry point. `transactions/xpv-winui-controls.batch` is rooted at that result and adds photo before window, natural size, window sizing and the keyboard. Argument and path checks, the decoder, the decode thread body, the fit function and the failure box are the Win32 build's. `build/XPV-winui.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
-The decode thread starts before the runtime bootstrap. Its wrapper reads a message-only window handle from the shared record (offset 32), runs the decode and posts `WM_APP` as its last action. Only the UI thread calls XAML or runs delegates. Closing during a decode leaves the record and thread to process exit. The picture is stretched uniformly, so a small image is enlarged, and the window is not sized to the picture.
+Build order, with the temporary XAX `release/0060` compiler recorded in `docs/handoff.md`:
+
+```powershell
+$xax = '..\XAX-for-XPV\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
+& $xax edit graph\XPV.xax transactions\xpv-winui.batch build\XPV-winui.base.xax
+& $xax edit build\XPV-winui.base.xax transactions\xpv-winui-controls.batch graph\XPV-winui.xax
+& $xax verify graph\XPV-winui.xax build\XPV-winui.verify
+& $xax resolve graph\XPV-winui.xax build\XPV-winui.snapshot.xax
+& $xax build build\XPV-winui.snapshot.xax build\XPV-winui.exe build\XPV-winui.provenance
+```
+
+The decode thread starts before the runtime bootstrap. Its wrapper reads a message-only window handle from the shared record (offset 32), runs the decode and posts `WM_APP` as its last action. Only the UI thread calls XAML or runs delegates. Closing during a decode leaves the record and thread to process exit.
+
+Just before `Activate` the UI thread polls the thread with a zero timeout and never waits. A finished decode is shown before the window appears. Otherwise the window opens with an `opening_client_width` by `opening_client_height` client titled `Opening <name>`, and `WM_APP` shows the photo later.
+
+One bitmap pixel is at most one physical pixel: `MaxWidth` and `MaxHeight` are the bitmap size times 96 over the window's DPI, computed once when the photo is shown, so a later move to a monitor with another scale does not recompute it. A larger window shows the photo centred at that size, a smaller one shrinks it uniformly. The window client is the bitmap fitted inside the primary work area, at least `min_client_width` by `min_client_height`, centred. A window that the user moved or resized while it showed `Opening` is left alone.
+
+`F11` and `Alt+Enter` toggle fullscreen and `Esc` leaves it; otherwise `Esc` closes the window. The photo element takes focus without a click. Keys pressed before it has focus are ignored. After fullscreen was entered during `Opening`, leaving it returns to the opening size.
 
 | State block offset | Content |
 | --- | --- |
@@ -48,19 +65,26 @@ The decode thread starts before the runtime bootstrap. Its wrapper reads a messa
 | 120, 128, 136, 264 | Temporary object, content element, its `IUIElement`, application statics |
 | 144, 152, 160, 168, 176, 184 | Shared record, thread, decode done, shown, decode failed, message window |
 | 200, 216–256, 272 | Ready to show, bitmap and image interfaces, XAML window handle |
+| 280, 288 | Window activated, `AppWindow` |
+| 296, 304, 312 | `KeyDown` handler: frees, calls, last argument |
+| 320, 328, 336 | `KeyDown` event token, handler registered, fullscreen |
+| 344–359, 360 | Window rectangle as placed, unused |
 
 A decode failure exits with its `HRESULT`, as in the Win32 build. Otherwise:
 
 | Exit | Meaning |
 | ---: | --- |
-| 0 | Both delegates ran once and were freed once |
+| 0 | Every delegate that was created was freed once |
 | 1–6 | State block, bootstrap, `RoInitialize`, class names, application statics, callback object |
-| 7, 8, 9 | `Start` failed; the callback, or the `Loaded` handler, did not run exactly once |
+| 7, 8 | `Start` failed; the callback did not run exactly once |
+| 9 | The `Loaded` handler ran more than once. A window closed before `Loaded` is a normal close |
 | 11–21 | In the callback: application, window and content creation, `put_Content`, handler, `Activate` |
 | 31 | `remove_Loaded` failed |
-| 41, 42 | The callback object, or the handler object, was not freed exactly once |
+| 41, 42 | The callback object, or the `Loaded` handler object, was not freed exactly once |
 | 50–53 | Message window, title, window handle, `IImage` |
-| 54–57 | DIB, `WriteableBitmap`, pixel buffer, `Image` properties |
+| 54–57 | DIB, `WriteableBitmap`, pixel buffer, `Image` properties and size limits |
+| 58, 59, 60 | `KeyDown` handler or registration; `remove_KeyDown`; the handler object was not freed exactly once |
+| 61, 62 | `AppWindow`; tab stop and focus visuals |
 
 The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the process with `0xC000027B`. The verifier does not check COM reference counts or the raw memory copies.
 
