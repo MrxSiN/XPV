@@ -689,3 +689,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 1,836,148 bytes, root `cd4edac5695089c99e1380673edc868ea270bba620b6a3da6415cd8483728b64`, SHA-256 `78125d1de328d3c42bcdd32aca69183a7ff702b3ad454fa78d95c5b29439eb92` |
 | `build/XPV.exe` | 714,752 bytes, SHA-256 `acecf731bd6b30a7fdf5efcd2c750fc714f0ec1b8be2573d862fe3970db6f586` |
 | `build/XPV.provenance` | SHA-256 `453e42884f4063221783b7ad65616d6381257d04d4044f31a19e11b525695878` |
+
+`transactions/xpv-winui-filmstrip.batch` adds the filmstrip and `transactions/xpv-winui-details.batch` the details card, rename, copying the picture and the lock screen. [Filmstrip](xpv.md#filmstrip), [commands](xpv.md#dock-menu-and-commands), [evidence](xpv.md#evidence-2026-12-25-filmstrip-details-rename-copy-and-lock-screen)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 1,990,078 bytes, root `e9b0186c6605fbed7dfb841dc807d9b06d2e8efb3f64966d90abf9bc3f6863a6`, SHA-256 `d5e7faa844369d0b067345db93c8b70c6cdf121c134e2c086d0160d6f7dcaed2` |
+| `build/XPV.exe` | 756,224 bytes, SHA-256 `56bbe5bbfb221fc5d88941e6396ca1e432d9354d488bb5f4abcec2bc81fc147e` |
+| `build/XPV.provenance` | SHA-256 `0e52fd2862531b6ede23598e4b640f8d5e3c57dd978fbea2bddd9624ebc519c9` |

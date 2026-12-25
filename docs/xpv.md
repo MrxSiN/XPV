@@ -367,12 +367,21 @@ Buttons, menu items and keys all go through `act`, with one letter per command. 
 
 Commands that may open a window of Windows (all but browsing, zoom, copying, turning and the slideshow) run from timer `LATE`, after the click event has returned. A dialog inside the event would block the program that raised it, such as a screen reader.
 
-**Copy** puts the file on the clipboard, not its pixels. **Edit** and **Print** use the app registered with Windows; without an editor, **Edit** shows **Open with**.
+**Copy** puts the file and the picture on the clipboard. A worker decodes the whole photo with the full-detail decoder, upright and with any turn, as a bottom-up `CF_DIB`. Above `COPY_MOST` pixels, or when that decode fails, only the file is copied.
+
+**Photo details** (`transactions/xpv-winui-details.batch`) shows a card at the top right until it is chosen again. A worker reads the folder, size, dates, camera, lens and exposure from the Windows property system; a line without a value is left out.
+
+**Rename** uses Windows' save dialog, limited to the photo's folder. `good_name` refuses names Windows cannot use. An existing file is never replaced, and the photo keeps its place in the list. The save dialog is used because a WinUI `TextBox` ended the program in tests, also with its own template. The likely reason, not proven, is that XPV starts without application resources.
+
+**Set as lock screen** calls `LockScreen.SetImageFileAsync` on a worker and asks up to 3000 times, 10 ms apart, whether each of its two steps is done.
+
+**Edit** and **Print** use the app registered with Windows; without an editor, **Edit** shows **Open with**.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
 | `SLEEP` | 2500 ms | Rest before the dock fades |
 | `UNDO_MS`, `NOTE_MS` | 6000, 2500 ms | Time a message with and without **Undo** is shown |
+| `COPY_MOST` | 2^26 pixels | Above this size only the file is copied |
 | `SLIDE_MS` | 4000 ms | Time per photo in the slideshow, which keeps the display on |
 
 | State offset | Content |
@@ -383,9 +392,26 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | 1416, 1424, 1432 | Page with the path to recycle, its name, its place in the list |
 | 1440, 1448, 1456, 1464 | Message, its text, slideshow running, command to run later |
 
+| 1472, 1480, 1496 | Filmstrip page, window has room for it, details shown |
+
+| Message | Use |
+| --- | --- |
+| `WM_APP` + 6, 8, 10, 12 | Thumbnail made, picture copied, details read, lock screen done |
+
 | Timer | Use |
 | --- | --- |
 | 3, 4, 5, 6, 7 | `SETTLED`, `SLEEP`, message, slideshow, `LATE` (1 ms) |
+
+### Filmstrip
+
+`transactions/xpv-winui-filmstrip.batch` adds a row of up to 11 thumbnails above the dock buttons, with a ring around the photo shown. It needs more than one photo and a window of at least 640 by 420 DIP. Clicking a thumbnail opens that photo.
+
+One low-priority worker at a time asks Windows for a thumbnail (`IShellItemImageFactory::GetImage`, 128 pixels), nearest photo first. The last 64 are kept. A file without a thumbnail shows its icon.
+
+| Page offset | Content |
+| --- | --- |
+| 8, 16, 24 | First photo in the row, worker running, turn count for the cache |
+| 64, 1024 | Photo in each place, 64 cache entries of name and picture |
 
 ### Full detail
 
@@ -555,6 +581,29 @@ For `xpv-format-more-checks`:
 | 4 | `img9` not before `img10` |
 | 5 | Number to text |
 | 6 | EXIF orientation after a turn |
+| 7 | A usable new name refused, or an unusable one accepted |
+
+## Evidence, 2026-12-25, filmstrip, details, rename, copy and lock screen
+
+Same PC as below.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All ten check programs exit 0. The thirty transactions replay to the same graph. Six broken variants of the file name rule make the browse check fail. |
+| `EXECUTED` | Filmstrip with 31 files: thumbnails right at the start, middle and end, a damaged file shows an icon, a click opens the photo. 60 photos in a row took private memory from 74 to 96 MB and handles from 786 to 789. |
+| `EXECUTED` | Details of a made-up photo with camera data, before and after a rename. |
+| `EXECUTED` | Rename through Windows' dialog. A taken name and another folder are refused and change nothing. Browsing goes on from the same place. |
+| `EXECUTED` | **Copy** of a photo with EXIF orientation 6 gives an upright 2000 by 3000 picture with all four corners right, and 3000 by 2000 after a turn. The file is on the clipboard too. |
+| `EXECUTED` | Again on this build: delete, undo, slideshow, the 48 rotation readings, and 110 closes while the dock is made, none failed. |
+| `NOT RUN` | **Set as lock screen** and **Set as desktop background**, because they change the owner's settings. **Edit**, **Print**, **Open with** and **Show in File Explorer**. Copying a photo above `COPY_MOST` pixels. |
+
+`MEASURED`, time to the photo in ms, median of 3, two runs each in the order before, now, now, before. "Before" is the build without browsing, dock, commands and everything after them:
+
+| Photo | Without the spare, before | now | With the spare, before | now |
+| --- | --- | --- | --- | --- |
+| JPEG, 6 megapixels | 138, 133 | 139, 135 | 78, 76 | 76, 77 |
+| PNG, 6 megapixels | 131, 128 | 127, 128 | 98, 99 | 93, 96 |
+| Progressive JPEG, 13.5 megapixels, sharp picture | 164, 153 | 148, 148 | 149, 250 | 244, 245 |
 
 ## Evidence, 2026-12-25, rotation and saving a copy
 
