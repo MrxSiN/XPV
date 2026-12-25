@@ -2,7 +2,7 @@
 
 ## State
 
-The active XAX checkout is the sibling `XAX` directory. The pin is `8960ccc8f9a7adab113817bbdb0a40e1407d5611`, seed release 0060-2. [Toolchain pin](../xax-toolchain.json) · [Move to 0060](#move-to-xax-release-0060-2026-12-25)
+The active XAX checkout is the sibling `XAX` directory. The pin is `8c1773c3a58044fc9983ddf8b97d9d372159f319`, seed release 0061. [Toolchain pin](../xax-toolchain.json) · [Move to 0061](#move-to-xax-release-0061-2026-12-25)
 
 The application is the WinUI 3 viewer `graph/XPV.xax`, described in [xpv.md](xpv.md). The rest of this section and the sections up to "Native WinUI startup" record the earlier PhotosX build.
 
@@ -27,7 +27,7 @@ The pinned seed verified two independent materializations of the DLL build snaps
 
 ## Continue here, 2026-12-25
 
-The current build is the one described in [Progressive JPEGs at 1/4](#progressive-jpegs-at-14-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
+The current graph is the one described in [Progressive JPEGs at 1/4](#progressive-jpegs-at-14-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
 
 Owner decisions that still apply:
 
@@ -37,16 +37,14 @@ Owner decisions that still apply:
 - The change to the sharp picture must be almost impossible to notice.
 - Photos from the owner's folders are only read. They are not copied into the repository or named in it.
 
-First task: XAX `main` moved to `8c1773c3a58044fc9983ddf8b97d9d372159f319` after this build was finished. The pin, compiler and build here are still `8960ccc8`. Move the pin, rebuild, compare the results and rerun all checks before anything else.
-
-Possible next steps after that, each needing the owner's go-ahead:
+Possible next steps, each needing the owner's go-ahead:
 
 1. The items marked `NOT RUN`: a second monitor, other display scaling, a real theme change, sleep and sign-out, a screen reader, touch and pen, files not yet in the file cache.
 2. Two known faults: leaving fullscreen that was entered during `Opening` returns to 800x600, and holding `F11` toggles repeatedly.
 3. Faster sharp picture at 1/4 by decoding luma and chroma on two threads. The gain is an estimate.
 4. The remaining directives: more formats, gallery, editing.
 
-XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) were open when last looked at. Until 520 is fixed, keep functions that run often to four machine parameters.
+XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters.
 
 ## Photo-opening milestone
 
@@ -559,3 +557,26 @@ Photos shown between 1/8 and 1/4 of their size follow in the next section.
 Not covered: photos shown at more than 1/4 of their size still wait for the Windows codec. At 1/2 an earlier test showed no gain. Decoding luma and chroma on two threads could save more time at 1/4, by estimate 0.06 s at 50 MP and 0.17 s at 100 MP, for the same CPU time.
 
 A check program with much data in one function makes the compiler's `edit` very slow (over 100 s at 3.5 MB). The checks therefore keep each image once and build the cases from pieces.
+
+## Move to XAX release 0061, 2026-12-25
+
+The pin moved from `8960ccc8f9a7adab113817bbdb0a40e1407d5611` (seed 0060-2). The graph is unchanged; only the executable and its provenance differ. The one compiler change that reaches XPV starts short innermost loops at a fixed place in a cache line (ADR-527), which adds padding.
+
+| Item | Value |
+| --- | --- |
+| XAX commit | `8c1773c3a58044fc9983ddf8b97d9d372159f319`, equal to the remote `main` when checked |
+| `compiler/bootstrap/windows/xaxc-windows-x86_64.exe` | SHA-256 `8490916f28f526d188f2522910b7e530b615cb48d11d51384fe5c3534f70baed`, equal to the 0061 record in `compiler/bootstrap/RELEASES` |
+| `graph/XPV.xax` | SHA-256 `6c05cd713ec979434f0253aa551cce8509d515bb9db461e0260092c7fafb18f1`, as before |
+| `build/XPV.exe` | 250,368 bytes, SHA-256 `882d24e1ceeeae181ee29301aa643252a28043fe8251a190b99f1d7bd69c52ed`; before 246,272 bytes |
+| `build/XPV.provenance` | SHA-256 `d427f390d1fdf38caab21131ece1973580c1f513e4b8d5e0736b5f747a4cc3c1` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All 16 transactions give byte-identical graphs. Two builds in different folders gave the same executable. All four check programs exit 0. |
+| `EXECUTED` | 77 photos on screen against the previous build: 76 match in every pixel. One differed by 1 of 255 in 12,135 colour values once and then matched in six of six repeats; the cause was not found. |
+| `EXECUTED` | A window from the spare matches a cold one in all six states tested. 50 cycles, three photos at once, a killed spare, 60 closes at 0 to 1305 ms and the corrupt-file dialog behave as before. |
+| `EXECUTED` | Fit, fullscreen, resize and zoom match. For one large photo up to 139 values differ by 1 after resizing and zooming; two runs of the previous build differ in the same way. |
+| `MEASURED` | Speed, CPU time and memory are the same. First picture, medians of 8 for a small, medium and large photo: 137, 145 and 145 ms without the spare (before 134, 144, 145), 49, 68 and 86 ms with it (before 50, 68, 86). Whichever build ran second was about 10% faster to the last change, in both orders. |
+| `MEASURED` | The largest step of the fade is 0.16 with both builds. In two of four cold starts the sharp picture came in one step, also with both. |
+| `EXECUTED` | Issues 519 and 520 still occur. A function with five machine parameters took 1.8 times as long as one with four. |
+| `NOT RUN` | A second monitor, other display scaling, touch and pen, an uncached file. |
