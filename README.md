@@ -49,7 +49,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the thirty transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the thirty-one transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -60,7 +60,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-eighth', 'xpv-winui-quarter', 'xpv-winui-formats', 'xpv-winui-fullscreen',
     'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch',
     'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands',
-    'xpv-winui-rotate', 'xpv-winui-filmstrip', 'xpv-winui-details') {
+    'xpv-winui-rotate', 'xpv-winui-filmstrip', 'xpv-winui-details', 'xpv-winui-share') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

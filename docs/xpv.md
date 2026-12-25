@@ -191,6 +191,8 @@ After the user closes a photo window, that process starts one more XPV with `/?s
 
 There is at most one per user session, held by the named event `Local\XPV.spare`; a second one that finds it exits. No spare is started when the option is off, the process is elevated, Windows is shutting down or announced the end of the session to that window, or the window failed. A spare that fails before it has a photo ends without a dialog and is not restarted: only the next closed window starts one.
 
+The photo takes keyboard focus when it loads, but not in a waiting spare: that would take the focus away from the program in use. A spare sets the focus in `presented`, when it shows a photo.
+
 A waiting spare has no visible window, so it is not on the taskbar, in Alt+Tab or in Task View. When the photo arrives it reads the screen size, DPI and title bar theme again. A launch opens the photo itself when no spare is ready, when the spare is not the same exe file run by the same user, when it refuses, ends or does not answer the request within 200 ms, or when it has not shown the window after 5 seconds. A spare that cannot open the file before its window is up ends, so the launcher reports the error with the same message and exit code as without a spare. A failure after the window appeared is reported by that window, and the launcher has already exited with 0.
 
 The switches contain `?`, which a Windows path cannot contain.
@@ -375,6 +377,8 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 
 **Set as lock screen** calls `LockScreen.SetImageFileAsync` on a worker and asks up to 3000 times, 10 ms apart, whether each of its two steps is done.
 
+**Share** (`transactions/xpv-winui-share.batch`) opens Windows' share window with the file, through `IDataTransferManagerInterop`. A worker opens the file as a `StorageFile`. When Windows asks for the data, `on_share` hands over a list of that one file, made by `new_list` and `begin_items`. The file is held until the next share or until the window closes. Windows blocks the photo window while the share window is open.
+
 **Edit** and **Print** use the app registered with Windows; without an editor, **Edit** shows **Open with**.
 
 | Name | Value | Meaning |
@@ -393,10 +397,12 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | 1440, 1448, 1456, 1464 | Message, its text, slideshow running, command to run later |
 
 | 1472, 1480, 1496 | Filmstrip page, window has room for it, details shown |
+| 1504, 1512, 1520 | Share manager, its event token, file being shared |
+| 1528, 1536 | Released share handlers and lists |
 
 | Message | Use |
 | --- | --- |
-| `WM_APP` + 6, 8, 10, 12 | Thumbnail made, picture copied, details read, lock screen done |
+| `WM_APP` + 6, 8, 10, 12, 14 | Thumbnail made, picture copied, details read, lock screen done, file ready to share |
 
 | Timer | Use |
 | --- | --- |
@@ -583,6 +589,18 @@ For `xpv-format-more-checks`:
 | 6 | EXIF orientation after a turn |
 | 7 | A usable new name refused, or an unusable one accepted |
 
+## Evidence, 2026-12-25, sharing and keyboard focus
+
+Same PC as below.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All ten check programs exit 0. The thirty-one transactions replay to the same graph. |
+| `EXECUTED` | **Share** three times in one window, the last after moving to another photo: the share window shows the right name, size and thumbnail. XPV closes with 0 while the share window is open. |
+| `EXECUTED` | Fixed: about 300 ms after a photo window was closed, the waiting spare took the keyboard focus from the program in use. This happened in 4 of 4 closes before and in none of 4 now. Keys still work in a window opened from the spare. |
+| `EXECUTED` | **Set as desktop background** and **Set as lock screen** with a made-up picture; both took effect. The owner's own pictures were put back and compared. |
+| `NOT RUN` | Startup timing: another program kept the processor about half busy. Sending a shared file to another program or person. **Edit**, **Print**, **Open with** and **Show in File Explorer**. |
+
 ## Evidence, 2026-12-25, filmstrip, details, rename, copy and lock screen
 
 Same PC as below.
@@ -595,7 +613,7 @@ Same PC as below.
 | `EXECUTED` | Rename through Windows' dialog. A taken name and another folder are refused and change nothing. Browsing goes on from the same place. |
 | `EXECUTED` | **Copy** of a photo with EXIF orientation 6 gives an upright 2000 by 3000 picture with all four corners right, and 3000 by 2000 after a turn. The file is on the clipboard too. |
 | `EXECUTED` | Again on this build: delete, undo, slideshow, the 48 rotation readings, and 110 closes while the dock is made, none failed. |
-| `NOT RUN` | **Set as lock screen** and **Set as desktop background**, because they change the owner's settings. **Edit**, **Print**, **Open with** and **Show in File Explorer**. Copying a photo above `COPY_MOST` pixels. |
+| `NOT RUN` | **Set as lock screen** and **Set as desktop background**, because they change the owner's settings (run later, see above). **Edit**, **Print**, **Open with** and **Show in File Explorer**. Copying a photo above `COPY_MOST` pixels. |
 
 `MEASURED`, time to the photo in ms, median of 3, two runs each in the order before, now, now, before. "Before" is the build without browsing, dock, commands and everything after them:
 

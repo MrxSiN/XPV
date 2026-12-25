@@ -697,3 +697,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 1,990,078 bytes, root `e9b0186c6605fbed7dfb841dc807d9b06d2e8efb3f64966d90abf9bc3f6863a6`, SHA-256 `d5e7faa844369d0b067345db93c8b70c6cdf121c134e2c086d0160d6f7dcaed2` |
 | `build/XPV.exe` | 756,224 bytes, SHA-256 `56bbe5bbfb221fc5d88941e6396ca1e432d9354d488bb5f4abcec2bc81fc147e` |
 | `build/XPV.provenance` | SHA-256 `0e52fd2862531b6ede23598e4b640f8d5e3c57dd978fbea2bddd9624ebc519c9` |
+
+`transactions/xpv-winui-share.batch` adds sharing and keeps a waiting spare from taking the keyboard focus. [Design](xpv.md#dock-menu-and-commands), [evidence](xpv.md#evidence-2026-12-25-sharing-and-keyboard-focus)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,020,217 bytes, root `b1ce32382e55c61a14eb7875fa279cf2b1a6dc2871210a3dbc6a84f2b76061f1`, SHA-256 `81ae52aa79d3e7205419c38ed1b08f7bc52762ac71da4ed5c43a39c7050a2591` |
+| `build/XPV.exe` | 761,856 bytes, SHA-256 `176ec198da5b50d47f9b6ba7bb5e23e31d1e26ac8302c0fd4fa68f9bfd52f991` |
+| `build/XPV.provenance` | SHA-256 `15af729546b5600c8bda81f0899dd3b121411f57026d17663fcd625e5ae10e6c` |
