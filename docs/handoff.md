@@ -497,7 +497,7 @@ Independent review with the pinned compiler:
 
 ## Very large progressive JPEGs, 2026-12-25
 
-`transactions/xpv-winui-eighth.batch` follows `xpv-winui-fade.batch` and gives the current `graph/XPV.xax`. When a progressive 4:2:0 JPEG is shown at 1/8 of its size or less, XPV makes the complete picture itself instead of waiting for the Windows codec. The pixels are the same. Every other file, and every file with an error in the data it reads, takes the Windows path as before. [Behaviour and limits](xpv.md#very-large-progressive-jpegs)
+`transactions/xpv-winui-eighth.batch` follows `xpv-winui-fade.batch` and gave the `graph/XPV.xax` below. When a progressive 4:2:0 JPEG is shown at 1/8 of its size or less, XPV makes the complete picture itself instead of waiting for the Windows codec. The pixels are the same. Every other file, and every file with an error in the data it reads, takes the Windows path as before. [Behaviour and limits](xpv.md#large-progressive-jpegs)
 
 | Item | Value |
 | --- | --- |
@@ -513,4 +513,26 @@ Independent review with the pinned compiler:
 | `EXECUTED` | Cold and spare windows matched in six states, and the option and `/?endspare` work as before. 50 cycles with 30 closes on first sight, three launches at once, a killed spare and a corrupt file behave as before. The fade at 476 MP has the same small steps as before. |
 | `NOT RUN` | A second monitor, other display scaling, touch and pen, an uncached file. |
 
-Not covered: photos between 1/8 and full size on screen still wait for the Windows codec. The same method at 1/4 or 1/2 size would need more coefficients and an owner decision.
+Photos shown between 1/8 and 1/4 of their size follow in the next section.
+
+## Progressive JPEGs at 1/4, 2026-12-25
+
+`transactions/xpv-winui-quarter.batch` follows `xpv-winui-eighth.batch` and gives the current `graph/XPV.xax`. The same decoder now also makes the 1/4 picture, for progressive 4:2:0 JPEGs shown between 1/8 and 1/4 of their size. The pixels are the same as Windows'. [Behaviour and limits](xpv.md#large-progressive-jpegs), [evidence](xpv.md#evidence-2026-12-25-progressive-jpegs-at-14)
+
+| Item | Value |
+| --- | --- |
+| XAX commit | `8960ccc8f9a7adab113817bbdb0a40e1407d5611`, equal to the remote `main` when checked |
+| `graph/XPV.xax` | SHA-256 `6c05cd713ec979434f0253aa551cce8509d515bb9db461e0260092c7fafb18f1` |
+| `build/XPV.exe` | 246,272 bytes, SHA-256 `1fe0e2cd6b45bb22a80786b8079b755e70f10a95641f1a2235967a2e97bb16b9` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | A replay of all 16 transactions with the pinned compiler gave this graph and executable. All four check programs exit 0. |
+| `EXECUTED` | All 184 qualifying photos of 452 (22 to 226 MP) were compared on screen with the previous build. 182 matched in every pixel the first time. Two differed in about 7,000 colour values once and then matched in four of four repeats each. The captures read the screen, so another window on top is the likely cause, but no image of the difference was kept. |
+| `MEASURED` | 184 photos of 22 to 226 MP: the sharp picture is complete 32% sooner, with 27% less CPU time and 31% less memory (medians). The first picture is not measurably slower. |
+| `MEASURED` | A qualifying photo that is damaged can take up to 0.67 s longer than before. |
+| `NOT RUN` | A second monitor, other display scaling, touch and pen, an uncached file. |
+
+Not covered: photos shown at more than 1/4 of their size still wait for the Windows codec. At 1/2 an earlier test showed no gain. Decoding luma and chroma on two threads could save more time at 1/4, by estimate 0.06 s at 50 MP and 0.17 s at 100 MP, for the same CPU time.
+
+A check program with much data in one function makes the compiler's `edit` very slow (over 100 s at 3.5 MB). The checks therefore keep each image once and build the cases from pieces.

@@ -23,7 +23,7 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 | Double click | Toggle fit and 100% |
 | Left drag | Pan |
 
-A large progressive JPEG first appears as a coarse 1/8-resolution picture and sharpens when the picture is complete. For very large ones, whose 1/8-resolution picture is at least as large as the screen, XPV makes the complete picture itself, several times faster than Windows and with the same result. The sharper picture fades in over 150 ms, also after zooming; with Windows animation effects turned off it appears at once.
+A large progressive JPEG first appears as a coarse 1/8-resolution picture and sharpens when the picture is complete. For large 4:2:0 ones, whose 1/4- or 1/8-resolution picture still covers the screen, XPV makes the complete picture itself, sooner than Windows and with the same result. The sharper picture fades in over 150 ms, also after zooming; with Windows animation effects turned off it appears at once.
 
 When zoomed past the screen-sized bitmap, it decodes only the visible part of the file. For a large progressive JPEG the Windows codec then needs much memory for a moment, about 1.4 GB at 476 megapixels.
 
@@ -33,7 +33,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the fifteen transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the sixteen transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -41,7 +41,7 @@ $graph = '..\XAX\compiler\integration\windows_helpers\hash_request.xax'
 foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', 'xpv-winui-zoom', 'xpv-winui-limit',
     'xpv-winui-pan', 'xpv-winui-preview', 'xpv-winui-parallel', 'xpv-winui-preview-fast', 'xpv-winui-startup',
     'xpv-winui-icon', 'xpv-winui-spare', 'xpv-winui-fade',
-    'xpv-winui-eighth') {
+    'xpv-winui-eighth', 'xpv-winui-quarter') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

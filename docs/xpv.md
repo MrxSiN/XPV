@@ -117,7 +117,7 @@ A waiting spare costs, on the machine in the evidence below: 41 MB private bytes
 
 ### First-pass preview
 
-For a progressive JPEG the Windows codec entropy-decodes every scan before it gives any pixel. XPV therefore also reads the file itself on a second thread, decodes only the DC coefficients and posts that picture, at one pixel per 8x8 block, while WIC works. When a side of that picture would be above `preview_max_side`, only every 2nd or 4th block of each row and column is kept. The final picture does not wait for it. The decoder is written in XAX from ITU-T T.81; it has no IDCT and reads no AC data. WIC still decides whether the file is valid, except that it only checks the header of the files under [Very large progressive JPEGs](#very-large-progressive-jpegs): after a preview, a failed decode ends the process exactly as it does without one.
+For a progressive JPEG the Windows codec entropy-decodes every scan before it gives any pixel. XPV therefore also reads the file itself on a second thread, decodes only the DC coefficients and posts that picture, at one pixel per 8x8 block, while WIC works. When a side of that picture would be above `preview_max_side`, only every 2nd or 4th block of each row and column is kept. The final picture does not wait for it. The decoder is written in XAX from ITU-T T.81; it has no IDCT and reads no AC data. WIC still decides whether the file is valid, except that it only checks the header of the files under [Large progressive JPEGs](#large-progressive-jpegs): after a preview, a failed decode ends the process exactly as it does without one.
 
 A preview is made only for `SOF2` with 8-bit precision, one or three components and sampling factors 1 to 4, when DC first scans (`Ss` = 0, `Se` = 0, `Ah` = 0), interleaved or one component each, cover every component before any other scan. The photos tested have one scan per component (Y, then Cb, then Cr), so the decoder reads until each component has its DC. Restart intervals, the successive-approximation shift, the EXIF orientation and the Adobe transform marker are honoured. Anything else, and any inconsistency, silently means no preview. Baseline JPEG and other formats take the old path.
 
@@ -173,16 +173,19 @@ On close at any time nothing is waited for. Pixels published by then are freed b
 
 The shared record adds the preview pixels at 64, their size at 72, the oriented source size at 80 and the orientation at 88; the decoder's record is at 96–143 the rotation objects at 144–168, the cancel word at 176 and, in counting builds only, at 184 whether a preview thread was started. State offsets 808–832 hold preview arrived, the natural size of the shown bitmap and preview shown. The preview message is `WM_APP` + 2.
 
-### Very large progressive JPEGs
+### Large progressive JPEGs
 
-For a picture shown at 1/8 of its size or less, the Windows codec decodes every coefficient and then uses only the few that a 1/8 picture needs. For these files the decode thread makes that 1/8 picture itself (`jpeg_eighth_file`) and gives it to the same WIC scaler, converter and rotator in place of the frame. WIC still opens the file and supplies its size and orientation. The result equals the Windows one in every pixel.
+For a picture shown at 1/4 of its size or less, the Windows codec decodes every coefficient, makes a 1/4 or 1/8 picture and scales that. For these files the decode thread makes that reduced picture itself (`jpeg_eighth_file`) and gives it to the same WIC scaler, converter and rotator in place of the frame. WIC still opens the file and supplies its size and orientation. The result equals the Windows one in every pixel.
 
-The decoder reads the DC scans of all components and the chroma AC scans. It keeps the 24 AC coefficients per chroma block that a 2x2 inverse transform needs, and only looks for the end of luma AC scans. Luma uses the DC value alone.
+At 1/8 the decoder reads the DC scans of all components and the chroma AC scans. It keeps the 24 AC coefficients per chroma block that a 2x2 inverse transform needs, and only looks for the end of luma AC scans. Luma uses the DC value alone.
+
+At 1/4 it reads every scan. Luma keeps 24 AC coefficients per block for the 2x2 transform, chroma 48 for a 4x4 one, so chroma needs no enlarging.
 
 It is used only when all of this holds; otherwise, or when a buffer or the WIC bitmap cannot be made, the Windows frame is used as before:
 
 - `SOF2`, 8 bits, YCbCr with 4:2:0 sampling, no restart interval, within the source limits
-- One side of the 1/8 picture, after EXIF rotation, is at least as long as that side of the primary screen, and the 1/8 picture is not smaller than the picture to be shown
+- One side of the reduced picture, after EXIF rotation, is at least as long as that side of the primary screen, and the reduced picture is not smaller than the picture to be shown. 1/8 is used when it qualifies, otherwise 1/4
+- At 1/4, the photo is at most 32768 pixels wide as stored, and luma AC scans use Huffman table 0 or 1
 - Every scan continues exactly where the one before it for that component stopped, every coefficient is complete at the end, and the coded data of each decoded scan has no error and ends at the next marker
 - Its frame size equals the one WIC reports
 
@@ -190,11 +193,11 @@ A file that fails halfway costs the time spent until then, on top of the Windows
 
 | Name | Value | Meaning |
 | --- | --- | --- |
-| `EIGHTH_BYTES` | 402653184 | Most memory for coefficients, DC values and pixels together |
-| `MAX_SCANS`, `MAX_AC_SCANS` | 64, 16 | Most scans, and most chroma AC scans |
-| `CHUNK`, `BLOCK` | 1024, 56 | Blocks copied to the work area at a time; bytes per chroma block: one bit per nonzero coefficient, then 24 values of 2 bytes |
+| `EIGHTH_BYTES` | 805306368 | Most memory for coefficients, DC values and pixels together |
+| `MAX_SCANS`, `MAX_AC_SCANS` | 64, 16 | Most scans, and most decoded AC scans |
+| `CHUNK`, `BLOCK`, `BLOCK4` | 1024, 56, 104 | Blocks copied to the work area at a time; bytes per block with 24 and with 48 coefficients: one bit per nonzero coefficient, then values of 2 bytes |
 
-The decoder uses the preview decoder's work area layout with these differences: 3200–3455 scan state, 3456 needed-coefficient table, 3520 progress per coefficient, 3776 and 4288 quantiser tables, 131072 rows and coefficient blocks, 196608 two AC tables and, once the scans are read, the rows of the picture. Its result is in the shared record at 192–231: pixels, width, height, source width, source height. The worker view holds the WIC bitmap at offset 80. The decode thread owns and frees all of it.
+The decoder uses the preview decoder's work area layout with these differences: 3200–3455 scan state, 3456 needed-coefficient table, 3520 progress per coefficient, 3776 and 4288 quantiser tables, 5248 work space of the 4x4 transform, 5504 and 5568 coefficient slots of the two transforms, 131072 rows and coefficient blocks, 196608 two AC tables and, once the scans are read, the rows of the picture; at 1/4 those are at 262144 and the pixel row at 294912. 3408–3455 hold the reduction, block sizes and row addresses. Its result is in the shared record at 192–231: pixels, width, height, source width, source height. The worker view holds the WIC bitmap at offset 80. The decode thread owns and frees all of it.
 
 ### Cross-fade
 
@@ -327,13 +330,32 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 9, 10 | Mutations; separate and repeated scans |
 | 11, 12 | Cancellation; eligibility and 100 opens without a growing handle count or memory |
 
-`tests/xpv-jpeg-eighth-checks.batch` is rooted at `graph/XPV.xax` and checks the decoder for very large progressive JPEGs against libjpeg-turbo's 1/8 pictures of made-up images, including 40000 deterministic mutations (seed 2463534242). Arguments, temporary file and build are those of the preview decoder checks.
+`tests/xpv-jpeg-eighth-checks.batch` is rooted at `graph/XPV.xax` and checks the decoder for large progressive JPEGs against libjpeg-turbo's 1/8 and 1/4 pictures of made-up images, with 40000 deterministic mutations at each size (seeds 2463534242 and 362436069). It takes about 35 seconds. Arguments, temporary file and build are those of the preview decoder checks.
 
 | Exit bit | Failure |
 | --- | --- |
 | 0, 1, 2 | Pixels; files that must be refused; coverage of the screen |
 | 3, 4 | Cancellation; leaks |
 | 5, 6 | Mutations; 200 opens from a file without a growing handle count |
+| 7, 8, 9 | At 1/4: pixels; files that must be refused; mutations |
+
+## Evidence, 2026-12-25, progressive JPEGs at 1/4
+
+One 2560x1440 screen at 100% scaling, compiler XAX `8960ccc8` (release 0060-2). "Previous" is the build that does this only at 1/8. Times run from launch to the last change on screen, including the 150 ms fade.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All 184 qualifying photos of 452 (22 to 226 MP) were compared on screen with the previous build. 182 matched in every pixel the first time. Two differed in about 7,000 colour values once and then matched in four of four repeats each. The captures read the screen, so another window on top is the likely cause, but no image of the difference was kept. |
+| `EXECUTED` | The 1/4 pictures of 346 of the 348 progressive 4:2:0 photos equal libjpeg-turbo's byte for byte. The other two, of 476 MP, are refused at 1/4 and use 1/8. |
+| `EXECUTED` | 20 made-up photos match as well: sizes just below and above the limit, all EXIF orientations 2 to 8, 4:4:4, 4:2:2, baseline, an Adobe marker, and files cut or overwritten. |
+| `EXECUTED` | 4,200 damaged files against the Windows codec at 1/4: 753 were accepted and gave the Windows pixels, 3,447 were refused. |
+| `EXECUTED` | The check program exits 0 with 159 cases. 13 of 14 broken variants of the 1/4 code make it fail; in the other, a later condition still refuses the file. |
+| `EXECUTED` | 30 closes from 0 to 1305 ms and 50 cycles exit 0 with a steady handle count. Cold and spare windows match in six states. Zoom, `F11` and resize match the previous build. The fade has the same steps as before. |
+| `MEASURED` | 46 photos (every fourth of the 184 by size), single runs, last change / CPU / peak commit, medians. Below 50 MP (9): 635 ms, 734 ms, 156 MB before; 489 ms, 594 ms, 114 MB now. 50 to 90 MP (28): 828 ms, 891 ms, 241 MB; 561 ms, 680 ms, 169 MB. Above 90 MP (9): 1,565 ms, 1,594 ms, 452 MB; 968 ms, 1,125 ms, 302 MB. |
+| `MEASURED` | All 184 photos, single runs: 32% sooner, 27% less CPU time and 31% less peak commit (medians). None took longer. Two used about 60 ms more CPU time. |
+| `MEASURED` | First picture, medians of alternating runs, previous and this build: 100.7 MP cold 199 and 189 ms, spare 115 and 111 ms; 8.7 MP cold 155 and 153 ms, spare 52 and 51 ms. The differences are within the spread of the runs. |
+| `MEASURED` | Three qualifying photos damaged on purpose took 0.16 to 0.67 s longer than before, single runs, because Windows starts only once the damage is found. |
+| `NOT RUN` | A second monitor, other display scaling, an uncached file, a screen other than 2560x1440. |
 
 ## Evidence, 2026-12-25, very large progressive JPEGs
 
