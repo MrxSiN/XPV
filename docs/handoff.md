@@ -25,6 +25,27 @@ The application is the WinUI 3 viewer `graph/XPV.xax`, described in [xpv.md](xpv
 
 The pinned seed verified two independent materializations of the DLL build snapshot. Both produced root `805f7b1eb6b27a8c07acf3cd14a65ee141ea326c7fc81a87192e93d5dbdb3227` and SHA-256 `38541099869eb0d70738723f53df503272d7f640ba6b43cf31e23040e770305f`. The ten managed imports matched their manifest signatures. NuGet restore succeeded and the C# and XML parsed without errors. [DLL snapshot tooling](../new-viewer-request.py)
 
+## Continue here, 2026-12-25
+
+The current build is the one described in [Progressive JPEGs at 1/4](#progressive-jpegs-at-14-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
+
+Owner decisions that still apply:
+
+- WinUI 3 is the only UI, from the first paint on. No Win32 window.
+- A photo should be on screen within 100 ms. 150 ms is accepted when no spare is waiting.
+- The spare is on by default and can be turned off. There is no autostart.
+- The change to the sharp picture must be almost impossible to notice.
+- Photos from the owner's folders are only read. They are not copied into the repository or named in it.
+
+No task is open. Possible next steps, each needing the owner's go-ahead:
+
+1. The items marked `NOT RUN`: a second monitor, other display scaling, a real theme change, sleep and sign-out, a screen reader, touch and pen, files not yet in the file cache.
+2. Two known faults: leaving fullscreen that was entered during `Opening` returns to 800x600, and holding `F11` toggles repeatedly.
+3. Faster sharp picture at 1/4 by decoding luma and chroma on two threads. The gain is an estimate.
+4. The remaining directives: more formats, gallery, editing.
+
+XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) were open when last looked at. Until 520 is fixed, keep functions that run often to four machine parameters.
+
 ## Photo-opening milestone
 
 The unpackaged x64 WinUI shell implements **Open photo** and accepts one photo path on the command line. The Windows App SDK projection owns startup, the picker, and the window and dispatcher events. The host queries the displayed control for its SDK-defined `IImage` interface. The pinned native XAX DLL owns the selection queue, worker monitoring, response validation, bitmap upload and final `Image.Source` assignment.
@@ -129,7 +150,7 @@ The goal is a fast first preview and responsive Left and Right navigation in fol
 
 The first implementation increment is the timing baseline plus bounded adjacent JPEG preview prefetch. Check that rapid Left and Right navigation publishes only the latest selection, the selected thumbnail stays synchronized, changed files invalidate cached previews, and prefetch stays within the memory budget. Compare the measured transition latency before deciding whether to replace the rendering path. [Viewer controls check](../tests/viewer-controls.cs) · [Lifecycle regression](verification.md#viewer-lifecycle-regression)
 
-## Continuation
+## Continuation of the PhotosX build
 
 1. Start with the timing baseline and adjacent JPEG preview prefetch. [Large-photo and GPU roadmap](#large-photo-and-gpu-roadmap)
 2. Extend x64 acceptance to WIC and WinUI factory fault injection, interrupted response reads, display scaling and accessibility. Complete release performance benchmarking and signed installation evidence. [Acceptance matrix](verification.md)
