@@ -1,6 +1,6 @@
 # XPV
 
-XPV (X Photo Viewer) is a Windows 11 x64 viewer for a single local photo. Its application code is an XAX semantic graph compiled directly to a PE executable. Image decoding uses the codecs installed with Windows (WIC). There is no gallery, folder navigation or editing yet.
+XPV (X Photo Viewer) is a Windows 11 x64 viewer for a single local photo. Its application code is an XAX semantic graph compiled directly to a PE executable. Image decoding uses the codecs installed with Windows (WIC); QOI files are decoded by XPV itself. There is no gallery, folder navigation or editing yet.
 
 The window is WinUI 3. XPV needs the Windows App Runtime 2.7 and Microsoft's `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64, from the NuGet package `Microsoft.WindowsAppSDK.Foundation`) beside `XPV.exe`. The DLL is not in this repository.
 
@@ -33,7 +33,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the sixteen transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the seventeen transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -41,7 +41,7 @@ $graph = '..\XAX\compiler\integration\windows_helpers\hash_request.xax'
 foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', 'xpv-winui-zoom', 'xpv-winui-limit',
     'xpv-winui-pan', 'xpv-winui-preview', 'xpv-winui-parallel', 'xpv-winui-preview-fast', 'xpv-winui-startup',
     'xpv-winui-icon', 'xpv-winui-spare', 'xpv-winui-fade',
-    'xpv-winui-eighth', 'xpv-winui-quarter') {
+    'xpv-winui-eighth', 'xpv-winui-quarter', 'xpv-winui-formats') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -56,7 +56,27 @@ Each command must exit 0. The expected hashes are in `build/XPV.sha256`. [Check 
 
 ## Status
 
-XPV opens JPEG, PNG, BMP, GIF and TIFF files. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
+XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR and QOI files, and HEIC, AVIF and camera raw files when Windows has the codec. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
+
+### Formats
+
+| Format | Opens | Within 100 ms with the spare | Within 150 ms without | Notes |
+| --- | --- | --- | --- | --- |
+| JPEG | ✓ | ✓ baseline 83 ms, ✓ progressive 52 ms | ✓ baseline 135 ms, ✓ progressive 131 ms |  |
+| PNG | ✓ | ✗ 157 ms | ✓ 149 ms |  |
+| BMP | ✓ | ✓ 86 ms | ✓ 137 ms |  |
+| GIF | ✓ | ✗ 102 ms | ✓ 131 ms | First frame only |
+| TIFF | ✓ | ✓ uncompressed 99 ms, ✗ LZW 165 ms | ✓ uncompressed 131 ms, ✗ LZW 156 ms | First page only, no BigTIFF |
+| WebP | ✓ | ✗ lossy 226 ms, ✗ lossless 256 ms | ✗ lossy 237 ms, ✗ lossless 267 ms | First frame only |
+| ICO, CUR | ✓ | ✓ 43 ms | ✓ 120 ms | Largest image; CUR not timed |
+| QOI | ✓ | ✗ 106 ms | ✓ 133 ms |  |
+| AVIF | partly | ✗ 186 ms | ✗ 182 ms | Needs Windows' AV1 codec. No transparency, strong colours can shift |
+| HEIC | partly | ✗ 179 ms | ✗ 175 ms | Needs Windows' HEVC codec. One sample, pixels not checked |
+| Camera raw | partly | ✗ NEF 396 ms, ✗ RAF 578 ms | ✗ NEF 403 ms, ✗ RAF 589 ms | Needs Windows' raw codec. One NEF and one RAF, pixels not checked |
+| DNG | partly | not measured | not measured | The one sample gives only its thumbnail |
+| JPEG XL, JPEG 2000, TGA, DDS, PCX, PNM, ICNS | ✗ | – | – | Windows has no working codec for them here |
+
+The times run from launch to the picture on screen, medians of 7 on one PC. All timed rows but ICO, HEIC and camera raw use the same 12-megapixel picture, so a larger photo takes longer. [All details and limits](formats.json)
 
 See [viewer internals](docs/xpv.md) for limits, test evidence and what has not been tested, and [AGENTS.md](AGENTS.md) for the development rules.
 

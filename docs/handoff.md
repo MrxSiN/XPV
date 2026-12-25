@@ -27,7 +27,7 @@ The pinned seed verified two independent materializations of the DLL build snaps
 
 ## Continue here, 2026-12-25
 
-The current graph is the one described in [Progressive JPEGs at 1/4](#progressive-jpegs-at-14-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
+The current graph is the one described in [More image formats](#more-image-formats-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
 
 Owner decisions that still apply:
 
@@ -42,7 +42,8 @@ Possible next steps, each needing the owner's go-ahead:
 1. The items marked `NOT RUN`: a second monitor, other display scaling, a real theme change, sleep and sign-out, a screen reader, touch and pen, files not yet in the file cache.
 2. Two known faults: leaving fullscreen that was entered during `Opening` returns to 800x600, and holding `F11` toggles repeatedly.
 3. Faster sharp picture at 1/4 by decoding luma and chroma on two threads. The gain is an estimate.
-4. The remaining directives: more formats, gallery, editing.
+4. Formats that miss the time target (WebP, AVIF, HEIC, raw, LZW TIFF, and PNG, GIF and QOI with the spare), and those without a Windows codec.
+5. The remaining directives: gallery, editing.
 
 XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters.
 
@@ -580,3 +581,15 @@ The pin moved from `8960ccc8f9a7adab113817bbdb0a40e1407d5611` (seed 0060-2). The
 | `MEASURED` | The largest step of the fade is 0.16 with both builds. In two of four cold starts the sharp picture came in one step, also with both. |
 | `EXECUTED` | Issues 519 and 520 still occur. A function with five machine parameters took 1.8 times as long as one with four. |
 | `NOT RUN` | A second monitor, other display scaling, touch and pen, an uncached file. |
+
+## More image formats, 2026-12-25
+
+`transactions/xpv-winui-formats.batch` decodes QOI in XAX and chooses the largest image of an icon or cursor file. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-formats), [which formats open and meet the time target](../README.md#formats). Built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25), which was still the remote `main` when checked.
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 738,063 bytes, root `3d553ae40b5fa5c65666e2302359ce6fbf2ab890d47a59e7a3c06647ff5d7f3d`, SHA-256 `c19958186e432cfd13fa519d87f42a13cd283387fb4349b88487404ef415d15a` |
+| `build/XPV.exe` | 259,072 bytes, SHA-256 `9f5fd37eb60b4eb59d1000515d70c55aa21ec49b588a43ac182c6a0bf4b21b82`; before 250,368 bytes |
+| `build/XPV.provenance` | SHA-256 `26ba6c8f3e46ea43ce7a66d430dc3c0d5028d28db479b3475b5bebae63dd0c9f` |
+
+The other check programs changed only in their root and in the number of the function they replace.

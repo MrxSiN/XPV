@@ -27,10 +27,31 @@ A worker thread decodes with its own memory page and COM apartment. It copies it
 | Block | Offsets |
 | --- | --- |
 | Shared record | 0 bitmap, 8 width and height, 16 HRESULT, 24 box, 512 path |
-| Worker view | 16 factory, 24 box then decoder, 32 frame, 40 scaler, 48 converter, 56 cache, 64 rotator, 72 metadata reader, 136–159 variant, 176–223 metadata query, 256–287 GUIDs, 288 and 292 size, 320–359 bitmap header, 368 pixel pointer, 376 bitmap, 384 size, 392 HRESULT, 400 orientation, 512 path |
+| Worker view | 8 stream of a file converted by XPV, 16 factory, 24 box then decoder, 32 frame, 40 scaler, 48 converter, 56 cache, 64 rotator, 72 metadata reader, 136–159 variant, 176–223 metadata query, 256–287 GUIDs, 288 and 292 size, 320–359 bitmap header, 368 pixel pointer, 376 bitmap, 384 size, 392 HRESULT, 400 orientation, 512 path |
 | UI view | 0 argument count, 8 argument pointer, 24 box, 256 work area or error text, 272 frame, 288 class name, 320 caption, 336 "Opening ", 352 thread handle, 360 window, 368–383 window rectangle, 384–407 result copy, 416–431 rectangle as shown, 432–447 current rectangle, 512 path prefix, 520 full path |
 
 EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other literals in the graph are Windows SDK constants.
+
+## Formats
+
+`formats.json` lists every format that was tried, with what is known to be missing. Windows' codecs decode them, except in two cases. Before the decoder is made, `native_stream` reads the start of the file. A QOI file is decoded to a 32-bit bitmap in memory. For an icon or cursor file, a one-image file with the best entry is made: the largest area, then for icons the most bits per pixel. An entry that is a PNG is passed on as that PNG, because Windows accepts it inside an icon only with 8-bit colour and alpha. Windows would show the first entry. The result is an `IStream` that owns its memory and that WIC opens in place of the file, so scaling, zoom and full detail work as for any other format. Everything else, and a file that is refused here, is opened by Windows as before.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `NATIVE_BYTES` | 805306368 | Most memory for a decoded QOI picture, 201 megapixels. The source limits apply as well |
+| `ICO_BYTES` | 67108864 | Largest icon entry |
+| `NIN_SIZE`, `NOUT_SIZE` | 65536, 65536 | Bytes read, and pixels written, at a time |
+
+A QOI file is refused when its data ends early, or when its channel or colour space byte is not one the format defines. The decode cannot be stopped halfway; closing the window ends the process without waiting for it.
+
+| Format work area offset | Content |
+| --- | --- |
+| 0–64 | File handle, read position and end, last pixel, output position and limit, bytes read, stream, output memory |
+| 256–393 | Bitmap header (`BITMAPV5HEADER`), or the one-image icon header |
+| 1024 | The 64 pixels seen last, by hash |
+| 2048, 4096 | Channel differences by opcode, and by the second byte of a luma opcode |
+| 65528, 65536 | Unread bytes kept from the last read; input |
+| 196608 | Output |
 
 ## WinUI 3 window
 
@@ -338,6 +359,55 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 3, 4 | Cancellation; leaks |
 | 5, 6 | Mutations; 200 opens from a file without a growing handle count |
 | 7, 8, 9 | At 1/4: pixels; files that must be refused; mutations |
+
+`tests/xpv-format-checks.batch` is rooted at `graph/XPV.xax` and checks the QOI decoder and the icon choice on made-up files, with 4000 deterministic mutations (seed 362436069). It takes no argument and writes and removes `xpv-format-check.tmp` in the current folder; exit 0 is a pass.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0, 1 | QOI pixels and bitmap header; files that must be refused, and the memory cap |
+| 2, 3 | Icon and cursor choice; a picture larger than every buffer |
+| 4, 5 | Mutations; 900 opens without a growing handle count or memory |
+
+## Evidence, 2026-12-25, formats
+
+One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061). "Previous" is the build without `xpv-winui-formats`. The rows marked * ran before the last change, which passes PNG icon entries on unchanged; the others ran on the final executable.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All five check programs exit 0. All 16 broken variants of the QOI and icon code make the format checks fail. |
+| `EXECUTED` | The 10 QOI reference pictures match their PNG versions. * 360 made-up pictures come back exactly, 360 cut files are refused, and 360 damaged files give no crash or leak. |
+| `EXECUTED` | 28 samples of the formats that open were shown and closed with exit 0. The first time * those with a reference matched it within 2 of 255, except AVIF. On the final executable all 28 look the same but for about 30 pixels, by 3 at most. In the sample examined these are the rounded window corners. |
+| `EXECUTED` | * A 24-megapixel QOI file and the same picture as PNG and BMP match in every pixel at fit, fullscreen and zoom. |
+| `EXECUTED` | An icon whose entries are PNGs without alpha opens; the previous build shows the error message. |
+| `EXECUTED` | The AVIF codec gives the same colours with both builds. Pure magenta in a BT.601 file has green 41 instead of 1, as decoding it with BT.709 predicts. |
+| `EXECUTED` | Damaged and oversized QOI files, TGA, JPEG 2000, DDS and JPEG XL show the error message. An icon whose largest entry is cut shows Windows' choice instead. |
+| `EXECUTED` | 12 photos against the previous build *: 10 match in every pixel. Two differed once and then matched in six of six repeats each on the final executable. Another window on top is the likely cause; it was seen to spoil a later capture. |
+| `EXECUTED` | 60 closes, 50 cycles (39 MB, 621 handles, all served by the spare), three photos at once, a killed spare and the spare option behave as before. |
+| `EXECUTED` | One window of the previous build took more than 6 s to close, once, while other programs loaded the PC. It did not happen again and the cause is unknown. |
+| `MEASURED` | First picture of the previous and this build *, medians of 8: small photo cold 146 and 150 ms, spare 51 and 52; medium 156 and 161, 69 and 72; large 154 and 154, 88 and 88. The differences are within the spread. |
+| `MEASURED` | First picture by format, medians of 7 on a quiet PC: the table in the [README](../README.md#formats), ranges below. |
+| `MEASURED` | * A 24-megapixel QOI file peaks at 158 MB of commit, the same picture as PNG at 69 MB, because the whole picture is decoded first. |
+| `NOT RUN` | CUR files on screen, animated AVIF, JPEG XL with Microsoft's extension, other raw cameras, an uncached file, a second monitor, other display scaling. |
+
+| Sample | Spare, ms (range) | Cold, ms (range) |
+| --- | --- | --- |
+| AVIF | 186 (182–190) | 182 (179–198) |
+| BMP | 86 (82–89) | 137 (134–140) |
+| GIF | 102 (101–107) | 131 (123–136) |
+| ICO, 256x256 | 43 (36–44) | 120 (120–123) |
+| JPEG baseline | 83 (80–85) | 135 (123–135) |
+| PNG | 157 (151–159) | 149 (145–156) |
+| QOI | 106 (102–107) | 133 (129–143) |
+| WebP lossy | 226 (221–237) | 237 (233–241) |
+| WebP lossless | 256 (252–262) | 267 (262–276) |
+| TIFF LZW | 165 (160–167) | 156 (152–164) |
+| JPEG progressive | 52 (50–58) | 131 (128–141) |
+| TIFF uncompressed | 99 (96–106) | 131 (128–141) |
+| HEIC sample | 179 (169–184) | 175 (173–187) |
+| NEF sample | 396 (391–404) | 403 (401–412) |
+| RAF sample | 578 (574–583) | 589 (582–603) |
+
+`new_view` does not check its 1 MiB allocation, like the JPEG code before it. If Windows cannot commit that much memory the process ends.
 
 ## Evidence, 2026-12-25, progressive JPEGs at 1/4
 
