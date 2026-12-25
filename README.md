@@ -22,6 +22,8 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 | `Home`, `End` | First and last photo |
 | `Space`, `F5` | Start or stop the slideshow, four seconds per photo |
 | `Delete` | Move the photo to the Recycle Bin. **Undo** or `Ctrl+Z` brings it back for six seconds |
+| `Ctrl+R`, `Ctrl+Shift+R` | Turn the photo right or left on screen. The file is not changed |
+| `Ctrl+S` | Save a copy of the file |
 | `Ctrl+C`, `Ctrl+Shift+C` | Copy the file, copy its path |
 | `Ctrl+E`, `Ctrl+P` | Edit or print with the app Windows uses for it |
 | `Ctrl+I`, `Ctrl+Shift+E` | Properties, show in File Explorer |
@@ -45,7 +47,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the twenty-seven transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the twenty-eight transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -55,7 +57,8 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-icon', 'xpv-winui-spare', 'xpv-winui-fade',
     'xpv-winui-eighth', 'xpv-winui-quarter', 'xpv-winui-formats', 'xpv-winui-fullscreen',
     'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch',
-    'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands') {
+    'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands',
+    'xpv-winui-rotate') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

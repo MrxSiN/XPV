@@ -345,6 +345,7 @@ Every photo has its own page, so a decode that finishes late is recognised by it
 | --- | --- |
 | 4040, 4048 | Started, counted as running |
 | 4056, 4064, 4072 | Index, parts finished (1 decode, 2 preview), early preview |
+| 4080 | Quarter turns to the right; also in the worker view, which copies the page from 512 |
 
 | List offset | Content |
 | --- | --- |
@@ -360,6 +361,12 @@ Buttons, menu items and keys all go through `act`, with one letter per command. 
 
 **Delete** takes the photo out of the list at once and shows **Undo** for `UNDO_MS`. The file moves to the Recycle Bin when that time is over, when another photo is deleted, or when the window closes; until then nothing has happened to it, so an end by force keeps the file. This applies to fixed drives. On others Windows asks first, because it may delete for good. A path longer than 259 letters is refused, as Windows' recycle call does not take it.
 
+**Rotate** (`transactions/xpv-winui-rotate.batch`) opens the photo again with a number of quarter turns in its page. `turned` adds them to the EXIF orientation, once in `decode_pipeline` and once for the preview. Everything later, such as zoom and full detail, uses the result. The turn is forgotten when another photo is shown, and the file is never written.
+
+**Save a copy** copies the file byte for byte under a name chosen in Windows' dialog, so a turn is not part of it.
+
+Commands that may open a window of Windows (all but browsing, zoom, copying, turning and the slideshow) run from timer `LATE`, after the click event has returned. A dialog inside the event would block the program that raised it, such as a screen reader.
+
 **Copy** puts the file on the clipboard, not its pixels. **Edit** and **Print** use the app registered with Windows; without an editor, **Edit** shows **Open with**.
 
 | Name | Value | Meaning |
@@ -374,11 +381,11 @@ Buttons, menu items and keys all go through `act`, with one letter per command. 
 | 1280–1304 | Dock shown, pointer on it, last size, cursor hidden |
 | 1320, 1352, 1384 | Handlers: click, pointer in, pointer out |
 | 1416, 1424, 1432 | Page with the path to recycle, its name, its place in the list |
-| 1440, 1448, 1456 | Message, its text, slideshow running |
+| 1440, 1448, 1456, 1464 | Message, its text, slideshow running, command to run later |
 
 | Timer | Use |
 | --- | --- |
-| 3, 4, 5, 6 | `SETTLED`, `SLEEP`, message, slideshow |
+| 3, 4, 5, 6, 7 | `SETTLED`, `SLEEP`, message, slideshow, `LATE` (1 ms) |
 
 ### Full detail
 
@@ -547,6 +554,27 @@ For `xpv-format-more-checks`:
 | 2, 3 | Order wrong for a list of 1 to 39 names; a name lost or doubled |
 | 4 | `img9` not before `img10` |
 | 5 | Number to text |
+| 6 | EXIF orientation after a turn |
+
+## Evidence, 2026-12-25, rotation and saving a copy
+
+Same PC as below.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All ten check programs exit 0. The twenty-eight transactions replay to the same graph. |
+| `EXECUTED` | Eight made-up pictures with four coloured corners (PNG, BMP, baseline and large progressive JPEG with EXIF orientations 1, 6 and 7): right at first, after each of three turns right and one left, and at 100%. 48 readings, none wrong. |
+| `EXECUTED` | **Save a copy** through Windows' dialog gives a file with the same bytes. This ran on the build just before the fix below. |
+| `EXECUTED` | Fixed: closing the window while the dock was being made could end XPV with `0xC000001D`, because Windows gives a DPI of 0 for a window that is gone. Of 110 closes at that moment, 14 failed with `xpv-winui-commands` and none now. |
+| `NOT RUN` | Rotating HEIC, AVIF and camera raw files. **Save a copy** onto the photo itself or to a full or read-only drive. |
+
+`MEASURED`, time to the photo in ms, median of 3, two runs each in the order before, now, now, before. "Before" is the build without browsing, dock, commands and rotation:
+
+| Photo | Without the spare, before | now | With the spare, before | now |
+| --- | --- | --- | --- | --- |
+| JPEG, 6 megapixels | 145, 136 | 140, 139 | 81, 76 | 76, 77 |
+| PNG, 6 megapixels | 133, 128 | 127, 127 | 98, 93 | 91, 94 |
+| Progressive JPEG, 13.5 megapixels, sharp picture | 157, 158 | 149, 156 | 248, 242 | 247, 245 |
 
 ## Evidence, 2026-12-25, browsing, dock and commands
 

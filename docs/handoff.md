@@ -681,3 +681,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 1,813,826 bytes, root `36600bf56f482c7f6cc29e060489cd7e685273e95caa9a7aca4262af8ea14c80`, SHA-256 `9d5f0066e79723be786e5005dc77d0ed86afe0e818914c7a66929427935460ff` |
 | `build/XPV.exe` | 710,144 bytes, SHA-256 `27bcfba2f32c8fb6f3da96c34487118090c02e101a5e6d75a6d548c01da9e825` |
 | `build/XPV.provenance` | SHA-256 `66b866e3c98b7a3a95ad06e6028947f71223ff7a9ec0a47bb98adb63d3d238d0` |
+
+`transactions/xpv-winui-rotate.batch` turns the photo on screen, saves a copy, and fixes a crash when closing while the dock is made. [Design](xpv.md#dock-menu-and-commands), [evidence](xpv.md#evidence-2026-12-25-rotation-and-saving-a-copy)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 1,836,148 bytes, root `cd4edac5695089c99e1380673edc868ea270bba620b6a3da6415cd8483728b64`, SHA-256 `78125d1de328d3c42bcdd32aca69183a7ff702b3ad454fa78d95c5b29439eb92` |
+| `build/XPV.exe` | 714,752 bytes, SHA-256 `acecf731bd6b30a7fdf5efcd2c750fc714f0ec1b8be2573d862fe3970db6f586` |
+| `build/XPV.provenance` | SHA-256 `453e42884f4063221783b7ad65616d6381257d04d4044f31a19e11b525695878` |
