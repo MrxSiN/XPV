@@ -202,7 +202,7 @@ The switches contain `?`, which a Windows path cannot contain.
 
 A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
 
-A right click on the photo, `Shift+F10` or the Menu key opens a menu with one checkable item, **Keep XPV ready for faster opening**, checked by default. The menu is created on the first request. Unchecking it ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the item keeps showing the stored setting.
+A right click on the photo, `Shift+F10` or the Menu key opens a menu whose last item is **Keep XPV ready for faster opening**, checked by default. The menu is created with the [dock](#dock-menu-and-commands). Unchecking it ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the item keeps showing the stored setting.
 
 Other programs of the same user can send a waiting spare one thing: `WM_COPYDATA` to its message-only window of class `STATIC` titled `XPVres`, with data type `0x31767058`, 8 to 3400 bytes that hold exactly one NUL-terminated UTF-16 path, and in `wParam` an event handle duplicated into the spare, which the spare signals and closes. It is taken only while the spare waits, and only for an existing local file in drive-letter form (no network path, no stream name); the file is then opened with the same checks and limits as one from the command line. A program can also end the spare through the named event, or keep one from starting by creating that event first. Before it sends a path, the launcher checks that the window belongs to a process running the same exe file as the same user.
 
@@ -320,6 +320,65 @@ The mouse handlers read the cursor and the left button from Windows, which a fin
 | 1152, 1160 | Movement not yet applied, x and y, in 1/256 screen pixel |
 
 For screen readers the photo is an image named like the window, which is the file name. The softer pictures and detail pictures laid over it are left out of the accessibility tree (`AccessibilityView` is `Raw`). If either cannot be set the photo is shown anyway.
+
+### Browsing the folder
+
+After the first photo is on screen, a low-priority thread lists the photos in its folder (`transactions/xpv-winui-browse.batch`). It keeps files with a known extension, leaves out hidden and system files except the opened one, and sorts with `StrCmpLogicalW`, as File Explorer does. The order is a merge sort. `WM_APP+4` hands the list to the UI thread.
+
+The old photo stays until the new one is ready, and the window keeps its size. When a photo has been still for `SETTLED`, its neighbour in the direction of travel is decoded ahead. At most two decodes run at once: a key held down skips the photos in between. The list stops at both ends. A photo that cannot be opened shows its reason in the title and in the middle of the window, and browsing goes on.
+
+Every photo has its own page, so a decode that finishes late is recognised by its address and thrown away.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| Photos in a list | 131072 | More are left out |
+| `SETTLED` | 300 ms, 15 ms while browsing | Rest before the neighbour is decoded |
+
+| State offset | Content |
+| --- | --- |
+| 1168, 1176, 1184 | Browsed at least once, folder list, waiting photo |
+| 1192, 1200, 1208 | Index, direction, page decoded ahead |
+| 1216, 1224 | Decodes running, listing thread |
+| 2048, 3072 | Room for call results and for text |
+
+| Photo page offset | Content |
+| --- | --- |
+| 4040, 4048 | Started, counted as running |
+| 4056, 4064, 4072 | Index, parts finished (1 decode, 2 preview), early preview |
+
+| List offset | Content |
+| --- | --- |
+| 8, 16, 24 | Count, order, place of the opened photo |
+| 512, 4608, 5632, 8192 | Folder, opened name, search text, find data |
+| 12288, 65536 | Known extensions, order; the second order is 1 MB and the names 2 MB further |
+
+### Dock, menu and commands
+
+`transactions/xpv-winui-dock.batch` adds the dock and `transactions/xpv-winui-commands.batch` the menu and commands. Both are one XAML text read with `XamlReader.Load` on the first `SETTLED`, so nothing is added before the photo is on screen. The dock is laid over the photo. It appears when the pointer moves, a button is pressed or `Tab` is used, and fades after `SLEEP` unless the pointer is on it or the menu is open. In fullscreen the cursor goes with it. Below 640 DIP the text is left out and below 420 the zoom buttons.
+
+Buttons, menu items and keys all go through `act`, with one letter per command. The letter is the element's `x:Name` in the XAML.
+
+**Delete** takes the photo out of the list at once and shows **Undo** for `UNDO_MS`. The file moves to the Recycle Bin when that time is over, when another photo is deleted, or when the window closes; until then nothing has happened to it, so an end by force keeps the file. This applies to fixed drives. On others Windows asks first, because it may delete for good. A path longer than 259 letters is refused, as Windows' recycle call does not take it.
+
+**Copy** puts the file on the clipboard, not its pixels. **Edit** and **Print** use the app registered with Windows; without an editor, **Edit** shows **Open with**.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `SLEEP` | 2500 ms | Rest before the dock fades |
+| `UNDO_MS`, `NOTE_MS` | 6000, 2500 ms | Time a message with and without **Undo** is shown |
+| `SLIDE_MS` | 4000 ms | Time per photo in the slideshow, which keeps the display on |
+
+| State offset | Content |
+| --- | --- |
+| 1240–1272 | Overlay, dock, name, facts, percent |
+| 1280–1304 | Dock shown, pointer on it, last size, cursor hidden |
+| 1320, 1352, 1384 | Handlers: click, pointer in, pointer out |
+| 1416, 1424, 1432 | Page with the path to recycle, its name, its place in the list |
+| 1440, 1448, 1456 | Message, its text, slideshow running |
+
+| Timer | Use |
+| --- | --- |
+| 3, 4, 5, 6 | `SETTLED`, `SLEEP`, message, slideshow |
 
 ### Full detail
 
@@ -479,6 +538,40 @@ For `xpv-format-more-checks`:
 | 4 | Through `native_stream`: a picture just above `PNG_LEAST` is decoded, one just below is not |
 
 `tests/xpv-winui-touch-checks.batch` is rooted at `graph/XPV.xax` and checks the number conversions for touch and pen. Its exit bits are 0 for ordinary values, 1 for infinite, invalid and far too large ones, and 2 for scaling to 96, 120, 144 and 192 DPI.
+
+`tests/xpv-browse-checks.batch` is rooted at `graph/XPV.xax` and checks the list of photos.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0, 1 | A photo extension refused; another name accepted |
+| 2, 3 | Order wrong for a list of 1 to 39 names; a name lost or doubled |
+| 4 | `img9` not before `img10` |
+| 5 | Number to text |
+
+## Evidence, 2026-12-25, browsing, dock and commands
+
+Same PC as below. Made-up pictures were used, in a folder of nine photos (one of them damaged) and some other files.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All ten check programs exit 0. The twenty-seven transactions replay to the same graph. |
+| `EXECUTED` | Eight broken variants of the list code: 6 make the check fail. Two are equivalent, as they only change how long an unknown extension may be. |
+| `EXECUTED` | Browsing with the keys gives File Explorer's order, stops at both ends and shows the right pictures. The damaged photo shows its message. |
+| `EXECUTED` | 60 fast changes: private memory 88 to 95 MB, handles 756 to 759. |
+| `EXECUTED` | The dock appears when the mouse moves, and the wheel over it changes photos. The accessibility tree holds every button by name. |
+| `EXECUTED` | Delete, **Undo**, two deletes in a row and deleting the last photo. The file stays until the time for **Undo** is over. |
+| `EXECUTED` | Slideshow start, next photo and stop; right-click menu, **Copy**, **Copy as path** and **Properties**. The window closes with 0 after each. |
+| `NOT RUN` | **Set as desktop background**, **Edit**, **Print**, **Open with** and **Show in File Explorer**, which change settings or open other apps. Delete on a removable drive. Folders with more than 131072 photos. Buttons with touch or a pen. |
+
+`MEASURED`, time to the photo in ms, median of 3, two runs each in the order before, now, now, before:
+
+| Photo | Without the spare, before | now | With the spare, before | now |
+| --- | --- | --- | --- | --- |
+| JPEG, 6 megapixels | 141, 133 | 138, 145 | 76, 74 | 78, 74 |
+| PNG, 6 megapixels | 129, 123 | 126, 124 | 97, 96 | 96, 95 |
+| Progressive JPEG, 13.5 megapixels, sharp picture | 157, 151 | 156, 150 | 244, 152 | 241, 145 |
+
+"Before" is the build without these three transactions. The time to open a photo is unchanged.
 
 ## Evidence, 2026-12-25, large progressive JPEGs on three threads
 

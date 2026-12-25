@@ -18,11 +18,22 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 | --- | --- |
 | Wheel | Zoom about the cursor |
 | `+`, `-` | Zoom about the centre |
+| `Left`, `Right`, `Page Up`, `Page Down` | Previous and next photo in the folder |
+| `Home`, `End` | First and last photo |
+| `Space`, `F5` | Start or stop the slideshow, four seconds per photo |
+| `Delete` | Move the photo to the Recycle Bin. **Undo** or `Ctrl+Z` brings it back for six seconds |
+| `Ctrl+C`, `Ctrl+Shift+C` | Copy the file, copy its path |
+| `Ctrl+E`, `Ctrl+P` | Edit or print with the app Windows uses for it |
+| `Ctrl+I`, `Ctrl+Shift+E` | Properties, show in File Explorer |
 | `Ctrl+0` | Fit |
 | `Ctrl+1` | 100% of the source pixels |
 | Double click or double tap | Toggle fit and 100% |
 | Left drag, or drag with a finger or pen | Pan |
 | Pinch | Zoom about the fingers |
+
+Move the mouse, tap or press `Tab` and a dock appears at the bottom with the photo's name, place in the folder, dimensions and size, and the most used buttons. The wheel over the dock changes photos. The dock fades away after 2.5 seconds, and the title bar has no buttons of its own. Every command is also in the right-click menu.
+
+Photos follow File Explorer's name order. Hidden files are left out. On a drive without a Recycle Bin, such as a network drive, Windows asks before it deletes.
 
 A large progressive JPEG first appears as a coarse 1/8-resolution picture and sharpens when the picture is complete. For large 4:2:0 ones, whose 1/4- or 1/8-resolution picture still covers the screen, XPV makes the complete picture itself, sooner than Windows and with the same result. The sharper picture fades in over 150 ms, also after zooming; with Windows animation effects turned off it appears at once.
 
@@ -34,7 +45,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the twenty-four transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the twenty-seven transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -44,7 +55,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-icon', 'xpv-winui-spare', 'xpv-winui-fade',
     'xpv-winui-eighth', 'xpv-winui-quarter', 'xpv-winui-formats', 'xpv-winui-fullscreen',
     'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch',
-    'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads') {
+    'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

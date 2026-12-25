@@ -655,3 +655,29 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 1,537,830 bytes, root `5387d75608b9f1ac211ff4a4aa64c13d29239d5d3fc89c236a12793090dc3d78`, SHA-256 `0ad194b3e41474add541aa377d5946ecd138d29bb1364abab803a5629690be9d` |
 | `build/XPV.exe` | 662,016 bytes, SHA-256 `22888464646d9015982d119b6ecd790e85be0f3882b8ea62cdf24ff6157ee7bc` |
 | `build/XPV.provenance` | SHA-256 `72199542f202e20912d56df2952be7cd213375ef733228aae546ae6b548be986` |
+
+## Browsing, dock and commands, 2026-12-25
+
+`transactions/xpv-winui-browse.batch` lists the folder and shows the next and previous photo. [Design](xpv.md#browsing-the-folder), [evidence](xpv.md#evidence-2026-12-25-browsing-dock-and-commands)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 1,592,479 bytes, root `d871f238c8111341b98a6fef21f63b8b77238bbde8db84e3a8b36305de261bd9`, SHA-256 `51c5ae262a82afc42518b46d3ed692a5d840006ffd0ae5cbba4a2c3a36fcea77` |
+| `build/XPV.exe` | 676,352 bytes, SHA-256 `53a966362eac85560bf20bd0d99bb9fed9e10b49a416a4e60b4e4fecfa612bdb` |
+| `build/XPV.provenance` | SHA-256 `0a47a0a18ae9adf4a5d9aaa34beb3a96e94856ae4bdcb49aa20a1351ac91d7df` |
+
+`transactions/xpv-winui-dock.batch` adds the dock at the bottom of the photo. [Design](xpv.md#dock-menu-and-commands), [evidence](xpv.md#evidence-2026-12-25-browsing-dock-and-commands)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 1,716,570 bytes, root `98e4b1f1ab3a2f8e041f783255c91b51f42f82b060e12ca574b75ac22891feb6`, SHA-256 `174fed673915a4533a88d2ea3bd4ee4e8c5da2c48090ecfe6037d7ff8557e9ba` |
+| `build/XPV.exe` | 694,784 bytes, SHA-256 `c20f5f3310a8b39a25efd9e54848262bdbdfac224be2c565d0bbff539deb3fa6` |
+| `build/XPV.provenance` | SHA-256 `0d78069e861a509174abc82e3f6842cec5ce57545c6a3dc2258b0dbfd7f8bdb9` |
+
+`transactions/xpv-winui-commands.batch` adds the menu, delete with undo, slideshow and the other commands. [Design](xpv.md#dock-menu-and-commands), [evidence](xpv.md#evidence-2026-12-25-browsing-dock-and-commands)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 1,813,826 bytes, root `36600bf56f482c7f6cc29e060489cd7e685273e95caa9a7aca4262af8ea14c80`, SHA-256 `9d5f0066e79723be786e5005dc77d0ed86afe0e818914c7a66929427935460ff` |
+| `build/XPV.exe` | 710,144 bytes, SHA-256 `27bcfba2f32c8fb6f3da96c34487118090c02e101a5e6d75a6d548c01da9e825` |
+| `build/XPV.provenance` | SHA-256 `66b866e3c98b7a3a95ad06e6028947f71223ff7a9ec0a47bb98adb63d3d238d0` |
