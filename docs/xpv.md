@@ -419,7 +419,7 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 
 `transactions/xpv-winui-filmstrip.batch` adds a row of up to 11 thumbnails above the dock buttons, with a ring around the photo shown. It needs more than one photo and a window of at least 640 by 420 DIP. Clicking a thumbnail opens that photo.
 
-`transactions/xpv-winui-swift.batch` replaces how the row is filled and moved. The photo shown stays in the middle and is larger than the others. The row has 13 reused buttons, photo `j` always in button `j mod 13`; the outer two are invisible, so one can jump to the other end unseen. Buttons glide by `Translation` and `Scale`.
+`transactions/xpv-winui-swift.batch` replaces how the row is filled and moved. The photo shown stays in the middle, 96 by 72 DIP; the others are half that size. The row has 13 reused buttons, photo `j` always in button `j mod 13`; the outer two are invisible, so one can jump to the other end unseen. Buttons glide by `Translation` and `Scale`.
 
 Small pictures (longest side `THUMB`) are made by up to `CREW` low-priority threads, one file each: half the processors, at most 8. A progressive JPEG goes through the preview decoder and is shrunk and turned by EXIF. Any other file asks Windows for a thumbnail, and for its size from the property store. A file without a thumbnail shows its icon, which is never used as a quick picture.
 
@@ -429,7 +429,7 @@ Photos nearest in the direction of travel come first: 8 ahead and 6 behind after
 | --- | --- | --- |
 | `THUMB` | 320 pixels | Longest side of a small picture |
 | `KEPT`, `ENTRY` | 160, 32 bytes | Small pictures kept; one entry: name, picture, photo size, picture size |
-| `PITCH`, `GAP` | 53, 13 DIP | Distance between thumbnails; extra space beside the large one |
+| `PITCH`, `GAP` | 52, 24 DIP | Distance between thumbnails; extra space beside the large one |
 
 | Page offset | Content |
 | --- | --- |
@@ -454,6 +454,26 @@ While a key is held (steps less than `HOLD_MS` apart) a photo with a small pictu
 | --- | --- |
 | 1544, 1552 | Quick picture shown, time of the last step |
 | 1560, 1568 | Zoom transition, `ElementCompositionPreview` |
+
+### Sharp pictures while browsing
+
+`transactions/xpv-winui-sharp.batch` shows photos at full screen resolution while an arrow key is held. It replaces the two paragraphs above where they differ: the small picture is only a last resort now.
+
+After the first step several photos ahead in the direction of travel are decoded at once, each on its own thread and without the one-eighth preview. A held key moves on only when the next photo is ready, so photos come at the pace of the processor instead of being shown coarse. When few are ready, steps are up to 80 ms apart so that the pace stays even. After `WAIT_MOST` it moves on anyway, so a slow file never blocks the way.
+
+The photo before stays on the screen until the next one is sharp. Only after `PATIENCE` does the preview or the small picture appear. A preview that has at least the resolution of the final place counts as sharp.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `POOLED` | 16 | Places for photos decoded ahead |
+| `LIMIT` | half the processors, 2 to 8 | Decodes at a time, kept at 1728 |
+| Photos ahead | 1, 5, 12 | After opening, after a step, while a key is held |
+| `MEMORY_LEAST` | 3 GiB | With less free memory only 1 photo ahead and 2 decodes |
+| `WAIT_MOST`, `PATIENCE` | 600, 400 ms | Longest wait of a held key; longest wait for a sharp picture, timer 9 |
+
+| State offset | Content |
+| --- | --- |
+| 1592, 1600–1727 | Key is held; photos decoded ahead |
 
 ### Motion
 
@@ -676,6 +696,8 @@ For `xpv-format-more-checks`:
 | 7 | A usable new name refused, or an unusable one accepted |
 | 8, 9 | Small picture: a pixel wrong for one of the EXIF orientations 0–9; wrong size or colour |
 | 10, 11 | Fit of a quick picture; finding a cache entry |
+| 12, 13 | Finding a photo decoded ahead; a picture too small for the screen taken as sharp |
+| 14, 15 | A held key steps to a photo that is not ready, or never moves on; a photo decoded ahead is lost or kept |
 
 `tests/xpv-animation-checks.batch` is rooted at `graph/XPV.xax`, writes a small APNG and GIF to `xpv-animation-check.tmp` and decodes every frame twice.
 
@@ -685,6 +707,20 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, sharp pictures while browsing
+
+Same PC as below (16 logical processors, 2560 by 1440), compiler XAX `8c1773c3`, installed executable, the PC in normal use. The folder holds 137 progressive JPEG files, median 37 megapixels, largest 476.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All twelve check programs exit 0, read as full 32-bit codes. Earlier runs were read through a shell that keeps only the lowest 8 bits, so bits 8 and up went unseen; all programs were run again. The thirty-five transactions replay to the same graph. All 10 broken variants of the new code make the browse checks fail. |
+| `MEASURED` | Centre of the picture while a key is held for 3 s, compared with the same photo at rest: 41 of 42 pictures within 1 of 255. The build before: 1 of 62. |
+| `MEASURED` | Pictures shown while a key is held for 4 s: 53 to 65, median gap 47 to 51 ms, 90th percentile 79 to 98, longest 453. The build before: 75 to 81 coarse ones. With the filmstrip visible 46 and 46, median gap 62 and 48 ms. |
+| `MEASURED` | Single steps: median 30 to 35 ms, 90th percentile 48 to 49; the build before 33 and 40. |
+| `MEASURED` | Private memory up to 1.1 GB while a key is held, 145 to 207 MB after. Processor time 58 to 69 s for holding both ways, about 8 s before. |
+| `EXECUTED` | 8 closes while browsing and 40 closes right after opening exit 0. |
+| `NOT RUN` | Less than 3 GiB of free memory, processors with fewer cores, slow or network drives, folders of slow formats, start-up and first picture timing. |
 
 ## Evidence, 2026-12-26, animation
 

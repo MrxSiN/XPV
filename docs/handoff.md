@@ -729,3 +729,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,373,467 bytes, root `1120f2a79654c1e5fa687145005a7e495ddba054ead7334e3fe290177d3e17e3`, SHA-256 `2bd2a88ff05c67d9f05fd91cb9838b5317b25bba61413bb37f3585e709d28082` |
 | `build/XPV.exe` | 960,512 bytes, SHA-256 `58c8b57dcb97323e938d3ce0bdc31cc939f9889a256cffe2da77843b9ee4d782` |
 | `build/XPV.provenance` | SHA-256 `8f440795176a85bc0128767bf07b5d9d86e1aa3e894c1da20f93f63a5a62abda` |
+
+`transactions/xpv-winui-sharp.batch` shows photos at full screen resolution while an arrow key is held and makes the current thumbnail twice as large as the others. [Design](xpv.md#sharp-pictures-while-browsing), [evidence](xpv.md#evidence-2026-12-26-sharp-pictures-while-browsing)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,393,172 bytes, root `7dc056f0b4fa0f8d5654c2366027edf67331508b98b4e9f3aa1df7697e416826`, SHA-256 `6d7ac98ea659a9c1edeea18f4d442d342010660c2a121c43ffb2ef04008274c0` |
+| `build/XPV.exe` | 967,168 bytes, SHA-256 `0100603d164a86c7f9a2fa75be999fc25b44077a9eaacc317f84ae84ab8d40e9` |
+| `build/XPV.provenance` | SHA-256 `11d7372312a8b8926bd6a4221b1eea06582b7f47c581124d602bb574f26ee942` |
