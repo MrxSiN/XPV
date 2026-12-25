@@ -494,3 +494,23 @@ Independent review with the pinned compiler:
 | `EXECUTED` | 30 closes from 0 to 1305 ms on the 100.7 MP photo, cold and with the spare, all exit 0. |
 | `MEASURED` | First picture, cold and with the spare, medians of 7 runs at 32% CPU load: 153 and 49 ms at 8.7 MP, 146 and 71 ms at 49.5 MP, 147 and 90 ms at 100.7 MP. Startup is not measurably slower. |
 | `NOT RUN` | Windows' animation effects really turned off (a test build forced it), a second monitor, other display scaling, touch and pen. |
+
+## Very large progressive JPEGs, 2026-12-25
+
+`transactions/xpv-winui-eighth.batch` follows `xpv-winui-fade.batch` and gives the current `graph/XPV.xax`. When a progressive 4:2:0 JPEG is shown at 1/8 of its size or less, XPV makes the complete picture itself instead of waiting for the Windows codec. The pixels are the same. Every other file, and every file with an error in the data it reads, takes the Windows path as before. [Behaviour and limits](xpv.md#very-large-progressive-jpegs)
+
+| Item | Value |
+| --- | --- |
+| XAX commit | `8960ccc8f9a7adab113817bbdb0a40e1407d5611`, equal to the remote `main` when checked |
+| `graph/XPV.xax` | SHA-256 `5d38c477dcd3f5b5ff733401651410ee1f42ce2b81f0b4bcade04ace126d228b` |
+| `build/XPV.exe` | 223,744 bytes, SHA-256 `e05b5297d1191a86a8a2723ef5d9b497e36f464e5add05f989c7c24c5fcb203e` |
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | A replay of all 15 transactions with the pinned compiler gave the same graph, executable and provenance. The decoder checks alone and with the four fixtures, the zoom checks, the preview decoder checks and the new `tests/xpv-jpeg-eighth-checks.batch` exit 0. |
+| `EXECUTED` | All 27 qualifying photos of 452 show the same pixels as the previous build. So do 21 made-up edge cases. |
+| `MEASURED` | 476 MP: sharp picture after 0.67 to 0.74 s instead of 3.97 to 4.28 s, peak commit 302 MB instead of 1,429 MB. The first picture is not measurably slower. |
+| `EXECUTED` | Cold and spare windows matched in six states, and the option and `/?endspare` work as before. 50 cycles with 30 closes on first sight, three launches at once, a killed spare and a corrupt file behave as before. The fade at 476 MP has the same small steps as before. |
+| `NOT RUN` | A second monitor, other display scaling, touch and pen, an uncached file. |
+
+Not covered: photos between 1/8 and full size on screen still wait for the Windows codec. The same method at 1/4 or 1/2 size would need more coefficients and an owner decision.
