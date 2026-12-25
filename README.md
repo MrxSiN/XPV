@@ -49,7 +49,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the forty-two transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the forty-three transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -62,7 +62,8 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands',
     'xpv-winui-rotate', 'xpv-winui-filmstrip', 'xpv-winui-details', 'xpv-winui-share',
     'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation', 'xpv-winui-sharp', 'xpv-winui-bigtiff',
-    'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few') {
+    'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
+    'xpv-winui-webp') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -83,36 +84,36 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 
 | Format | Opens | Within 100 ms with the spare | Within 150 ms without | Notes |
 | --- | --- | --- | --- | --- |
-| JPEG | ✓ | ✓ baseline 83 ms, ✓ progressive 52 ms | ✓ baseline 135 ms, ✓ progressive 131 ms |  |
-| PNG | ✓ | ✗ 123 ms | ✓ 147 ms | APNG plays. Large noisy photos take longer |
-| BMP | ✓ | ✓ 86 ms | ✓ 137 ms |  |
-| GIF | ✓ | ✓ 92 ms | ✓ 138 ms | Plays |
-| TIFF | ✓ | ✓ uncompressed 83 ms, ✓ LZW 96 ms | ✓ uncompressed 143 ms, ✓ LZW 149 ms | First page only. BigTIFF opens. Large noisy photos take longer |
-| WebP | ✓ | ✗ lossy 226 ms, ✗ lossless 256 ms | ✗ lossy 237 ms, ✗ lossless 267 ms | Plays |
-| ICO, CUR | ✓ | ✓ 43 ms | ✓ 120 ms | Largest image; CUR not timed |
-| QOI | ✓ | ✗ 101 ms | ✓ 136 ms |  |
-| TGA | ✓ | ✓ raw 84 ms, ✗ run-length 101 ms | ✓ raw 144 ms, ✓ run-length 138 ms |  |
-| PCX | ✓ | ✗ 121 ms | ✓ 141 ms |  |
-| PNM, PAM | ✓ | ✓ 82 ms | ✓ 142 ms |  |
-| PSD, PSB | partly | not measured | not measured | The merged picture; no Lab, 32-bit or zip-compressed files |
-| Radiance HDR | partly | not measured | not measured | Brighter than white is clipped |
+| JPEG | ✓ | ✓ baseline 81 ms, ✓ progressive 52 ms | ✓ baseline 140 ms, ✗ progressive 156 ms |  |
+| PNG | ✓ | ✗ 102 ms | ✗ 157 ms | APNG plays |
+| BMP | ✓ | ✓ 76 ms | ✓ 141 ms |  |
+| GIF | ✓ | ✓ 81 ms | ✗ 153 ms | Plays |
+| TIFF | ✓ | ✓ uncompressed 65 ms, ✓ LZW 93 ms, ✓ Deflate 88 ms, ✓ BigTIFF 95 ms | ✓ uncompressed 141 ms, ✓ LZW 149 ms, ✓ Deflate 147 ms, ✗ BigTIFF 159 ms | First page only. BigTIFF opens |
+| WebP | ✓ | ✗ lossy 116 ms, ✗ lossless 378 ms | ✗ lossy 154 ms, ✗ lossless 393 ms | Plays. Windows' codec opens lossless, transparent, animated and turned files |
+| ICO, CUR | ✓ | ✓ ICO 37 ms, ✓ CUR 35 ms | ✓ ICO 142 ms, ✓ CUR 140 ms | Largest image |
+| QOI | ✓ | ✗ 117 ms | ✗ 152 ms |  |
+| TGA | ✓ | ✓ raw 68 ms, ✓ run-length 78 ms | ✗ raw 155 ms, ✓ run-length 145 ms |  |
+| PCX | ✓ | ✗ 134 ms | ✓ 149 ms |  |
+| PNM, PAM | ✓ | ✓ 67 ms | ✓ 149 ms |  |
+| PSD, PSB | partly | ✓ raw 96 ms, ✓ run-length 99 ms | ✓ raw 146 ms, ✗ run-length 153 ms | The merged picture; no Lab, 32-bit or zip-compressed files |
+| Radiance HDR | partly | ✓ 93 ms | ✓ 145 ms | Brighter than white is clipped |
 | OpenEXR | partly | ✗ ZIP 101 ms, ✗ PIZ 101 ms | ✗ ZIP 161 ms, ✗ PIZ 164 ms | Not DWAA, DWAB, HTJ2K or Zstandard. Brighter than white is clipped |
-| PFM | ✓ | not measured | not measured | Brighter than white is clipped |
-| SGI | ✓ | not measured | not measured |  |
-| Sun raster | ✓ | not measured | not measured |  |
-| Amiga IFF | ✓ | not measured | not measured |  |
-| WBMP | ✓ | not measured | not measured | Black and white |
-| XBM | ✓ | not measured | not measured | Black and white |
-| ICNS | partly | not measured | not measured | Largest PNG, JPEG 2000 or run-length entry |
-| DDS | partly | ✓ RGBA 87 ms, ✓ BC1 87 ms, ✗ BC7 114 ms | ✓ RGBA 143 ms, ✓ BC1 144 ms, ✗ BC7 152 ms | No BC6H, signed or floating-point formats |
-| AVIF | partly | ✗ 186 ms | ✗ 182 ms | Needs Windows' AV1 codec. No transparency, strong colours can shift |
+| PFM | ✓ | ✓ 96 ms | ✗ 159 ms | Brighter than white is clipped |
+| SGI | ✓ | ✓ 99 ms | ✓ 148 ms |  |
+| Sun raster | ✓ | ✓ 92 ms | ✗ 152 ms |  |
+| Amiga IFF | ✓ | ✓ 88 ms | ✗ 153 ms |  |
+| WBMP | ✓ | ✓ 68 ms | ✓ 148 ms | Black and white |
+| XBM | ✓ | ✓ 83 ms | ✓ 140 ms | Black and white |
+| ICNS | partly | ✓ 50 ms | ✓ 138 ms | Largest PNG, JPEG 2000 or run-length entry |
+| DDS | partly | ✓ RGBA 82 ms, ✓ BC1 82 ms, ✓ BC7 76 ms | ✓ RGBA 144 ms, ✓ BC1 150 ms, ✗ BC7 160 ms | No BC6H, signed or floating-point formats |
+| AVIF | partly | ✗ 175 ms | ✗ 188 ms | Needs Windows' AV1 codec. No transparency, strong colours can shift |
 | HEIC | partly | ✓ 92 ms | ✗ 153 ms | 10-bit and unusual files need Windows' HEVC codec |
 | Camera raw with a large JPEG inside | ✓ | ✓ NEF 83 and 94 ms, ✓ RAF 97 ms, ✓ ORF 95 ms, ✗ CR3 103 ms, ✗ PEF and DNG 116 ms, ✗ CR2 127 ms | ✓ 132 to 140 ms | Shows the camera's own JPEG |
 | Other camera raw | partly | ✗ 578 ms | ✗ 589 ms | Needs Windows' raw codec. The first ARW and RW2 samples and one RAF are of this kind. A Leica M8 and a DJI DNG show only a small picture |
-| JPEG 2000 | partly | ✗ lossless 446 ms, ✗ lossy 396 ms, ✗ lossy in tiles 303 ms | ✗ lossless 465 ms, ✗ lossy 414 ms, ✗ lossy in tiles 330 ms | No high-throughput (HTJ2K) files, regions of interest or more than 4 components |
+| JPEG 2000 | partly | ✗ lossless 220 ms, ✗ lossy 181 ms, ✗ lossy in tiles 176 ms | ✗ lossless 265 ms, ✗ lossy 228 ms, ✗ lossy in tiles 206 ms | No high-throughput (HTJ2K) files, regions of interest or more than 4 components |
 | JPEG XL | ✗ | – | – | Windows has no working codec for it here |
 
-The times run from launch to the picture on screen, medians of 3 to 7 on one PC. All timed rows but ICO, HEIC, BC7 and camera raw use the same 12-megapixel picture, so a larger photo takes longer. [All details and limits](formats.json)
+The times run from launch to the picture on screen, medians of 3 to 7 on one PC. All rows but the icons, HEIC and camera raw use the same noisy 12-megapixel picture, which is harder than most photos. A larger photo takes longer, and times differ by several ms from run to run. [All details and limits](formats.json)
 
 See [viewer internals](docs/xpv.md) for limits, test evidence and what has not been tested, and [AGENTS.md](AGENTS.md) for the development rules.
 

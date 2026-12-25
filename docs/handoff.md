@@ -793,3 +793,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 3,180,785 bytes, root `5475d1f4fbbf0f58432af6f378adfab4c9937f4c6a1c615e75d1e36fc4becc28`, SHA-256 `550628bad75724c294327375703b01de4d1c3745f90e34b1c735b32a6928c0cb` |
 | `build/XPV.exe` | 1,218,560 bytes, SHA-256 `178de45a5043e64a9a8ba091278e87ad0ca6e9e911ce75db717842cf81af6eee` |
 | `build/XPV.provenance` | SHA-256 `f4fc36ffc8c7334d4952ffc9cb830b859a231cc0b48bcdeef2dc5b802d4eb340` |
+
+`transactions/xpv-winui-webp.batch` adds a decoder for lossy WebP and makes JPEG 2000, PCX, HDR, IFF, WBMP and XBM faster. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-26-webp-jpeg-2000-and-row-formats)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 3,508,304 bytes, root `5a6fee4adc81624c55c8684396ecfdeca8f8c79dace376e3b5174424815ea5ad`, SHA-256 `db659333c8980319c1d1b636b3b383370276422e21a3ab408e7ee27f4a8e0bd6` |
+| `build/XPV.exe` | 1,329,152 bytes, SHA-256 `62ef73215ac479f9bce5bbe8d04c91099eb5130c14af7e662edb256c7720bec0` |
+| `build/XPV.provenance` | SHA-256 `03946e7bd33db5aeda2880eed952040a417237efa38f929e278aea62f906ff4b` |

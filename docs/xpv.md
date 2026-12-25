@@ -168,6 +168,25 @@ For a page, `native_page` gets the size of the box and gives the pixels in the s
 | `J_AGES` | 7400 | Start time of the process and the time now |
 | `T_NEXT` | 1384 | The shared counter |
 
+`xpv-winui-webp` adds XPV's own decoder for lossy WebP pictures and makes less work of others:
+
+- WebP follows RFC 6386 and gives the same pixels as libwebp. One thread reads the modes of all macroblocks from the first partition and one the coefficients. The others, `V_CREW` in all, predict, add and filter one row of macroblocks each, 8 macroblocks behind the row above. A row leaves its last 9 lines to the row below, because the filter still changes them. A page at half size or less gets the mean of 4 luma pixels with the chroma as it is. Lossless, transparent and animated files and those with an EXIF turn go to Windows as before.
+- JPEG 2000 leaves out the finest resolutions (`J_LESS`) when the smaller picture still covers the box, so their blocks are neither decoded nor counted. Full detail still uses all of them.
+- PCX, HDR and IFF make rows in small loops, WBMP and XBM two pixels at a time. A picture whose alpha is opaque everywhere is also scaled by `area_fit` for a page.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `V_CREW` | 7 | Most threads for a WebP picture; more slow the one that reads coefficients |
+| `V_MOST` | 268435456 | Largest WebP file |
+| 1400–1720, 2048–2720 | | WebP: size, header fields, bit reader; steps, filter limits and partitions |
+| `V_PR`, `V_BM` | 36864, 8192 | Probabilities by kind, place and neighbours; of the modes of 4x4 blocks |
+| `V_DONEP`, `V_DONEF` | 16384, 20480 | Progress of the last 64 rows: predicted and filtered |
+| `V_MODES`, `V_TOKS` | 268435456, 4294967296 | Modes and coefficients of all macroblocks |
+| `V_TOPS`, `V_TAILS` | 3221225472, 3288334336 | Rings of 32 rows: unfiltered last lines, and the 9 luma and 5 chroma lines handed down |
+| `V_ROW` | 2147483648 | A thread's row in work |
+| `J_LESS`, `J_SX`, `J_SY` | 552, 560, 568 | JPEG 2000: resolutions left out, first column and row of the picture made |
+| `NPAIR` | 9216 | Two pixels for each pair of bits |
+
 | Name | Value | Meaning |
 | --- | --- | --- |
 | `HEIC_FEW` | 2097152 | Most pixels of a picture with fewer than 4 tiles |
@@ -722,6 +741,8 @@ For `xpv-format-more-checks`:
 
 `tests/xpv-heic-checks.batch` compares 8 HEIC files in full size and 4 in the size of a box with known hashes, and wants 6 refused. It then opens 2500 damaged files, and looks for lost handles and memory. Its file is `xpv-heic-check.tmp`. Bits: 1 pixels, 2 refused files, 4 damaged files, 8 leaks, 16 the size of a box.
 
+`tests/xpv-webp-checks.batch` compares 13 lossy WebP files in full size with hashes of pixels that libwebp also gives, and 3 JPEG 2000 and 2 WebP files in the size of a box, and wants 6 refused. It then opens 2500 damaged files, and looks for lost handles and memory. Its file is `xpv-webp-check.tmp`. Bits: as for HEIC.
+
 | Exit bit | Failure |
 | --- | --- |
 | 0, 1 | Pixels; files that must be refused |
@@ -769,6 +790,35 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, WebP, JPEG 2000 and row formats
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *. "Before" is the build without `xpv-winui-webp`. The 12-megapixel pictures hold noise, so they are harder than most photos.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All fifteen check programs exit 0. `xpv-webp-checks` is new. The 43 transactions give the same graph again. |
+| `EXECUTED` | 73 lossy WebP files * match libwebp 1.6.0 (Pillow) in every pixel: 32 sizes, qualities and methods, and 41 files rewritten with other filters, sharpness, filter changes, quantizers, segments and 1 to 8 partitions. The 12-megapixel picture matches too. |
+| `EXECUTED` | 247 small JPEG 2000, PCX, HDR, IFF, WBMP, XBM and DDS files * give the same pixels as before at full size; 25 are refused as before. |
+| `EXECUTED` | Damaged files *: 441,687 before the last change of the WebP bit reader and 185,384 WebP and JPEG 2000 files after it, without a crash or hang. An earlier build crashed on two: a wide WebP file cut short, and JPEG 2000 without its finest resolutions. Both are repaired, and the JPEG 2000 one is in the check program. |
+| `EXECUTED` | HEIC (30 files *) and PNG, TIFF and OpenEXR (204 files *) give the same results as before. |
+| `MEASURED` | JPEG 2000 without its finest resolutions against the mean of the full picture *, 12 megapixels: about 1 of 255 on average, at most 52 at sharp edges. |
+| `MEASURED` | First picture, medians of 5 in ms, WebP after of 12: table below. WebP, PCX, QOI and JPEG 2000 still miss 100 ms with the spare. |
+| `MEASURED` | Decoding and scaling the lossy WebP picture to 1804 pixels *: 52 ms. About 40 of them are one thread that reads the coefficients, which cannot be shared. In the program it takes longer; why is not known. |
+| `NOT RUN` | WebP and JPEG 2000 files from cameras and other programs, camera raw timing with this build, other processors, files outside the file cache. |
+
+| 12 megapixels | With the spare, before | After | Without, before | After |
+| --- | --- | --- | --- | --- |
+| WebP lossy | 287 | 116 (96–125) | 311 | 154 (146–164) |
+| JPEG 2000 lossless | 594 | 220 | 758 | 265 |
+| JPEG 2000 lossy | 393 | 181 | 458 | 228 |
+| JPEG 2000 lossy, tiles | 338 | 176 | 417 | 206 |
+| Radiance HDR | 129 | 93 | 155 | 145 |
+| Amiga IFF | 137 | 88 | 152 | 153 |
+| WBMP | 128 | 68 | 158 | 148 |
+| XBM | 116 | 83 | 146 | 140 |
+| DDS BC7 | 129 | 76 | 160 | 160 |
+| PCX | 140 | 134 | 161 | 149 |
 
 ## Evidence, 2026-12-26, faster PNG, TIFF and OpenEXR
 
