@@ -777,3 +777,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 3,148,901 bytes, root `ddda75a8d950f7694e0b3e6e02df1142fd17cd7e136e522a9121cf386c36ac4d`, SHA-256 `866cf26c2049b5e85c544f9d097d5100101670ee695e7ff08186302907ca0568` |
 | `build/XPV.exe` | 1,475,584 bytes, SHA-256 `38f82592a14ff1a1b04f8389be272baad2f5a6e1569665656a154e615850aa61` |
 | `build/XPV.provenance` | SHA-256 `5734245657e9fba15516a290b16b758fd0bebd3b8edaf2c09f685b709243c94b` |
+
+`transactions/xpv-winui-ready.batch` shows pictures about 20 ms sooner from the spare: its window has been drawn once, unseen, in the size of the last photo. [Design](xpv.md#ready-spare), [evidence](xpv.md#evidence-2026-12-26-spare-that-has-drawn-once)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 3,154,989 bytes, root `2e85c6878c8fd41a6e70ac247a20b04c8d31ceec632498bc2d373d40ba1cbbc9`, SHA-256 `1b9cfd5aa11dce8466d0ac68ce5f5e8a731ddf8f4207ca0ea9bf726752fad684` |
+| `build/XPV.exe` | 1,477,120 bytes, SHA-256 `0369f5122aab6ca63785c99af936a79a01b9df0499e466ae4f0fb2097bf94f99` |
+| `build/XPV.provenance` | SHA-256 `3dd501682d9d74f67e3d03675d4116691d0625da48ec0bf97587475a162a00c5` |

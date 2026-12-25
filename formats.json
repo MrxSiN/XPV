@@ -452,9 +452,9 @@
       "notes": "8-bit 4:2:0 still pictures, single or in a grid. 10-bit files, several slices for each tile, scaling lists, alpha and sequences go to Windows' optional HEVC codec.",
       "firstPictureMs": [
         {
-          "spare": 110,
+          "spare": 92,
           "cold": 159,
-          "meetsSpareTarget": false,
+          "meetsSpareTarget": true,
           "meetsColdTarget": false
         }
       ]

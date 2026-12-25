@@ -222,13 +222,15 @@ These messages reach the thread through a procedure chained onto the XAML window
 
 ### Ready spare
 
-After the user closes a photo window, that process starts one more XPV with `/?spare` as its last step. The spare starts the runtime, builds the window, keeps it hidden and waits. The next launch hands it the photo and exits with 0, and the spare becomes the window. Nothing else starts a spare: there is no autostart, scheduled task or service, and a launch without a photo starts none.
+After the user closes a photo window, that process starts one more XPV with `/?spare` as its last step. The spare starts the runtime, builds the window, draws it once unseen and waits. The next launch hands it the photo and exits with 0, and the spare becomes the window. Nothing else starts a spare: there is no autostart, scheduled task or service, and a launch without a photo starts none.
 
 There is at most one per user session, held by the named event `Local\XPV.spare`; a second one that finds it exits. No spare is started when the option is off, the process is elevated, Windows is shutting down or announced the end of the session to that window, or the window failed. A spare that fails before it has a photo ends without a dialog and is not restarted: only the next closed window starts one.
 
 The photo takes keyboard focus when it loads, but not in a waiting spare: that would take the focus away from the program in use. A spare sets the focus in `presented`, when it shows a photo.
 
-A waiting spare has no visible window, so it is not on the taskbar, in Alt+Tab or in Task View. When the photo arrives it reads the screen size, DPI and title bar theme again. A launch opens the photo itself when no spare is ready, when the spare is not the same exe file run by the same user, when it refuses, ends or does not answer the request within 200 ms, or when it has not shown the window after 5 seconds. A spare that cannot open the file before its window is up ends, so the launcher reports the error with the same message and exit code as without a spare. A failure after the window appeared is reported by that window, and the launcher has already exited with 0.
+A waiting spare has shown its window once already, because the first frame of a new window, and one in a new size, takes about 10 ms more each. It guesses the size of the last photo: `place` leaves width and height in the environment variable `XPVsize`, two UTF-16 units, which the next spare inherits. Another photo only changes the size again. The window is cloaked (`DWMWA_CLOAK`), so nobody sees it. It also has the styles `WS_EX_TOOLWINDOW` and `WS_EX_NOACTIVATE`: it is not on the taskbar or in Alt+Tab, and closing another window never gives it the focus. When the photo arrives, `cool` takes both styles away, and `invoke_start` removes the cloak after it has shown the picture's window, also when the photo is refused.
+
+When the photo arrives it reads the screen size, DPI and title bar theme again. A launch opens the photo itself when no spare is ready, when the spare is not the same exe file run by the same user, when it refuses, ends or does not answer the request within 200 ms, or when it has not shown the window after 5 seconds. A spare that cannot open the file before its window is up ends, so the launcher reports the error with the same message and exit code as without a spare. A failure after the window appeared is reported by that window, and the launcher has already exited with 0.
 
 The switches contain `?`, which a Windows path cannot contain.
 
@@ -751,6 +753,21 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, spare that has drawn once
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All fourteen check programs exit 0. |
+| `EXECUTED` | 50 cycles with closes from 0 to 400 ms: all served by the spare, all exit 0, one process afterwards. Three photos at once give three windows. After a killed spare the next photo opens by itself. `/?endspare` leaves no process. |
+| `EXECUTED` | The spare never had the focus: when it started, when another window was closed or minimised, and after its own photo was closed. With only one of the two window styles it did take the focus. |
+| `EXECUTED` | Window size, styles, taskbar button, title, arrow key, Escape and the message for a damaged file are the same as before, cold and from the spare. A waiting spare has no taskbar button. |
+| `MEASURED` | First picture with the spare, median of 5, before and after: small BMP 72 and 49 ms, 12-megapixel JPEG 97 and 77, 12-megapixel HEIC 110 and 92 (89–97). The next photo had the shape of the last one; with another shape it is about 10 ms slower. |
+| `MEASURED` | Without the spare nothing changes: 138, 136 and 162 ms. HEIC still misses 150 ms. |
+| `MEASURED` | A waiting spare: 42 MB private bytes (1 more than before), 634 handles, no CPU time in 8 s. |
+| `NOT RUN` | Several monitors, Task View, remote desktop. |
 
 ## Evidence, 2026-12-26, HEIC
 
