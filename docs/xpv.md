@@ -34,7 +34,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## WinUI 3 window
 
-`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme) and `-spare` (ready spare and its menu). [Build commands](../README.md#build)
+`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu) and `-fade` (cross-fade from a softer picture to a sharper one). [Build commands](../README.md#build)
 
 `XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
@@ -123,7 +123,7 @@ A preview is made only for `SOF2` with 8-bit precision, one or three components 
 
 Huffman tables are rejected when over-subscribed or when a DC category is above 11. Every read, table index and block index is checked, the source limits are applied before any allocation, and the file is read through a 64 KiB buffer; other segments are skipped by length.
 
-The UI thread shows the preview stretched over the final photo rectangle, with the final title and window size, and replaces it in one step. Zoom and pan work during the preview; detail decodes start once the full decode is shown. A preview is never shown once the full result exists. There is no size threshold: a small progressive photo shows a coarse picture for a moment, and the stretched preview can be off by up to 7 source pixels at the right and bottom edges, 31 for a thinned one.
+The UI thread shows the preview over the final photo rectangle, with the final title and window size, and then [cross-fades](#cross-fade) to the full picture. Each preview pixel is placed at the centre of the source block it came from (8, 16 or 32 source pixels a side, from the source size and the EXIF orientation), and the preview is clipped to the photo rectangle. Zoom and pan work during the preview; detail decodes start once the full decode is shown. A preview is never shown once the full result exists. There is no size threshold: a small progressive photo shows a coarse picture for a moment.
 
 The pinned compiler allocates registers only for a function with at most four machine parameters and one machine result, whose calls pass no more than four. Any other function keeps every value on the stack, which made the first decoder five or more times slower. Keep the decoder's functions within those limits; the checks do not measure speed. Entropy bits are held left-aligned in 64 bits, and a table of the next 11 bits gives most codes and their difference in one load.
 
@@ -173,6 +173,18 @@ On close at any time nothing is waited for. Pixels published by then are freed b
 
 The shared record adds the preview pixels at 64, their size at 72, the oriented source size at 80 and the orientation at 88; the decoder's record is at 96–143 the rotation objects at 144–168, the cancel word at 176 and, in counting builds only, at 184 whether a preview thread was started. State offsets 808–832 hold preview arrived, the natural size of the shown bitmap and preview shown. The preview message is `WM_APP` + 2.
 
+### Cross-fade
+
+A sharper picture that replaces a softer one fades in over 150 ms instead of switching in one step. The fade is a `ScalarTransition` on `UIElement.Opacity`, run by the compositor, so the UI thread does no work per frame. For the first sharp picture, the preview is a second `Image` above the photo and fades out. A new detail picture fades in over the older one. A timer 100 ms after the fade's end drops the picture underneath.
+
+The preview is replaced in one step when Windows' animation effects are off, the window is not yet activated, the transition cannot be created, or the preview was not on screen for `preview_seen_ms`. XAML paints nothing before `Loaded`, and a spare's window is painted only once it is activated, so that time counts from the latest of those two and of setting the preview. A new detail is also shown in one step when animation effects are off or there is no transition. The first picture of a window never fades.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `fade_ms` | 150 | Length of the fade |
+| `preview_seen_ms` | 100 | Least time since the preview could first be painted; the first paint comes some frames after that point |
+| `fade_margin_ms` | 100 | From the fade's end to dropping the picture underneath |
+
 ### Zoom and pan
 
 Zoom is screen pixels per source pixel. Fit is the minimum and 800% of the source the maximum. The wheel zooms by 1.25 per notch about the cursor, `+` and `-` about the centre, `Ctrl+0` fits, `Ctrl+1` shows 100% of the source, a double click toggles between fit and 100%, and a left drag pans. The photo cannot be dragged off screen: an axis smaller than the client is centred, a larger one leaves no gap at its edges. Resize and fullscreen keep fit, or keep the centre point and clamp again. A drag starts where the cursor is when the press is handled, so movement before that is not applied.
@@ -220,6 +232,7 @@ The worker's WIC call for a region is not incremental. For a progressive JPEG th
 | 528–576 | Generation, job, job thread, pending, decode scale of the detail shown (0 none), its source rectangle and size |
 | 584–600 | `Canvas` and brush class names, brush |
 | 608 + 40·n | Input handler n: frees, calls, last argument, event token, registered |
+| 840–983 | Cross-fade: preview and older-detail images and elements, preview size and geometry, transition, class names, when the window could first be painted |
 
 The detail job is an 8192-byte page of 8-byte fields: generation 0, message window 8, stored rectangle 16–40, output size 48–56, transform 64, stored size 72–80, cancel 88, `HRESULT` 96, pixels 104, pixel size 112–120, shown rectangle 128, done 136, interfaces 144–208, path 512. The shared record adds the stored size at 40 and the orientation at 48.
 
@@ -259,7 +272,7 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 | 30 | Temporary file left behind |
 | 31 | The unmodified image did not decode |
 
-`tests/xpv-winui-zoom-checks.batch` is rooted at `graph/XPV.xax` and checks the zoom functions, the orientation mapping for all eight values, the 2^29 source limit and the decisions of the ready spare. It takes no argument; exit 0 is a pass.
+`tests/xpv-winui-zoom-checks.batch` is rooted at `graph/XPV.xax` and checks the zoom functions, the orientation mapping for all eight values, the 2^29 source limit, the decisions of the ready spare and the preview geometry. It takes no argument; exit 0 is a pass.
 
 ```powershell
 & $xax edit graph\XPV.xax tests\xpv-winui-zoom-checks.batch build\XPV.checks.xax
@@ -277,6 +290,7 @@ The start callback always returns `S_OK`: a failing `HRESULT` makes XAML end the
 | 10, 11 | Source limit; fit |
 | 12 | Detail already covers the view |
 | 13 | Ready spare: the option value, a request's header, whether a successor is wanted |
+| 14 | Preview geometry: source pixels per preview pixel and the reach before the left or top edge |
 
 Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerShell's `$LASTEXITCODE`, not with `$?` in Git Bash.
 
@@ -290,7 +304,20 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 9, 10 | Mutations; separate and repeated scans |
 | 11, 12 | Cancellation; eligibility and 100 opens without a growing handle count or memory |
 
-## Evidence, 2026-12-25, ready spare
+## Evidence, 2026-12-25, cross-fade
+
+One 2560x1440 screen at 100% scaling, compiler XAX `8960ccc8` (release 0060-2). Changes on screen were read from captures of the XPV window. "Change" is the mean absolute difference per colour channel, 0 to 255, between one captured frame and the next, compared with the previous build, which switches in one step.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All three check programs exit 0. A wrong expectation for the preview geometry makes the zoom checks exit 16384. |
+| `EXECUTED` | Preview to full picture, largest single change, fade / one step: a 100-megapixel photo 0.33 / 1.55, a second photo 0.35 / 1.63 (600x600 areas, about 6 ms a frame), over about 120 ms in some 20 frames. Served by a waiting spare: 0.33 and 0.37. Whole windows of five photos, at coarser capture rates, also changed in smaller steps wherever the preview faded. |
+| `EXECUTED` | A new detail after zooming, largest single change, fade / one step: 0.80 / 3.08 and 0.36 / 1.57 on the 100-megapixel photo, 0.50 / 2.34 and 0.33 / 0.88 on the second. |
+| `EXECUTED` | The preview and the full picture register to within 0.5 screen pixel at all four corners for a line pattern, the 100-megapixel photo and a rotated progressive one. The previous build's stretched preview was off by about 4 pixels on the line pattern. |
+| `EXECUTED` | A preview that was painted only briefly or not at all (a small photo and the line pattern on this machine) is replaced in one step. A test build that reports animation effects as off replaces the preview and every detail in one step. |
+| `EXECUTED` | Zoom and pan sent during the preview, and zoom, pan, `F11`, resize, maximise, the menu and minimise sent after it, end as with the one-step swap, pixel for pixel. A resize sent during the preview sometimes ends 1 level of 255 off in 223 pixels. A key sent before the picture has focus is ignored by both builds. |
+| `EXECUTED` | 31 closes from 0 to 1.5 s after the window appeared, for a cold start and served by a spare, 40 closes on first sight and 20 during a 3-second fade of a test build all exit 0. 50 serve-and-close cycles showed the right photo every time, with stable handle counts and memory. Cold and spare windows matched for five photos, except once in one pixel by 2 levels, which two repeats did not show. |
+| `NOT RUN` | Timing, Windows' animation setting actually turned off, a refused transition, a second monitor or a scale other than 100%, touch and pen. |
 
 One 2560x1440 screen at 100% scaling, dark app theme, compiler XAX `ae718dfc`.
 

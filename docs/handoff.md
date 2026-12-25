@@ -474,3 +474,23 @@ Two XAX problems still occur with 0060-2 and were reproduced and reported. Neith
 
 - [Issue 519](https://github.com/MrxSiN/XAX/issues/519): the missing diagnostic described under "Ready spare".
 - [Issue 520](https://github.com/MrxSiN/XAX/issues/520): functions with more than four machine parameters, or calls passing more than four values, run 1.7 to 3 times slower because everything stays on the stack.
+
+## Cross-fade to the sharp picture, 2026-12-25
+
+`transactions/xpv-winui-fade.batch` follows `xpv-winui-spare.batch` and gives the current `graph/XPV.xax`. The preview fades out over the sharp picture in 150 ms, and new detail after zooming fades in the same way. The preview now lines up with the sharp picture. [Behaviour and limits](xpv.md#cross-fade)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | SHA-256 `b848a3fb6cb0d807119cc0ea6fe6d1849661a651c037c78c2d54e36964e9c34f` |
+| `build/XPV.exe` | 175,616 bytes, SHA-256 `ac5a07745bc20583474d4db8c116111f6c3c99cb8a41bdbae59f451fee893f8f` |
+
+Independent review with the pinned compiler:
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | A replay and build gave the same graph, executable and provenance. The zoom and preview decoder checks exit 0. |
+| `EXECUTED` | Largest change between two captured frames (300x300 area, mean per channel, 0 to 255), previous build and this one: 1.63 and 0.35 for the 100.7 MP photo, 0.66 and 0.16 for a 50.3 MP original. The fade took 12 to 17 visible steps over about 100 ms. Mean brightness before and after differs by at most 0.14. |
+| `EXECUTED` | Cold and spare windows matched in six states, and the option and `/?endspare` work as before. 50 cycles with 30 closes on first sight, three launches at once, a killed spare and a corrupt file behave as before. |
+| `EXECUTED` | 30 closes from 0 to 1305 ms on the 100.7 MP photo, cold and with the spare, all exit 0. |
+| `MEASURED` | First picture, cold and with the spare, medians of 7 runs at 32% CPU load: 153 and 49 ms at 8.7 MP, 146 and 71 ms at 49.5 MP, 147 and 90 ms at 100.7 MP. Startup is not measurably slower. |
+| `NOT RUN` | Windows' animation effects really turned off (a test build forced it), a second monitor, other display scaling, touch and pen. |
