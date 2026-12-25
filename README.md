@@ -34,7 +34,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the twenty-one transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the twenty-two transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -43,7 +43,8 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-pan', 'xpv-winui-preview', 'xpv-winui-parallel', 'xpv-winui-preview-fast', 'xpv-winui-startup',
     'xpv-winui-icon', 'xpv-winui-spare', 'xpv-winui-fade',
     'xpv-winui-eighth', 'xpv-winui-quarter', 'xpv-winui-formats', 'xpv-winui-fullscreen',
-    'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch') {
+    'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch',
+    'xpv-winui-tiff-gif') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -67,8 +68,8 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 | JPEG | ✓ | ✓ baseline 83 ms, ✓ progressive 52 ms | ✓ baseline 135 ms, ✓ progressive 131 ms |  |
 | PNG | ✓ | ✗ 157 ms | ✓ 149 ms |  |
 | BMP | ✓ | ✓ 86 ms | ✓ 137 ms |  |
-| GIF | ✓ | ✗ 102 ms | ✓ 131 ms | First frame only |
-| TIFF | ✓ | ✓ uncompressed 99 ms, ✗ LZW 165 ms | ✓ uncompressed 131 ms, ✗ LZW 156 ms | First page only, no BigTIFF |
+| GIF | ✓ | ✓ 92 ms | ✓ 138 ms | First frame only |
+| TIFF | ✓ | ✓ uncompressed 83 ms, ✓ LZW 96 ms | ✓ uncompressed 143 ms, ✓ LZW 149 ms | First page only, no BigTIFF. Large noisy photos take longer |
 | WebP | ✓ | ✗ lossy 226 ms, ✗ lossless 256 ms | ✗ lossy 237 ms, ✗ lossless 267 ms | First frame only |
 | ICO, CUR | ✓ | ✓ 43 ms | ✓ 120 ms | Largest image; CUR not timed |
 | QOI | ✓ | ✗ 101 ms | ✓ 136 ms |  |

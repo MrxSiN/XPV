@@ -40,7 +40,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 - TGA, PCX, PNM and PAM, and DDS files are decoded to the same kind of 32-bit bitmap. TGA has no signature, so it is tried last and every header field must make sense.
 - An Apple icon gives its largest PNG entry as it is, or its largest run-length entry as a bitmap with its mask.
-- A camera raw file gives the largest JPEG found through its directories, or, when that is too small, in its first 512 KB. A TIFF counts as raw only when it has a colour filter array, linear raw, a raw compression, a DNG version or a camera maker's magic number, so ordinary TIFF files stay with Windows. The JPEG is used when both its sides are at least 60% of the raw picture's. The raw file's orientation is put in front of it as an EXIF segment.
+- A camera raw file gives the largest JPEG found through its directories, or, when that is too small, in its first 512 KB. A TIFF counts as raw only when it has a colour filter array, linear raw, a raw compression, a DNG version or a camera maker's magic number, so ordinary TIFF files are not affected. The JPEG is used when both its sides are at least 60% of the raw picture's. The raw file's orientation is put in front of it as an EXIF segment.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -66,6 +66,24 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 | `PLANES_MAX` | 1610612736 | Most memory for decoded JPEG 2000 components, 32 bits a value |
 | `ARENA`, `ARENA_END` | 33554432, 1073741824 | Range offsets of the block, precinct and tile records |
 | `LINES`, `FILE`, `PLANES` | 12582912, 1073741824, 2147483648 | Range offsets of a thread's rows, the file and the components |
+
+`xpv-winui-tiff-gif` adds the common TIFF files and GIF, decoded by up to `WORKERS` threads that each have their own address range:
+
+- TIFF: the first page, uncompressed, LZW, Deflate or PackBits, with or without row differences, in strips or tiles, either byte order. The samples have 8 bits: gray, inverted gray, palette, RGB, or RGB with straight alpha. Each thread reopens the file and decodes its share of the strips or tiles.
+- GIF: the first frame, with its transparency and interlacing. A decoder can start only at a clear code, so the code data is first searched for those, and each thread decodes the codes between some of them.
+- Everything else goes to Windows as before: other bit depths, CMYK, JPEG and fax compression, separate planes, premultiplied or unknown alpha, an orientation other than upright, and any file that is damaged. So does a picture above `FEW` pixels with fewer than 4 compressed strips, tiles or stretches, because one thread is slower than Windows' codec.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `LIST_MAX` | 32768 | Most strips, tiles or GIF stretches |
+| `CHUNK_MAX`, `G_PLANE` | 268435456 | Most bytes of one strip or tile, packed or unpacked; most pixels of a GIF |
+| `FEW` | 2097152 | Pixels above which a file that cannot be split is left to Windows |
+| `T_W`–`T_LINE`, `G_W`–`G_LACE` | 1024–1120, 1128–1176 | Range offsets of the TIFF and GIF numbers |
+| `G_MADE`, `T_PAL` | 1280, 2048 | Pixels made by each thread; 256 palette pixels |
+| `X_ROW`, `X_LIST` | 65536, 1048576 | One output row; the strips, tiles or stretches |
+| `X_TAB`, `X_ONE` | 2097152, 2162688 | LZW strings; the 256 strings of one byte |
+| `D_LIT`–`D_COUNT` | 2228224–2273280 | Deflate tables, code lengths, symbols and counts |
+| `X_IN`, `X_OUT`, `G_PLANES` | 1073741824, 2147483648, 3221225472 | Packed data; unpacked data; the GIF pixels of each thread |
 
 A QOI file is refused when its data ends early, or when its channel or colour space byte is not one the format defines. The decode cannot be stopped halfway; closing the window ends the process without waiting for it.
 
@@ -419,7 +437,43 @@ For `xpv-format-more-checks`:
 | 6, 7, 8 | Files that must be refused, and the memory limit; mutations; leaks |
 | 9, 10 | JPEG 2000; rows shared between threads |
 
+`tests/xpv-packed-checks.batch` does the same for TIFF and GIF, with 31 accepted and 21 refused files. Its file is `xpv-packed-check.tmp`.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0, 1 | TIFF; GIF |
+| 2, 3, 4 | Files that must be left to Windows; 6000 mutations; leaks |
+| 5 | A strip shared between threads, and the same strip cut short |
+
 `tests/xpv-winui-touch-checks.batch` is rooted at `graph/XPV.xax` and checks the number conversions for touch and pen. Its exit bits are 0 for ordinary values, 1 for infinite, invalid and far too large ones, and 2 for scaling to 96, 120, 144 and 192 DPI.
+
+## Evidence, 2026-12-25, TIFF and GIF
+
+One 2560x1440 screen at 100% scaling, 16 logical processors, compiler XAX `8c1773c3` (release 0061). "Before" is the build without `xpv-winui-tiff-gif`.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All eight check programs exit 0. The twenty-two transactions replay to the same graph. 27 broken variants of the decoders each make the new checks fail. |
+| `EXECUTED` | 76 made-up files and 7 pictures of 12 megapixels match Pillow in every pixel. 31 small files were also compared with Windows' codec: all match. The first comparison had shown that row differences must be ignored for uncompressed and PackBits files. |
+| `EXECUTED` | 14,000 damaged files outside the check program: no crash and no hang. |
+| `EXECUTED` | On screen, 10 files match the build before in every pixel, among them transparent, interlaced and offset GIF, tiles, inverted gray, alpha, a turned TIFF and a cut GIF. A cut TIFF shows the same error with both. |
+| `EXECUTED` | Four large files look the same with 1, 2 and 16 processors. Eleven camera raw files open; nine match earlier pictures, and the other two match the build before when repeated. |
+| `EXECUTED` | Window states, spare, option and 30 closes behave as before. |
+| `NOT RUN` | TIFF files from real scanners or cameras' own software, and a GIF or TIFF not in the file cache. |
+
+First picture, `MEASURED`, medians of 3 in ms. All are 12 megapixels; the noisy ones imitate a photo with sensor noise.
+
+| Sample | Spare before | Spare now | Cold before | Cold now |
+| --- | --- | --- | --- | --- |
+| TIFF LZW | 166 | 96 | 152 | 149 |
+| TIFF uncompressed | 95 | 83 | 134 | 143 |
+| GIF | 104 | 92 | 137 | 138 |
+| TIFF LZW, noisy | 209 | 104 | 202 | 154 |
+| TIFF Deflate, noisy | 182 | 133 | 175 | 172 |
+| GIF, noisy | 130 | 107 | 142 | 151 |
+| PNG, not changed | 155 | 153 | 146 | 147 |
+
+Without the spare, uncompressed TIFF and noisy GIF were 9 ms slower in this run. Their ranges overlap (133–147 and 137–156, 134–142 and 141–155).
 
 ## Evidence, 2026-12-25, touch, pen, screen readers and items not run before
 

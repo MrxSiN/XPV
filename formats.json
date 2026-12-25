@@ -90,14 +90,21 @@
         "gif"
       ],
       "status": "supported",
-      "decoder": "windows",
-      "notes": "First frame only.",
+      "decoder": "xpv",
+      "notes": "First frame only. Files that XPV does not split go to Windows.",
       "firstPictureMs": [
         {
-          "spare": 102,
-          "cold": 131,
-          "meetsSpareTarget": false,
+          "spare": 92,
+          "cold": 138,
+          "meetsSpareTarget": true,
           "meetsColdTarget": true
+        },
+        {
+          "sample": "noisy photo",
+          "spare": 107,
+          "cold": 151,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
         }
       ]
     },
@@ -108,20 +115,34 @@
         "tiff"
       ],
       "status": "supported",
-      "decoder": "windows",
-      "notes": "Uncompressed, LZW, Deflate, PackBits, JPEG and G4. First page only. CMYK opens; its colours were not checked. BigTIFF does not open.",
+      "decoder": "xpv",
+      "notes": "8-bit uncompressed, LZW, Deflate and PackBits by XPV; JPEG, G4 and the rest by Windows. First page only. CMYK opens; its colours were not checked. BigTIFF does not open.",
       "firstPictureMs": [
         {
           "sample": "uncompressed",
-          "spare": 99,
-          "cold": 131,
+          "spare": 83,
+          "cold": 143,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "LZW",
-          "spare": 165,
-          "cold": 156,
+          "spare": 96,
+          "cold": 149,
+          "meetsSpareTarget": true,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "LZW, noisy photo",
+          "spare": 104,
+          "cold": 154,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        },
+        {
+          "sample": "Deflate, noisy photo",
+          "spare": 133,
+          "cold": 172,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }

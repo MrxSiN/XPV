@@ -41,7 +41,7 @@ Possible next steps, each needing the owner's go-ahead:
 
 1. The items still marked `NOT RUN`, which need other hardware or a change of the owner's settings: a second monitor, a real touch screen or pen, a real scaling or theme change, sleep and sign-out, Narrator.
 2. Faster sharp picture at 1/4 by decoding luma and chroma on two threads. The gain is an estimate.
-3. Decoders of XPV's own for formats that still miss the time target. In Windows' codecs: PNG, WebP, AVIF, HEIC, LZW TIFF, GIF and some raw files. In XPV's own: JPEG 2000, PCX and BC7, and run-length TGA and QOI by 1 ms. JPEG XL does not open.
+3. Decoders of XPV's own for formats that still miss the time target. In Windows' codecs: PNG, WebP, AVIF, HEIC and some raw files. In XPV's own: JPEG 2000, PCX and BC7, and run-length TGA and QOI by 1 ms. JPEG XL does not open.
 4. The remaining directives: gallery, editing.
 
 XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters.
@@ -632,3 +632,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 1,270,883 bytes, root `a3176e69b16a5a0333b7d0318ab51ee90d0adbe7913ea6a2871496a6bbc99abe`, SHA-256 `a04c31f629f615d32bab3b5563b080c25ffd1fe0858dd4719692ccc386650025` |
 | `build/XPV.exe` | 438,784 bytes, SHA-256 `36fb6238fb0950055378059ccb61b5d3a9f93cd5d8678c45665dbdf8bc83c517` |
 | `build/XPV.provenance` | SHA-256 `7b1aecfaedac30657f5d9cda1cba4686e6939948f174a271676a0eac030241ef` |
+
+`transactions/xpv-winui-tiff-gif.batch` adds XPV's own decoders for common TIFF files and GIF. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-tiff-and-gif)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 1,403,677 bytes, root `7a396934a593cb285b943809fe5b2ffd9875774114d2346d5ba61ec9965768a9`, SHA-256 `a9531b7604a35529a56a40b906d38e3bd72c0d6b5c5570168886149971e473c9` |
+| `build/XPV.exe` | 578,048 bytes, SHA-256 `80efd97605331115da17c33d1ff3c5d8f420474894733468dec32c89ee84833c` |
+| `build/XPV.provenance` | SHA-256 `bc526b549c05884419e976bef24714ac2e332a386ae5428ef75a96a56ee257bf` |
