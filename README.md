@@ -49,7 +49,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the thirty-eight transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the thirty-nine transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -62,7 +62,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands',
     'xpv-winui-rotate', 'xpv-winui-filmstrip', 'xpv-winui-details', 'xpv-winui-share',
     'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation', 'xpv-winui-sharp', 'xpv-winui-bigtiff',
-    'xpv-winui-hold', 'xpv-winui-half') {
+    'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -77,7 +77,7 @@ Each command must exit 0. The expected hashes are in `build/XPV.sha256`. [Check 
 
 ## Status
 
-XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, DDS, JPEG 2000, PSD, HDR, PFM, SGI, Sun raster, Amiga IFF, WBMP and XBM files, camera raw files that hold a large JPEG, and HEIC, AVIF and other camera raw files when Windows has the codec. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
+XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, DDS, JPEG 2000, PSD, HDR, OpenEXR, PFM, SGI, Sun raster, Amiga IFF, WBMP and XBM files, camera raw files that hold a large JPEG, and HEIC, AVIF and other camera raw files when Windows has the codec. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
 
 ### Formats
 
@@ -96,6 +96,7 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 | PNM, PAM | ✓ | ✓ 82 ms | ✓ 142 ms |  |
 | PSD, PSB | partly | not measured | not measured | The merged picture; no Lab, 32-bit or zip-compressed files |
 | Radiance HDR | partly | not measured | not measured | Brighter than white is clipped |
+| OpenEXR | partly | ✗ ZIP 197 ms, ✗ PIZ 228 ms | ✗ ZIP 209 ms, ✗ PIZ 222 ms | Not DWAA, DWAB, HTJ2K or Zstandard. Brighter than white is clipped |
 | PFM | ✓ | not measured | not measured | Brighter than white is clipped |
 | SGI | ✓ | not measured | not measured |  |
 | Sun raster | ✓ | not measured | not measured |  |

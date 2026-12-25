@@ -761,3 +761,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,489,799 bytes, root `5a2c64f41aa0ea4fb59cb1085c04e7a34aef042182ba758f7dbffbe3950f0bcb`, SHA-256 `cc94247ad85583564777ea6e631b2453f8a5801e15b395c74725091136e8c03f` |
 | `build/XPV.exe` | 1,025,024 bytes, SHA-256 `2981f69ac4c08d70c0e6a81a88284b505cc9d783e0c542a5cf4fcd15749b22a6` |
 | `build/XPV.provenance` | SHA-256 `919aa41fd770b3e442226ead33dda800f6faf6a5685cbeefc33615a72c043f61` |
+
+`transactions/xpv-winui-exr.batch` opens OpenEXR files. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-26-openexr)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,619,142 bytes, root `3e5c9a89464b51becd5da505058c52b94c99ed86f39fb6fe09ea06d92afd74ba`, SHA-256 `ab9617c132e00dd843c27eef73fda75f8e0456bcf134e3bb61c01dbb3559dcdf` |
+| `build/XPV.exe` | 1,161,728 bytes, SHA-256 `adbb6dfe4b2af6a2de3732f9eb2c316e1919b4b6508d2e63d722d013c5ce32d0` |
+| `build/XPV.provenance` | SHA-256 `e2100af115c8bfafbf41e5f7c63b1a73f0f87836bf973e21da7373a8d3e78bc3` |

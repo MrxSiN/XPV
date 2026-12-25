@@ -80,6 +80,17 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 - GIF: the first frame, with its transparency and interlacing. A decoder can start only at a clear code, so the code data is first searched for those, and each thread decodes the codes between some of them.
 - Everything else goes to Windows as before: other bit depths, CMYK, JPEG and fax compression, separate planes, premultiplied or unknown alpha, an orientation other than upright, and any file that is damaged. So does a picture above `FEW` pixels with fewer than 4 compressed strips, tiles or stretches, because one thread is slower than Windows' codec.
 
+`xpv-winui-exr` adds OpenEXR, which Windows cannot open. XPV shows the data window of the first part, at full size. It takes the channels R, G, B and A or Y without a layer name, or else those of the first layer that has a colour. Halves and floats become 16-bit linear light, are divided by alpha, clipped at 1.0 and turned into sRGB; the file's own primaries are not used. Blocks are independent, so up to 16 threads take turns. Every block must be where the list says and name its own line or tile, and must give exactly the bytes its size needs. Whole-number colours, subsampled channels, deep data, B44's second curve and the compressions DWAA, DWAB, HTJ2K and Zstandard are refused.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `E_HEADERS`, `E_CHANNELS` | 16777216, 1024 | Most bytes of headers, most channels |
+| `CHUNK_MAX` | 268435456 | Most bytes of an unpacked block |
+| 1400–1527 | | State of the decoder in its address range: list, channels, columns of b, g, r and a |
+| 1048576, 1179648, 1245184 | | Light and sRGB byte for each half, and the tone table, shared by copying |
+| 16777216–17825791 | | PIZ: code lengths, symbols, table for 14 bits, value table |
+| 3221225472 | | The unpacked block |
+
 `xpv-winui-bigtiff` adds BigTIFF, which Windows cannot open. The same decoder reads its 64-bit directory; strips and tiles may lie up to `CHUNK_AT` bytes into the file. What that decoder leaves to Windows, such as 16-bit samples, JPEG, fax or a turned picture, gets a classic directory instead: the file is copied to memory, the first directory is written behind it with 32-bit numbers, and Windows' codec reads the copy. Other directories and XMP are left out. This needs a file of at most `CLASSIC_MAX` bytes. Every offset, count and size is checked against the file first.
 
 | Name | Value | Meaning |
@@ -677,6 +688,13 @@ For `xpv-format-more-checks`:
 | 5 | A strip shared between threads, and the same strip cut short |
 | 6 | BigTIFF, by XPV and rewritten for Windows |
 
+`tests/xpv-exr-checks.batch` does the same for OpenEXR, with 25 accepted and 16 refused files. Its file is `xpv-exr-check.tmp`.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0, 1 | Pixels; files that must be refused |
+| 2, 3 | 6000 mutations; leaks |
+
 `tests/xpv-png-checks.batch` calls the PNG decoder directly, so that its files can be smaller than `PNG_LEAST`, with 16 accepted and 26 refused files. Its file is `xpv-png-check.tmp`.
 
 | Exit bit | Failure |
@@ -719,6 +737,20 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, OpenEXR
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *. The files were made with the official OpenEXR library 3.5.5, which was used for testing only and is not part of XPV.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All thirteen check programs exit 0. |
+| `EXECUTED` | 168 files * with each of the 8 compressions, halves and floats, lines and tiles, alpha, gray, layers, extra channels, two parts and a shifted data window are within 1 of 255 of the library's values. |
+| `EXECUTED` | 1500 damaged files * give no crash or hang: 368 opened, 1132 refused. |
+| `EXECUTED` | 7 of 12 broken variants make the OpenEXR checks fail. One changes nothing for a valid file. The other four are not noticed: a block a few times too large, short runs of absent codes, a wrong tile number, and a second layer beside the plain colours. |
+| `MEASURED` | 24 megapixels of noisy halves, decoder and writing the result *: ZIP 175 ms, PIZ 293 ms, PXR24 469 ms, B44 142 ms. |
+| `MEASURED` | First picture, 12 megapixels, median of 3: ZIP 197 ms with the spare and 209 without, PIZ 228 and 222. Both miss the target. |
+| `NOT RUN` | Files from other programs, files of several gigabytes. |
 
 ## Evidence, 2026-12-26, JPEGs at half size
 

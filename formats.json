@@ -297,6 +297,31 @@
       "notes": "Brighter than white is clipped; no tone mapping. No XYZE or turned files."
     },
     {
+      "name": "OpenEXR",
+      "extensions": [
+        "exr"
+      ],
+      "status": "partial",
+      "decoder": "xpv",
+      "notes": "Uncompressed, RLE, ZIPS, ZIP, PIZ, PXR24, B44 and B44A; lines, tiles and the first part; colour, gray and alpha. No DWAA, DWAB, HTJ2K or Zstandard, no subsampled or deep data. The data window is shown. Brighter than white is clipped; no tone mapping.",
+      "firstPictureMs": [
+        {
+          "sample": "ZIP",
+          "spare": 197,
+          "cold": 209,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        },
+        {
+          "sample": "PIZ",
+          "spare": 228,
+          "cold": 222,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        }
+      ]
+    },
+    {
       "name": "PFM",
       "extensions": [
         "pfm"
