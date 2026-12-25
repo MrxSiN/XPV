@@ -307,15 +307,15 @@
       "firstPictureMs": [
         {
           "sample": "ZIP",
-          "spare": 197,
-          "cold": 209,
+          "spare": 101,
+          "cold": 161,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         },
         {
           "sample": "PIZ",
-          "spare": 228,
-          "cold": 222,
+          "spare": 101,
+          "cold": 164,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }
@@ -453,7 +453,7 @@
       "firstPictureMs": [
         {
           "spare": 92,
-          "cold": 159,
+          "cold": 153,
           "meetsSpareTarget": true,
           "meetsColdTarget": false
         }

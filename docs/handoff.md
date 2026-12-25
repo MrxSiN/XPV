@@ -785,3 +785,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 3,154,989 bytes, root `2e85c6878c8fd41a6e70ac247a20b04c8d31ceec632498bc2d373d40ba1cbbc9`, SHA-256 `1b9cfd5aa11dce8466d0ac68ce5f5e8a731ddf8f4207ca0ea9bf726752fad684` |
 | `build/XPV.exe` | 1,477,120 bytes, SHA-256 `0369f5122aab6ca63785c99af936a79a01b9df0499e466ae4f0fb2097bf94f99` |
 | `build/XPV.provenance` | SHA-256 `3dd501682d9d74f67e3d03675d4116691d0625da48ec0bf97587475a162a00c5` |
+
+`transactions/xpv-winui-few.batch` makes PNG, TIFF and OpenEXR faster and lets the window start while a decoder works. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-26-faster-png-tiff-and-openexr)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 3,180,785 bytes, root `5475d1f4fbbf0f58432af6f378adfab4c9937f4c6a1c615e75d1e36fc4becc28`, SHA-256 `550628bad75724c294327375703b01de4d1c3745f90e34b1c735b32a6928c0cb` |
+| `build/XPV.exe` | 1,218,560 bytes, SHA-256 `178de45a5043e64a9a8ba091278e87ad0ca6e9e911ce75db717842cf81af6eee` |
+| `build/XPV.provenance` | SHA-256 `f4fc36ffc8c7334d4952ffc9cb830b859a231cc0b48bcdeef2dc5b802d4eb340` |

@@ -113,7 +113,8 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 - The data is cut into up to `STRETCHES` parts. Each thread searches its part for the start of a deflate block with its own codes and unpacks from there. Bytes that would come from the 32 KB before the part are kept as references. Once the part before is known, they are replaced. Every part must end exactly where the next one starts, so a false start cannot give a wrong picture. When a start fails within its first 32768 values, the search goes on behind it; a later failure makes the file go to Windows.
 - The filters are undone in bands of `P_BAND` rows. A thread follows `P_PIECE` pixels behind the one that does the band above.
 - Accepted: 8 bits a value without interlacing: gray, RGB, palette, gray with alpha and RGBA, with transparency for palettes. Left to Windows: 16-bit, 1-, 2- and 4-bit and interlaced files, a transparent colour in gray or RGB, data that starts with a stored or fixed-code block (fast encoders write those, and they cannot be split), pictures below `PNG_LEAST` pixels, computers with fewer than 4 processors, and damaged data.
-- While the process is younger than `START_SPAN`, the window needs processors too. Then the decoder uses three quarters of them and leaves files with less than 8 bits a pixel to Windows.
+- The threads read the file together, each its share, into the main range. Then the main thread lists the data chunks, at most `LIST_MAX`, and each thread copies what it needs through that list.
+- While the process is younger than `START_SPAN`, files with less than 8 bits a pixel are left to Windows, and the decoder uses at most three quarters of the processors.
 - Checksums, gamma, colour and orientation chunks are ignored. Windows ignores them too, except that it leaves the last rows black when the checksum of the pixel data is wrong; XPV shows them.
 
 | Name | Value | Meaning |
@@ -122,10 +123,11 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 | `START_SPAN` | 1500000 | 150 ms, in units of 100 ns |
 | `P_MOST` | 150994944 | Most bytes of unpacked data |
 | `P_SEARCH` | 1048576 | Bytes searched for the start of a block |
-| `STRETCHES`, `P_BAND`, `P_PIECE` | 64, 4, 256 | Parts of the data; rows of a band; pixels of a piece |
-| `P_W`–`P_NEXT` | 1200–1344 | Range offsets of the PNG numbers |
+| `STRETCHES`, `P_BAND`, `P_PIECE` | 48, 4, 256 | Parts of the data; rows of a band; pixels of a piece |
+| `P_W`–`P_SIZE` | 1200–1383 | Range offsets of the PNG numbers, the two counters, the file, its size, the chunk used last and the length of the list |
 | `P_LEFT`, `P_DONE` | 1920, 8192 | Threads that are done with the values of others; progress of the last 32 bands |
-| `P_START`–`P_STATE` | 16384–19968 | Start, end, length, place and state of each part |
+| `P_START`–`P_STATE` | 16384–20479 | Start, end, length, place and state of each part |
+| `P_HELD`, `P_READ` | 20480, 20544 | The two parts whose byte tables a thread holds; threads that have read their share |
 | `P_KRAFT`–`P_SMALL` | 2359296–2367680 | Tables for the block search |
 | `P_TAILS`, `P_KNOWN` | 16777216, 33554432 | Last 32768 values of each part; the byte for each value |
 | `P_RING`, `P_WORK` | 3221225472 | Last rows of the last 32 bands, in the main range; a thread's rows, in its own |
@@ -151,6 +153,20 @@ A QOI file is refused when its data ends early, or when its channel or colour sp
 `xpv-winui-heic` adds XPV's own HEIC decoder, so these files no longer need Windows' HEVC codec. It takes still pictures with 8 bits a sample and 4:2:0 chroma, as one item or as a grid of equal tiles, turned or mirrored. The colours follow the file's `nclx` box, or else the stream, with the matrices BT.601, BT.709 and BT.2020 in full or limited range. Up to 16 threads each reopen the file and take tiles in turn, the largest first. Anything else goes to Windows as before: 10 bits, other chroma, several slices or scaling lists, alpha, a clean aperture, overlays, sequences and damaged files. So does a picture above `HEIC_FEW` pixels with fewer than 4 tiles.
 
 For a page, `native_page` gets the size of the box and gives the pixels in the size shown; the stream then only tells WIC the size of the whole. If the picture is shown at half its size or less, HEIC tiles are written at half size, each pixel the mean of 4. `area_fit` then makes the size shown, for every format that XPV decodes itself: each new pixel is the mean of the area it covers, shared between threads, `S_ROWS` rows at a time. `decode_pipeline` skips Windows' scaler when the sizes are already equal. A quarter turn on screen swaps the sides of the box. Full detail still uses `native_stream` and gets every pixel.
+
+`xpv-winui-few` makes these decoders faster without changing what they accept:
+
+- PNG, TIFF and OpenEXR also write half-size pictures for a page (`half_will_do`), each pixel the mean of 4. Strips with an odd number of rows are taken in pairs, so that both rows of a mean are in one thread.
+- Threads take strips, tiles and blocks from one shared counter.
+- While the process is younger than `START_SPAN`, WinUI is still making the window. `hands` then gives the decoder half the processors, and its threads run below normal priority (`gently`). Otherwise the decoder delays the window by about 16 ms.
+- Functions have at most three parameters of their own. The others are stored at `FEW_ARGS` before the call, because XAX keeps nothing in registers in larger functions ([issue 520](https://github.com/MrxSiN/XAX/issues/520)).
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `SHARE` | 4 | Eighths of the processors used while the window is being made |
+| `FEW_ARGS` | 7168 | Parameters after the third |
+| `J_AGES` | 7400 | Start time of the process and the time now |
+| `T_NEXT` | 1384 | The shared counter |
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -753,6 +769,21 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, faster PNG, TIFF and OpenEXR
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *. "Before" is the build without `xpv-winui-few`. The 12-megapixel pictures hold noise, so they are harder than most photos.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All fourteen check programs exit 0. The PNG checks were made again, because parameters moved. |
+| `EXECUTED` | 204 small TIFF, PNG and OpenEXR files *: in the 158 that give a scaled picture, no value is more than 2.1 of 255 from the exact mean. 40 with alpha give the full picture instead. 6 PNG files go to Windows, as before. |
+| `EXECUTED` | 47271 damaged TIFF, PNG and OpenEXR files * give no crash or hang. |
+| `EXECUTED` | The 30 HEIC files * give the same result as before: 29 as the reference decoder, one refused on purpose. |
+| `MEASURED` | First picture with the spare, median of 7: TIFF LZW 94 ms (89–99), OpenEXR ZIP 101 (101–103) and PIZ 101 (97–110), PNG 104 (100–111), HEIC 92 (84–99), JPEG 81 (77–82). OpenEXR and PNG miss 100 ms by 1 to 4 ms. |
+| `MEASURED` | Without the spare, before and after in turn, median of 8: PNG 183 and 175 ms, TIFF 170 and 158, OpenEXR ZIP 217 and 165, HEIC 175 and 162. A second run of 7, only after: 168, 156, 161 and 153. All miss 150 ms. |
+| `MEASURED` | Decoding and scaling to 1804 pixels *: PNG 52 ms, TIFF 45, OpenEXR ZIP 53, HEIC 44. |
+| `NOT RUN` | Other processors, files outside the file cache, little memory. |
 
 ## Evidence, 2026-12-26, spare that has drawn once
 
