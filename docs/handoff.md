@@ -753,3 +753,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,418,698 bytes, root `48bb4577eefb58a1eb40d4099a38294d5a530c4d116508b1a4bfd5a3f841d29d`, SHA-256 `09036b7d1e825898edc59dc712dc0ab6f490f6d2edf5e6fb3957d646064a573e` |
 | `build/XPV.exe` | 1,005,568 bytes, SHA-256 `4784b1dc7462a683f1c1c80b2411cf4cf23892083ac120fc24c0b7edc20641e8` |
 | `build/XPV.provenance` | SHA-256 `5890a3020301574fddfe297c095013b1efc036e55fbcd908ce2212386e33ed8f` |
+
+`transactions/xpv-winui-half.batch` opens large progressive JPEGs that are shown at half size faster. [Design](xpv.md#large-progressive-jpegs), [evidence](xpv.md#evidence-2026-12-26-jpegs-at-half-size)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,489,799 bytes, root `5a2c64f41aa0ea4fb59cb1085c04e7a34aef042182ba758f7dbffbe3950f0bcb`, SHA-256 `cc94247ad85583564777ea6e631b2453f8a5801e15b395c74725091136e8c03f` |
+| `build/XPV.exe` | 1,025,024 bytes, SHA-256 `2981f69ac4c08d70c0e6a81a88284b505cc9d783e0c542a5cf4fcd15749b22a6` |
+| `build/XPV.provenance` | SHA-256 `919aa41fd770b3e442226ead33dda800f6faf6a5685cbeefc33615a72c043f61` |

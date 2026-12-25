@@ -288,13 +288,15 @@ At 1/8 the decoder reads the DC scans of all components and the chroma AC scans.
 
 At 1/4 it reads every scan. Luma keeps 24 AC coefficients per block for the 2x2 transform, chroma 48 for a 4x4 one, so chroma needs no enlarging.
 
-With more than one processor, `transactions/xpv-winui-jpeg-threads.batch` shares the work between three threads. The decode thread takes the scans of luma, and each of two helpers those of one chroma component. Every thread opens and reads the file itself and only looks for the end of the other scans, so every scan is still checked by one of them. A helper refuses the file when its size in pixels is not the one the buffers were made for. An error in one thread stops the others. Afterwards the three make the rows of the picture in turn, groups of 2 rows at 1/8 and of 4 at 1/4. What a thread that cannot be created would have done is done by the decode thread, which waits for the helpers before it frees anything.
+At 1/2 (`transactions/xpv-winui-half.batch`) it reads every scan too. Luma keeps 48 coefficients for the 4x4 transform, chroma all 63 for an 8x8 one. Zooming in still decodes the original.
+
+With more than one processor, `transactions/xpv-winui-jpeg-threads.batch` shares the work between three threads. The decode thread takes the scans of luma, and each of two helpers those of one chroma component. Every thread opens and reads the file itself and only looks for the end of the other scans, so every scan is still checked by one of them. A helper refuses the file when its size in pixels is not the one the buffers were made for. An error in one thread stops the others. Afterwards the three make the rows of the picture in turn, groups of 2 rows at 1/8, of 4 at 1/4 and of 8 at 1/2. What a thread that cannot be created would have done is done by the decode thread, which waits for the helpers before it frees anything.
 
 It is used only when all of this holds; otherwise, or when a buffer or the WIC bitmap cannot be made, the Windows frame is used as before:
 
 - `SOF2`, 8 bits, YCbCr with 4:2:0 sampling, no restart interval, within the source limits
-- One side of the reduced picture, after EXIF rotation, is at least as long as that side of the primary screen, and the reduced picture is not smaller than the picture to be shown. 1/8 is used when it qualifies, otherwise 1/4
-- At 1/4, the photo is at most 32768 pixels wide as stored, and luma AC scans use Huffman table 0 or 1
+- One side of the reduced picture, after EXIF rotation, is at least as long as that side of the primary screen, and the reduced picture is not smaller than the picture to be shown. The smallest that qualifies of 1/8, 1/4 and 1/2 is used
+- At 1/4 the photo is at most 32768 pixels wide as stored, at 1/2 at most 16384. At both, luma AC scans use Huffman table 0 or 1
 - Every scan continues exactly where the one before it for that component stopped, every coefficient is complete at the end, and the coded data of each decoded scan has no error and ends at the next marker
 - Its frame size equals the one WIC reports
 
@@ -304,9 +306,9 @@ A file that fails halfway costs the time spent until then, on top of the Windows
 | --- | --- | --- |
 | `EIGHTH_BYTES` | 805306368 | Most memory for coefficients, DC values and pixels together |
 | `MAX_SCANS`, `MAX_AC_SCANS` | 64, 16 | Most scans, and most decoded AC scans |
-| `CHUNK`, `BLOCK`, `BLOCK4` | 1024, 56, 104 | Blocks copied to the work area at a time; bytes per block with 24 and with 48 coefficients: one bit per nonzero coefficient, then values of 2 bytes |
+| `CHUNK`, `BLOCK`, `BLOCK4`, `BLOCK8` | 1024, 56, 104, 136 | Blocks copied to the work area at a time; bytes per block with 24, 48 and 63 coefficients: one bit per nonzero coefficient, then values of 2 bytes |
 
-The threads share a block of 16384 bytes: path, screen box, source size, buffers and stop word at 0–55, and a copy of the first 12288 bytes of the work area at 4096. In each work area 5760–5879 hold the address of that block, the components and rows of this thread, the thread handles and a copy of the block's first bytes. The decoder otherwise uses the preview decoder's work area layout with these differences: 3200–3455 scan state, 3456 needed-coefficient table, 3520 progress per coefficient, 3776 and 4288 quantiser tables, 5248 work space of the 4x4 transform, 5504 and 5568 coefficient slots of the two transforms, 131072 rows and coefficient blocks, 196608 two AC tables and, once the scans are read, the rows of the picture; at 1/4 those are at 262144 and the pixel row at 294912. 3408–3455 hold the reduction, block sizes and row addresses. Its result is in the shared record at 192–231: pixels, width, height, source width, source height. The worker view holds the WIC bitmap at offset 80. The decode thread owns and frees all of it.
+The threads share a block of 16384 bytes: path, screen box, source size, buffers and stop word at 0–55, and a copy of the first 12288 bytes of the work area at 4096. In each work area 5760–5879 hold the address of that block, the components and rows of this thread, the thread handles and a copy of the block's first bytes. The decoder otherwise uses the preview decoder's work area layout with these differences: 3200–3455 scan state, 3456 needed-coefficient table, 3520 progress per coefficient, 3776 and 4288 quantiser tables, 5248 work space of the 4x4 transform, 5504, 5568 and 5632 coefficient slots of the three transforms, 131072 rows and coefficient blocks, 196608 two AC tables and, once the scans are read, the rows of the picture; at 1/4 those are at 262144 and the pixel row at 294912, at 1/2 the work space is at 458752, the rows are at 459264, 524800 and 590336 and the pixel row at 655872. 3408–3455 hold the reduction, block sizes and row addresses. Its result is in the shared record at 192–231: pixels, width, height, source width, source height. The worker view holds the WIC bitmap at offset 80. The decode thread owns and frees all of it.
 
 ### Cross-fade
 
@@ -637,7 +639,7 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 9, 10 | Mutations; separate and repeated scans |
 | 11, 12 | Cancellation; eligibility and 100 opens without a growing handle count or memory |
 
-`tests/xpv-jpeg-eighth-checks.batch` is rooted at `graph/XPV.xax` and checks the decoder for large progressive JPEGs against libjpeg-turbo's 1/8 and 1/4 pictures of made-up images, with 40000 deterministic mutations at each size (seeds 2463534242 and 362436069). It takes about 35 seconds. Arguments, temporary file and build are those of the preview decoder checks.
+`tests/xpv-jpeg-eighth-checks.batch` is rooted at `graph/XPV.xax` and checks the decoder for large progressive JPEGs against libjpeg-turbo's 1/8, 1/4 and 1/2 pictures of made-up images, with 40000 deterministic mutations at each size (seeds 2463534242, 362436069 and 521288629). It takes about 45 seconds. Arguments, temporary file and build are those of the preview decoder checks.
 
 | Exit bit | Failure |
 | --- | --- |
@@ -646,6 +648,7 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 5, 6 | Mutations; 200 opens from a file without a growing handle count |
 | 7, 8, 9 | At 1/4: pixels; files that must be refused; mutations |
 | 10 | 1200 mutations decoded from memory by one thread and from a file by three: a different picture or decision, or a leak |
+| 11, 12, 13 | At 1/2: pixels; files that must be refused; mutations |
 
 `tests/xpv-format-checks.batch` is rooted at `graph/XPV.xax` and checks the QOI decoder and the icon choice on made-up files, with 4000 deterministic mutations (seed 362436069). It takes no argument and writes and removes `xpv-format-check.tmp` in the current folder; exit 0 is a pass.
 
@@ -716,6 +719,18 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, JPEGs at half size
+
+Same PC as below, compiler XAX `8c1773c3`. The checks used the installed executable; the times are from a test program that calls the graph's decoder. The photos are the owner's.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All twelve check programs exit 0. |
+| `EXECUTED` | 137 photos give the same picture as before in every pixel. |
+| `MEASURED` | 46 of them now use the 1/2 path, median 20 megapixels. Decoding takes 128 ms instead of 208, 90 % are done in 202 ms instead of 334. Processor time is about the same, 219 instead of 226 ms. The other sizes did not change. |
+| `EXECUTED` | 7 of 9 broken variants make the checks fail. One is harmless below the width limit of 16384, one loosens a range that no sample reaches. |
+| `NOT RUN` | First picture timing from the start of the program. |
 
 ## Evidence, 2026-12-26, holding an arrow key
 
