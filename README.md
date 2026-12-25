@@ -33,7 +33,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the nineteen transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the twenty transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -42,7 +42,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-pan', 'xpv-winui-preview', 'xpv-winui-parallel', 'xpv-winui-preview-fast', 'xpv-winui-startup',
     'xpv-winui-icon', 'xpv-winui-spare', 'xpv-winui-fade',
     'xpv-winui-eighth', 'xpv-winui-quarter', 'xpv-winui-formats', 'xpv-winui-fullscreen',
-    'xpv-winui-more-formats') {
+    'xpv-winui-more-formats', 'xpv-winui-jpeg2000') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -57,7 +57,7 @@ Each command must exit 0. The expected hashes are in `build/XPV.sha256`. [Check 
 
 ## Status
 
-XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS and DDS files, camera raw files that hold a large JPEG, and HEIC, AVIF and other camera raw files when Windows has the codec. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
+XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, DDS and JPEG 2000 files, camera raw files that hold a large JPEG, and HEIC, AVIF and other camera raw files when Windows has the codec. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
 
 ### Formats
 
@@ -70,17 +70,18 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS an
 | TIFF | ✓ | ✓ uncompressed 99 ms, ✗ LZW 165 ms | ✓ uncompressed 131 ms, ✗ LZW 156 ms | First page only, no BigTIFF |
 | WebP | ✓ | ✗ lossy 226 ms, ✗ lossless 256 ms | ✗ lossy 237 ms, ✗ lossless 267 ms | First frame only |
 | ICO, CUR | ✓ | ✓ 43 ms | ✓ 120 ms | Largest image; CUR not timed |
-| QOI | ✓ | ✗ 106 ms | ✓ 133 ms |  |
-| TGA | ✓ | ✗ raw 106 ms, ✗ run-length 115 ms | ✓ raw 144 ms, ✓ run-length 137 ms |  |
-| PCX | ✓ | ✗ 124 ms | ✓ 141 ms |  |
-| PNM, PAM | ✓ | ✗ 101 ms | ✓ 132 ms |  |
-| ICNS | partly | not measured | not measured | Largest PNG or run-length entry; no JPEG 2000 entries |
-| DDS | partly | ✗ RGBA 103 ms, ✗ BC1 118 ms, ✗ BC7 220 ms | ✓ RGBA 139 ms, ✓ BC1 136 ms, ✗ BC7 221 ms | No BC6H, signed or floating-point formats |
+| QOI | ✓ | ✗ 101 ms | ✓ 136 ms |  |
+| TGA | ✓ | ✓ raw 84 ms, ✗ run-length 101 ms | ✓ raw 144 ms, ✓ run-length 138 ms |  |
+| PCX | ✓ | ✗ 121 ms | ✓ 141 ms |  |
+| PNM, PAM | ✓ | ✓ 82 ms | ✓ 142 ms |  |
+| ICNS | partly | not measured | not measured | Largest PNG, JPEG 2000 or run-length entry |
+| DDS | partly | ✓ RGBA 87 ms, ✓ BC1 87 ms, ✗ BC7 114 ms | ✓ RGBA 143 ms, ✓ BC1 144 ms, ✗ BC7 152 ms | No BC6H, signed or floating-point formats |
 | AVIF | partly | ✗ 186 ms | ✗ 182 ms | Needs Windows' AV1 codec. No transparency, strong colours can shift |
 | HEIC | partly | ✗ 179 ms | ✗ 175 ms | Needs Windows' HEVC codec. One sample, pixels not checked |
 | Camera raw with a large JPEG inside | ✓ | ✓ NEF 83 and 94 ms, ✓ RAF 97 ms, ✓ ORF 95 ms, ✗ CR3 103 ms, ✗ PEF and DNG 116 ms, ✗ CR2 127 ms | ✓ 132 to 140 ms | Shows the camera's own JPEG |
 | Other camera raw | partly | ✗ 578 ms | ✗ 589 ms | Needs Windows' raw codec. The ARW and RW2 samples and one RAF are of this kind |
-| JPEG XL, JPEG 2000 | ✗ | – | – | Windows has no working codec for them here |
+| JPEG 2000 | partly | ✗ lossless 446 ms, ✗ lossy 396 ms, ✗ lossy in tiles 303 ms | ✗ lossless 465 ms, ✗ lossy 414 ms, ✗ lossy in tiles 330 ms | No high-throughput (HTJ2K) files, regions of interest or more than 4 components |
+| JPEG XL | ✗ | – | – | Windows has no working codec for it here |
 
 The times run from launch to the picture on screen, medians of 3 to 7 on one PC. All timed rows but ICO, HEIC, BC7 and camera raw use the same 12-megapixel picture, so a larger photo takes longer. [All details and limits](formats.json)
 

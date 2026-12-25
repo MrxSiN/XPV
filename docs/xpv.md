@@ -50,6 +50,23 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 | `ROW_BYTES` | 262144 | Longest packed row. DDS pictures are at most 16384 wide |
 | `NIN_SIZE`, `NOUT_SIZE` | 65536, 65536 | Bytes read, and pixels written, at a time |
 
+`xpv-winui-jpeg2000` adds JPEG 2000 and spreads the work over threads:
+
+- JPEG 2000 is read from a JP2 file, a bare codestream or an Apple icon entry: both wavelets, all progression orders and code-block styles, layers, precincts, tiles, palettes, subsampling, up to 16 bits and 4 components. Regions of interest, changed progression orders, packed packet headers, high-throughput files and files that end early are refused. Values with more than 8 bits are scaled down. A component without a sample in a tile counts as zeros there.
+- Every JPEG 2000 thread reserves its own 8 GiB address range and commits only what it needs. Code blocks, wavelets and output rows are shared between threads; from `MANY_TILES` tiles on, each thread decodes whole tiles from its own copy of the file.
+- Raw TGA, binary PNM and DDS have rows of a fixed size, so each thread reopens the file and decodes its share. If a thread fails, the rows are decoded again on one thread.
+- For QOI, PCX, text PNM and run-length TGA four threads only make the memory of the output present.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `WORKERS`, `TOUCHERS` | 16, 4 | Most decoding threads, never more than there are logical processors; threads that make output memory present |
+| `MANY_TILES` | 8 | Tiles from which each thread decodes whole tiles |
+| `COPIES` | 1073741824 | Most memory for the threads' copies of a JPEG 2000 file; fewer threads are used above it |
+| `FILE_MAX` | 536870912 | Largest JPEG 2000 file |
+| `PLANES_MAX` | 1610612736 | Most memory for decoded JPEG 2000 components, 32 bits a value |
+| `ARENA`, `ARENA_END` | 33554432, 1073741824 | Range offsets of the block, precinct and tile records |
+| `LINES`, `FILE`, `PLANES` | 12582912, 1073741824, 2147483648 | Range offsets of a thread's rows, the file and the components |
+
 A QOI file is refused when its data ends early, or when its channel or colour space byte is not one the format defines. The decode cannot be stopped halfway; closing the window ends the process without waiting for it.
 
 | Format work area offset | Content |
@@ -61,6 +78,7 @@ A QOI file is refused when its data ends early, or when its channel or colour sp
 | 65528, 65536 | Unread bytes kept from the last read; input |
 | 196608 | Output |
 | 72–224 | Error flag, file size, picture size, alpha mask, run state, random-access position, byte order, best JPEG found, raw size, orientation, open directories |
+| 400–719 | Helper threads: job page, 16 handles, their error flags, and which decoder handles the rows, its numbers, row size and data position |
 | 8192, 9216 | Palette, 256 pixels; offsets of up to 32 directories |
 | 9472–9983 | Block formats: end points, weights, colours, alphas, indices |
 | 266240 | One packed row |
@@ -376,13 +394,21 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 
 `tests/xpv-format-checks.batch` is rooted at `graph/XPV.xax` and checks the QOI decoder and the icon choice on made-up files, with 4000 deterministic mutations (seed 362436069). It takes no argument and writes and removes `xpv-format-check.tmp` in the current folder; exit 0 is a pass.
 
-`tests/xpv-format-more-checks.batch` does the same for TGA, PNM, PCX, DDS, Apple icons and raw files: 50 accepted and 37 refused files, 6000 mutations, a memory limit and a leak check. Its file is `xpv-format-more-check.tmp`.
+`tests/xpv-format-more-checks.batch` does the same for TGA, PNM, PCX, DDS, Apple icons, raw files and JPEG 2000: 74 accepted and 54 refused files, 6000 mutations, a memory limit, a leak check and a picture decoded on several threads. Its file is `xpv-format-more-check.tmp`.
 
 | Exit bit | Failure |
 | --- | --- |
 | 0, 1 | QOI pixels and bitmap header; files that must be refused, and the memory cap |
 | 2, 3 | Icon and cursor choice; a picture larger than every buffer |
 | 4, 5 | Mutations; 900 opens without a growing handle count or memory |
+
+For `xpv-format-more-checks`:
+
+| Exit bit | Failure |
+| --- | --- |
+| 0–5 | TGA; PNM; PCX; DDS; Apple icons; camera raw |
+| 6, 7, 8 | Files that must be refused, and the memory limit; mutations; leaks |
+| 9, 10 | JPEG 2000; rows shared between threads |
 
 ## Evidence, 2026-12-25, fullscreen
 
@@ -593,6 +619,32 @@ Windows 11 build 26300, Ryzen 9 5900HS, 40 GB RAM, 3440×1440, XAX `e1920f9b5898
 | `NOT RUN` | Fuzzing beyond the four fixtures, HEIF, AVIF, WebP and RAW files, multiple monitors, Explorer drag-and-drop, and the performance qualification in the family contract. |
 
 Known limitation: a crafted progressive JPEG within the pixel limit can still make the Windows codec commit about 1.6 GB before it fails.
+
+## Evidence, 2026-12-25, JPEG 2000 and threads
+
+One 2560x1440 screen at 100% scaling, 16 logical processors, compiler XAX `8c1773c3` (release 0061), final executable unless marked *.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All six check programs exit 0. The twenty transactions replay to the same graph. All 37 broken variants * of the decoders and their threads make the new checks fail. |
+| `EXECUTED` | 41 made-up JPEG 2000 files match OpenJPEG: the 35 lossless ones in every pixel, the lossy ones within 1 of 255. 32 combinations of code-block styles come back exactly. |
+| `EXECUTED` | The earlier 86 TGA, PNM, PCX, DDS and Apple icon files give the same result as before the threads. Five 12-megapixel files decoded 25 times * give the same bytes every time. |
+| `EXECUTED` | 16,000 damaged JPEG 2000 files, 46,000 more * and 12,000 damaged files * of the other formats give no crash. An earlier build did crash on some: a component without samples in a tile was read past its end. The check program found it; that file is now one of its cases. |
+| `EXECUTED` | On screen 12-megapixel lossless JPEG 2000, TGA, PPM, PCX, RGBA DDS and QOI files, and Apple icons with a PNG or JPEG 2000 entry, match the PNG in every pixel. A cut JPEG 2000 file shows the error message. |
+| `EXECUTED` | Window states, spare, option and 30 closes behave as before. |
+| `MEASURED` | Peak commit of the decoder alone: 302 MB for 12 megapixels lossy, 322 MB in 256-pixel tiles, 1598 MB for a tiled file of 500 MB. |
+| `MEASURED` | First picture, median ms (range) of 7 runs on a quiet PC: table below. |
+| `NOT RUN` | JPEG 2000 files from cameras, scanners or cinema, processors with few threads, files that are not in the file cache. |
+
+| 12-megapixel sample | Spare | Cold |
+| --- | --- | --- |
+| TGA raw, run-length | 84 (82–89), 101 (99–105) | 144 (137–150), 138 (132–147) |
+| PPM | 82 (80–84) | 142 (130–164) |
+| PCX | 121 (117–125) | 141 (136–145) |
+| QOI | 101 (98–104) | 136 (130–141) |
+| DDS RGBA, BC1, BC7 | 87 (84–93), 87 (85–90), 114 (112–117) | 143 (134–147), 144 (134–151), 152 (147–157) |
+| JPEG 2000 lossless, lossy | 446 (436–495), 396 (388–405) | 465 (456–467), 414 (406–442) |
+| JPEG 2000 lossy, 256-pixel tiles | 303 (293–314) | 330 (312–346) |
 
 ## Evidence, 2026-12-25, more formats
 

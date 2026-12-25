@@ -181,8 +181,8 @@
       "notes": "Up to 201 megapixels. A file cut short is refused.",
       "firstPictureMs": [
         {
-          "spare": 106,
-          "cold": 133,
+          "spare": 101,
+          "cold": 136,
           "meetsSpareTarget": false,
           "meetsColdTarget": true
         }
@@ -199,15 +199,15 @@
       "firstPictureMs": [
         {
           "sample": "raw",
-          "spare": 106,
+          "spare": 84,
           "cold": 144,
-          "meetsSpareTarget": false,
+          "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "run-length",
-          "spare": 115,
-          "cold": 137,
+          "spare": 101,
+          "cold": 138,
           "meetsSpareTarget": false,
           "meetsColdTarget": true
         }
@@ -223,7 +223,7 @@
       "notes": "1, 2, 4 and 8 bits, planes and 24 bit.",
       "firstPictureMs": [
         {
-          "spare": 124,
+          "spare": 121,
           "cold": 141,
           "meetsSpareTarget": false,
           "meetsColdTarget": true
@@ -245,9 +245,9 @@
       "firstPictureMs": [
         {
           "sample": "PPM",
-          "spare": 101,
-          "cold": 132,
-          "meetsSpareTarget": false,
+          "spare": 82,
+          "cold": 142,
+          "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
       ]
@@ -259,7 +259,7 @@
       ],
       "status": "partial",
       "decoder": "xpv-selects-windows-decodes",
-      "notes": "The largest PNG or run-length entry. JPEG 2000 entries, and 1, 4 and 8 bit ones, are skipped."
+      "notes": "The largest PNG, JPEG 2000 or run-length entry. 1, 4 and 8 bit ones are skipped."
     },
     {
       "name": "DDS",
@@ -272,22 +272,22 @@
       "firstPictureMs": [
         {
           "sample": "BC1",
-          "spare": 118,
-          "cold": 136,
-          "meetsSpareTarget": false,
+          "spare": 87,
+          "cold": 144,
+          "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "RGBA",
-          "spare": 103,
-          "cold": 139,
-          "meetsSpareTarget": false,
+          "spare": 87,
+          "cold": 143,
+          "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "BC7, all block modes at random",
-          "spare": 220,
-          "cold": 221,
+          "spare": 114,
+          "cold": 152,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }
@@ -422,11 +422,37 @@
     {
       "name": "JPEG 2000",
       "extensions": [
-        "jp2"
+        "jp2",
+        "j2k",
+        "j2c",
+        "jpc"
       ],
-      "status": "unsupported",
-      "decoder": "none",
-      "notes": "Windows has no codec for it."
+      "status": "partial",
+      "decoder": "xpv",
+      "notes": "Lossless and lossy, up to 4 components of 16 bits, palettes and tiles. High-throughput (HTJ2K) files, regions of interest and files cut short do not open. Up to 201 megapixels.",
+      "firstPictureMs": [
+        {
+          "sample": "lossless",
+          "spare": 446,
+          "cold": 465,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        },
+        {
+          "sample": "lossy",
+          "spare": 396,
+          "cold": 414,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        },
+        {
+          "sample": "lossy, 256-pixel tiles",
+          "spare": 303,
+          "cold": 330,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        }
+      ]
     }
   ]
 }

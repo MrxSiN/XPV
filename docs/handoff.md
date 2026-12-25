@@ -27,7 +27,7 @@ The pinned seed verified two independent materializations of the DLL build snaps
 
 ## Continue here, 2026-12-25
 
-The current graph is the one described in [TGA, PCX, PNM, DDS, Apple icons and camera raw](#tga-pcx-pnm-dds-apple-icons-and-camera-raw-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
+The current graph is the one described in [JPEG 2000 and threads](#jpeg-2000-and-threads-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
 
 Owner decisions that still apply:
 
@@ -41,7 +41,7 @@ Possible next steps, each needing the owner's go-ahead:
 
 1. The items marked `NOT RUN`: a second monitor, other display scaling, a real theme change, sleep and sign-out, a screen reader, touch and pen, files not yet in the file cache.
 2. Faster sharp picture at 1/4 by decoding luma and chroma on two threads. The gain is an estimate.
-3. Formats that miss the time target (WebP, AVIF, HEIC, raw, LZW TIFF, and PNG, GIF and QOI with the spare), and those without a Windows codec.
+3. Formats that still miss the time target. In Windows' codecs: PNG, WebP, AVIF, HEIC, LZW TIFF, GIF and some raw files. In XPV's own: JPEG 2000, PCX and BC7, and run-length TGA and QOI by 1 ms. JPEG XL does not open.
 4. The remaining directives: gallery, editing.
 
 XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters.
@@ -612,3 +612,13 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 969,779 bytes, root `999a9fe704079dd578df6bf9057bc85dc4d9d5940695ebc5b1d7fa8e683f7de5`, SHA-256 `1d798b4d249f10936ad63a814a261c74c6c10feaf44483ecec2838b271bc8e0a` |
 | `build/XPV.exe` | 357,376 bytes, SHA-256 `128f67c570b37961a8c9bd7f34f36f01a7953bc74575df5eb578c090df41f130` |
 | `build/XPV.provenance` | SHA-256 `24ef7ac1ca36434d661af9752bada497698b1f60c0e62181096546c340e721b5` |
+
+## JPEG 2000 and threads, 2026-12-25
+
+`transactions/xpv-winui-jpeg2000.batch` replaces `native_stream` with one that also decodes JPEG 2000 and spreads the decoders over threads. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-jpeg-2000-and-threads), [table](../README.md#formats)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 1,253,567 bytes, root `0869ab2c1d4d9bdbfeace008288c8e54a6255385638445617bc9b5fa28142964`, SHA-256 `2a823c02cb481db90db53d91816c72bdc9019b838ba9fd11f5d2f6a3f366df9d` |
+| `build/XPV.exe` | 435,200 bytes, SHA-256 `e962105dbdcf68772da586b9fe8ac2d45614a54ce9941e2d150f8c5a32e60373` |
+| `build/XPV.provenance` | SHA-256 `1aa2986be23beb807433c8142ea0b6c3501abe6a8978ad7bc5cc74cd06850ed9` |
