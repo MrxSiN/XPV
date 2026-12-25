@@ -470,15 +470,17 @@ The photo before stays on the screen until the next one is sharp. Only after `PA
 
 | Name | Value | Meaning |
 | --- | --- | --- |
-| `POOLED` | 16 | Places for photos decoded ahead |
-| `LIMIT` | half the processors, 2 to 8 | Decodes at a time, kept at 1728 |
-| Photos ahead | 1, 5, 12 | After opening, after a step, while a key is held |
-| `MEMORY_LEAST` | 3 GiB | With less free memory only 1 photo ahead and 2 decodes |
+| `POOLED` | 32 | Places for photos decoded ahead |
+| `LIMIT` | one per physical core, at most three quarters of the logical processors, 2 to 28 | Decodes at a time, kept at 1728 |
+| `COST` | bytes of the current photo at 32 bits per pixel, at least `COST_LEAST` (64 MiB) | What one decode is taken to need. All of them together may use half the free memory, which lowers the number of decodes |
+| Photos ahead | 1, 5, decodes + 4 | After opening, after a step, while a key is held; 1 when memory allows only one decode |
 | `WAIT_MOST`, `PATIENCE` | 600, 400 ms | Longest wait of a held key; longest wait for a sharp picture, timer 9 |
 
 | State offset | Content |
 | --- | --- |
-| 1592, 1600–1727 | Key is held; photos decoded ahead |
+| 1592, 1736–1991, 1992 | Key is held; photos decoded ahead; `COST` |
+
+`transactions/xpv-winui-hold.batch` takes the limits above from the machine; they were fixed at 8 decodes and 12 photos. It also places the filmstrip directly while a key is held: the row used to glide after steps that came faster than the glide, so places on one side stayed empty.
 
 ### Motion
 
@@ -704,6 +706,7 @@ For `xpv-format-more-checks`:
 | 10, 11 | Fit of a quick picture; finding a cache entry |
 | 12, 13 | Finding a photo decoded ahead; a picture too small for the screen taken as sharp |
 | 14, 15 | A held key steps to a photo that is not ready, or never moves on; a photo decoded ahead is lost or kept |
+| 16 | Number of decodes outside its limits, or not lowered for a huge photo |
 
 `tests/xpv-animation-checks.batch` is rooted at `graph/XPV.xax`, writes a small APNG and GIF to `xpv-animation-check.tmp` and decodes every frame twice.
 
@@ -713,6 +716,20 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, holding an arrow key
+
+Same PC as below (8 cores, 16 logical processors, 40 GB), compiler XAX `8c1773c3`, installed executable.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All twelve check programs exit 0. |
+| `MEASURED` | Filmstrip while a key is held, both directions: 9 to 11 of 11 places filled, and fewer only at the real ends of the list. Before: 3 of 11. |
+| `MEASURED` | Pace on this PC is unchanged, as expected with 8 decodes: 63 and 64 pictures in 4 s, median gap 47 and 48 ms, 61 s of processor time, at most 1044 MB. Before: 61 and 62 pictures, 48 ms, 58 s, 1043 MB. |
+| `EXECUTED` | Closing at 8 moments while browsing: exit 0 every time. |
+| `EXECUTED` | 10 broken variants of the new code: 6 make the browse checks fail. 3 change only limits that this PC does not reach, and one that forgets to free photos is not noticed. |
+| `MEASURED` | One thread instead of three for photos further ahead was tried and left out: 137 photos took 18 to 24 % longer in three rounds. |
+| `NOT RUN` | Other processors, a PC with little free memory. |
 
 ## Evidence, 2026-12-26, BigTIFF
 

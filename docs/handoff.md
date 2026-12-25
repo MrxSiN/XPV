@@ -745,3 +745,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,416,213 bytes, root `2ba1fbac1f6a4b97ce61189bc03e73dfe351ce421810776b740d2d396c8202c1`, SHA-256 `d562d2faf98f5ef4a816827057467d1fa12ab37b1d67efaa2113ce31c3831756` |
 | `build/XPV.exe` | 1,004,032 bytes, SHA-256 `b0eaa412090cc14c13f77fad15536468963e1a65a87dc925317f2cbc20dd07fa` |
 | `build/XPV.provenance` | SHA-256 `12b281f135d7f9a9e72c937edefba500a5eb120985e8254e538e691b7f35909d` |
+
+`transactions/xpv-winui-hold.batch` takes the number of photos decoded ahead from the machine and keeps the filmstrip filled while an arrow key is held. [Design](xpv.md#sharp-pictures-while-browsing), [evidence](xpv.md#evidence-2026-12-26-holding-an-arrow-key)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,418,698 bytes, root `48bb4577eefb58a1eb40d4099a38294d5a530c4d116508b1a4bfd5a3f841d29d`, SHA-256 `09036b7d1e825898edc59dc712dc0ab6f490f6d2edf5e6fb3957d646064a573e` |
+| `build/XPV.exe` | 1,005,568 bytes, SHA-256 `4784b1dc7462a683f1c1c80b2411cf4cf23892083ac120fc24c0b7edc20641e8` |
+| `build/XPV.provenance` | SHA-256 `5890a3020301574fddfe297c095013b1efc036e55fbcd908ce2212386e33ed8f` |
