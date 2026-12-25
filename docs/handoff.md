@@ -37,7 +37,9 @@ Owner decisions that still apply:
 - The change to the sharp picture must be almost impossible to notice.
 - Photos from the owner's folders are only read. They are not copied into the repository or named in it.
 
-No task is open. Possible next steps, each needing the owner's go-ahead:
+First task: XAX `main` moved to `8c1773c3a58044fc9983ddf8b97d9d372159f319` after this build was finished. The pin, compiler and build here are still `8960ccc8`. Move the pin, rebuild, compare the results and rerun all checks before anything else.
+
+Possible next steps after that, each needing the owner's go-ahead:
 
 1. The items marked `NOT RUN`: a second monitor, other display scaling, a real theme change, sleep and sign-out, a screen reader, touch and pen, files not yet in the file cache.
 2. Two known faults: leaving fullscreen that was entered during `Opening` returns to 800x600, and holding `F11` toggles repeatedly.
