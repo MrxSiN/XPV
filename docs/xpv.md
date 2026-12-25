@@ -127,7 +127,7 @@ A QOI file is refused when its data ends early, or when its channel or colour sp
 
 ## WinUI 3 window
 
-`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV). [Build commands](../README.md#build)
+`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV), and `-jpeg-threads` (large progressive JPEGs on three threads). [Build commands](../README.md#build)
 
 `XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
@@ -274,6 +274,8 @@ At 1/8 the decoder reads the DC scans of all components and the chroma AC scans.
 
 At 1/4 it reads every scan. Luma keeps 24 AC coefficients per block for the 2x2 transform, chroma 48 for a 4x4 one, so chroma needs no enlarging.
 
+With more than one processor, `transactions/xpv-winui-jpeg-threads.batch` shares the work between three threads. The decode thread takes the scans of luma, and each of two helpers those of one chroma component. Every thread opens and reads the file itself and only looks for the end of the other scans, so every scan is still checked by one of them. A helper refuses the file when its size in pixels is not the one the buffers were made for. An error in one thread stops the others. Afterwards the three make the rows of the picture in turn, groups of 2 rows at 1/8 and of 4 at 1/4. What a thread that cannot be created would have done is done by the decode thread, which waits for the helpers before it frees anything.
+
 It is used only when all of this holds; otherwise, or when a buffer or the WIC bitmap cannot be made, the Windows frame is used as before:
 
 - `SOF2`, 8 bits, YCbCr with 4:2:0 sampling, no restart interval, within the source limits
@@ -290,7 +292,7 @@ A file that fails halfway costs the time spent until then, on top of the Windows
 | `MAX_SCANS`, `MAX_AC_SCANS` | 64, 16 | Most scans, and most decoded AC scans |
 | `CHUNK`, `BLOCK`, `BLOCK4` | 1024, 56, 104 | Blocks copied to the work area at a time; bytes per block with 24 and with 48 coefficients: one bit per nonzero coefficient, then values of 2 bytes |
 
-The decoder uses the preview decoder's work area layout with these differences: 3200–3455 scan state, 3456 needed-coefficient table, 3520 progress per coefficient, 3776 and 4288 quantiser tables, 5248 work space of the 4x4 transform, 5504 and 5568 coefficient slots of the two transforms, 131072 rows and coefficient blocks, 196608 two AC tables and, once the scans are read, the rows of the picture; at 1/4 those are at 262144 and the pixel row at 294912. 3408–3455 hold the reduction, block sizes and row addresses. Its result is in the shared record at 192–231: pixels, width, height, source width, source height. The worker view holds the WIC bitmap at offset 80. The decode thread owns and frees all of it.
+The threads share a block of 16384 bytes: path, screen box, source size, buffers and stop word at 0–55, and a copy of the first 12288 bytes of the work area at 4096. In each work area 5760–5879 hold the address of that block, the components and rows of this thread, the thread handles and a copy of the block's first bytes. The decoder otherwise uses the preview decoder's work area layout with these differences: 3200–3455 scan state, 3456 needed-coefficient table, 3520 progress per coefficient, 3776 and 4288 quantiser tables, 5248 work space of the 4x4 transform, 5504 and 5568 coefficient slots of the two transforms, 131072 rows and coefficient blocks, 196608 two AC tables and, once the scans are read, the rows of the picture; at 1/4 those are at 262144 and the pixel row at 294912. 3408–3455 hold the reduction, block sizes and row addresses. Its result is in the shared record at 192–231: pixels, width, height, source width, source height. The worker view holds the WIC bitmap at offset 80. The decode thread owns and frees all of it.
 
 ### Cross-fade
 
@@ -440,6 +442,7 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 3, 4 | Cancellation; leaks |
 | 5, 6 | Mutations; 200 opens from a file without a growing handle count |
 | 7, 8, 9 | At 1/4: pixels; files that must be refused; mutations |
+| 10 | 1200 mutations decoded from memory by one thread and from a file by three: a different picture or decision, or a leak |
 
 `tests/xpv-format-checks.batch` is rooted at `graph/XPV.xax` and checks the QOI decoder and the icon choice on made-up files, with 4000 deterministic mutations (seed 362436069). It takes no argument and writes and removes `xpv-format-check.tmp` in the current folder; exit 0 is a pass.
 
@@ -476,6 +479,32 @@ For `xpv-format-more-checks`:
 | 4 | Through `native_stream`: a picture just above `PNG_LEAST` is decoded, one just below is not |
 
 `tests/xpv-winui-touch-checks.batch` is rooted at `graph/XPV.xax` and checks the number conversions for touch and pen. Its exit bits are 0 for ordinary values, 1 for infinite, invalid and far too large ones, and 2 for scaling to 96, 120, 144 and 192 DPI.
+
+## Evidence, 2026-12-25, large progressive JPEGs on three threads
+
+Same PC as below. "Before" is the build without `xpv-winui-jpeg-threads`.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All nine check programs exit 0. The twenty-four transactions replay to the same graph. |
+| `EXECUTED` | All 211 real photos that qualify, and 142 damaged copies, give the same decision and the same bytes as before. |
+| `EXECUTED` | 11 broken variants of the thread code: 8 make the checks fail. One is equivalent. Two leave out checks for a file that changes or disappears between two opens, which no test covers. |
+| `EXECUTED` | On screen, six photos match the build before in every pixel, twice. |
+| `NOT RUN` | Photos not in the file cache, fewer than 16 processors, a thread that cannot be created. |
+
+`MEASURED`, two runs each, in ms:
+
+| Photo | Decoder before | Decoder now |
+| --- | --- | --- |
+| 1/4, eight photos of 22 to 133 megapixels, median of 5 | 157–443 | 98–288 |
+| 1/8, eight photos of 89 to 259 megapixels, median of 5 | 126–284 | 60–131 |
+
+| Photo on screen | Sharp picture before | Sharp picture now |
+| --- | --- | --- |
+| 1/4, four photos by file size | 223, 214; 429, 446; 513, 527; 778, 781 | 188, 160; 204, 202; 423, 433; 569, 575 |
+| 1/8, two photos | 169, 173; 401, 395 | 135, 132; 156, 156 |
+
+Peak memory grew by at most 6 MB. The time until the first, softer picture is not affected.
 
 ## Evidence, 2026-12-25, PNG
 
