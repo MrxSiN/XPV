@@ -27,7 +27,7 @@ The pinned seed verified two independent materializations of the DLL build snaps
 
 ## Continue here, 2026-12-25
 
-The current graph is the one described in [More image formats](#more-image-formats-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
+The current graph is the one described in [Fullscreen fixes](#fullscreen-fixes-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
 
 Owner decisions that still apply:
 
@@ -40,10 +40,9 @@ Owner decisions that still apply:
 Possible next steps, each needing the owner's go-ahead:
 
 1. The items marked `NOT RUN`: a second monitor, other display scaling, a real theme change, sleep and sign-out, a screen reader, touch and pen, files not yet in the file cache.
-2. Two known faults: leaving fullscreen that was entered during `Opening` returns to 800x600, and holding `F11` toggles repeatedly.
-3. Faster sharp picture at 1/4 by decoding luma and chroma on two threads. The gain is an estimate.
-4. Formats that miss the time target (WebP, AVIF, HEIC, raw, LZW TIFF, and PNG, GIF and QOI with the spare), and those without a Windows codec.
-5. The remaining directives: gallery, editing.
+2. Faster sharp picture at 1/4 by decoding luma and chroma on two threads. The gain is an estimate.
+3. Formats that miss the time target (WebP, AVIF, HEIC, raw, LZW TIFF, and PNG, GIF and QOI with the spare), and those without a Windows codec.
+4. The remaining directives: gallery, editing.
 
 XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters.
 
@@ -593,3 +592,13 @@ The pin moved from `8960ccc8f9a7adab113817bbdb0a40e1407d5611` (seed 0060-2). The
 | `build/XPV.provenance` | SHA-256 `26ba6c8f3e46ea43ce7a66d430dc3c0d5028d28db479b3475b5bebae63dd0c9f` |
 
 The other check programs changed only in their root and in the number of the function they replace.
+
+## Fullscreen fixes, 2026-12-25
+
+`transactions/xpv-winui-fullscreen.batch` moves the window placement into its own function, which leaving fullscreen also calls, and makes `F11`, `Alt+Enter` and `Esc` ignore key repeats. [Evidence](xpv.md#evidence-2026-12-25-fullscreen)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 739,516 bytes, root `16215684c99cce4382d4531b2e009c2fd0502365e073eae71291d9a909f4221f`, SHA-256 `fa127556993f8efd66bf2283f9b6a4dbc68da17a8a32354a7e3f38d809431246` |
+| `build/XPV.exe` | 259,584 bytes, SHA-256 `8f379e284fd5b10a9de5e86705a533bc3f1d5de366a20143f864b48e62c550ad` |
+| `build/XPV.provenance` | SHA-256 `f749e204e83ef3e79ec8250fac374dac9f5c9b1dacaab502c2004f2077e0484c` |

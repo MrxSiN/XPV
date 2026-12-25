@@ -256,7 +256,7 @@ The worker's WIC call for a region is not incremental. For a progressive JPEG th
 | `detail_margin` | 1/4 of the client | Extra source area decoded on each side |
 | `detail_strip_rows` | 256 | Rows per copy between cancel checks |
 
-`F11` and `Alt+Enter` toggle fullscreen and `Esc` leaves it; otherwise `Esc` closes the window. The photo element takes focus without a click. Keys pressed before it has focus are ignored. After fullscreen was entered during `Opening`, leaving it returns to the opening size.
+`F11` and `Alt+Enter` toggle fullscreen and `Esc` leaves it; otherwise `Esc` closes the window. The photo element takes focus without a click. Keys pressed before it has focus are ignored. These keys act once per press; holding them does nothing more. A photo that appeared while the window was fullscreen gets its window size when fullscreen is left, unless the user had moved or resized the window before.
 
 | State block offset | Content |
 | --- | --- |
@@ -367,6 +367,14 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 | 0, 1 | QOI pixels and bitmap header; files that must be refused, and the memory cap |
 | 2, 3 | Icon and cursor choice; a picture larger than every buffer |
 | 4, 5 | Mutations; 900 opens without a growing handle count or memory |
+
+## Evidence, 2026-12-25, fullscreen
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | A 108-megapixel PNG, with real key input, from a cold start and from the spare. `F11` during `Opening`, then `Esc` after the photo appeared: the previous build leaves an 816x639 window, this one the 1820x1392 window that the photo gets without fullscreen. A window moved and resized during `Opening` returns to where the user put it. |
+| `EXECUTED` | Ten repeats of a held `F11` leave the previous build windowed and this one fullscreen. Six repeats of a held `Esc` in fullscreen closed the previous build's window; this one only leaves fullscreen. Holding `+` still zooms. |
+| `EXECUTED` | The four check programs rooted at the graph exit 0. Cold and spare windows match in the window states tested, the spare option works, and 30 closes exit 0. |
 
 ## Evidence, 2026-12-25, formats
 
