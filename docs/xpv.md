@@ -85,6 +85,28 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 | `D_LIT`–`D_COUNT` | 2228224–2273280 | Deflate tables, code lengths, symbols and counts |
 | `X_IN`, `X_OUT`, `G_PLANES` | 1073741824, 2147483648, 3221225472 | Packed data; unpacked data; the GIF pixels of each thread |
 
+`xpv-winui-png` decodes large PNG files on several threads. The data of a PNG is one deflate stream, and both unpacking and the row filters need what came before, so the work is split in two steps:
+
+- The data is cut into up to `STRETCHES` parts. Each thread searches its part for the start of a deflate block with its own codes and unpacks from there. Bytes that would come from the 32 KB before the part are kept as references. Once the part before is known, they are replaced. Every part must end exactly where the next one starts, so a false start cannot give a wrong picture. When a start fails within its first 32768 values, the search goes on behind it; a later failure makes the file go to Windows.
+- The filters are undone in bands of `P_BAND` rows. A thread follows `P_PIECE` pixels behind the one that does the band above.
+- Accepted: 8 bits a value without interlacing: gray, RGB, palette, gray with alpha and RGBA, with transparency for palettes. Left to Windows: 16-bit, 1-, 2- and 4-bit and interlaced files, a transparent colour in gray or RGB, data that starts with a stored or fixed-code block (fast encoders write those, and they cannot be split), pictures below `PNG_LEAST` pixels, computers with fewer than 4 processors, and damaged data.
+- While the process is younger than `START_SPAN`, the window needs processors too. Then the decoder uses three quarters of them and leaves files with less than 8 bits a pixel to Windows.
+- Checksums, gamma, colour and orientation chunks are ignored. Windows ignores them too, except that it leaves the last rows black when the checksum of the pixel data is wrong; XPV shows them.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `PNG_LEAST` | 4194304 | Pixels below which Windows is as fast |
+| `START_SPAN` | 1500000 | 150 ms, in units of 100 ns |
+| `P_MOST` | 150994944 | Most bytes of unpacked data |
+| `P_SEARCH` | 1048576 | Bytes searched for the start of a block |
+| `STRETCHES`, `P_BAND`, `P_PIECE` | 64, 4, 256 | Parts of the data; rows of a band; pixels of a piece |
+| `P_W`–`P_NEXT` | 1200–1344 | Range offsets of the PNG numbers |
+| `P_LEFT`, `P_DONE` | 1920, 8192 | Threads that are done with the values of others; progress of the last 32 bands |
+| `P_START`–`P_STATE` | 16384–19968 | Start, end, length, place and state of each part |
+| `P_KRAFT`–`P_SMALL` | 2359296–2367680 | Tables for the block search |
+| `P_TAILS`, `P_KNOWN` | 16777216, 33554432 | Last 32768 values of each part; the byte for each value |
+| `P_RING`, `P_WORK` | 3221225472 | Last rows of the last 32 bands, in the main range; a thread's rows, in its own |
+
 A QOI file is refused when its data ends early, or when its channel or colour space byte is not one the format defines. The decode cannot be stopped halfway; closing the window ends the process without waiting for it.
 
 | Format work area offset | Content |
@@ -105,7 +127,7 @@ A QOI file is refused when its data ends early, or when its channel or colour sp
 
 ## WinUI 3 window
 
-`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers). [Build commands](../README.md#build)
+`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV). [Build commands](../README.md#build)
 
 `XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
@@ -445,7 +467,39 @@ For `xpv-format-more-checks`:
 | 2, 3, 4 | Files that must be left to Windows; 6000 mutations; leaks |
 | 5 | A strip shared between threads, and the same strip cut short |
 
+`tests/xpv-png-checks.batch` calls the PNG decoder directly, so that its files can be smaller than `PNG_LEAST`, with 16 accepted and 26 refused files. Its file is `xpv-png-check.tmp`.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0, 1 | PNG pixels; files that must be left to Windows |
+| 2, 3 | 1000 mutations; leaks, and 100 decodes of a damaged file by 15 threads |
+| 4 | Through `native_stream`: a picture just above `PNG_LEAST` is decoded, one just below is not |
+
 `tests/xpv-winui-touch-checks.batch` is rooted at `graph/XPV.xax` and checks the number conversions for touch and pen. Its exit bits are 0 for ordinary values, 1 for infinite, invalid and far too large ones, and 2 for scaling to 96, 120, 144 and 192 DPI.
+
+## Evidence, 2026-12-25, PNG
+
+One 2560x1440 screen at 100% scaling, 16 logical processors, compiler XAX `8c1773c3` (release 0061). "Before" is the build without `xpv-winui-png`.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All nine check programs exit 0. The twenty-three transactions replay to the same graph. |
+| `EXECUTED` | 26 broken variants of the decoder: 24 make the new checks fail. One lets threads end while others still read their values; it crashes in 32 of 600 runs of its own and in some runs of the checks, the real decoder in none of 600. One weakens the test for a block start; the retry makes up for it, so only time is lost. |
+| `EXECUTED` | 48 made-up files, two pictures of 12 megapixels and five of 24 to 48 megapixels match Pillow in every pixel. 15 of the 16 accepted check files match Windows' codec; the other has a wrong checksum, for which Windows leaves the last rows black. |
+| `EXECUTED` | 8,000 damaged files outside the check program: no crash and no hang. |
+| `EXECUTED` | On screen, 13 files match the build before in every pixel: RGB, RGBA, gray, gray with alpha, palette with and without alpha, upright, light, 16-bit, transparent colour, fast compression, cut and damaged. |
+| `EXECUTED` | Two 12-megapixel files decode with one, two and sixteen processors. Window states, spare, option and 30 closes behave as before. |
+| `MEASURED` | Decoding 12 megapixels peaks at about 350 MB of committed memory. |
+| `NOT RUN` | PNG files from cameras, phones or other encoders than zlib and Pillow, and a PNG not in the file cache. |
+
+First picture, `MEASURED` on the final build with the PC quiet, in ms. Each cell holds the medians of two rounds of 3; the builds took turns. Both files have 12 megapixels; the noisy one imitates a photo with sensor noise.
+
+| Sample | Spare before | Spare now | Cold before | Cold now |
+| --- | --- | --- | --- | --- |
+| PNG, light | 160, 162 | 126, 119 | 149, 150 | 150, 143 |
+| PNG, noisy | 208, 214 | 152, 150 | 211, 230 | 164, 175 |
+
+So PNG still misses 100 ms with the spare, and the noisy one 150 ms without it. The light file is left to Windows without the spare; an earlier build that decoded it there took about 158 ms. One cold start of the build before took 1,121 ms and does not change its median.
 
 ## Evidence, 2026-12-25, TIFF and GIF
 

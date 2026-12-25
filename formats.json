@@ -55,12 +55,12 @@
         "png"
       ],
       "status": "supported",
-      "decoder": "windows",
-      "notes": "1 and 8 bit, palette, gray and alpha match. 16 bit opens; its values were not checked. EXIF orientation is ignored. APNG shows one frame.",
+      "decoder": "xpv",
+      "notes": "XPV decodes 8-bit files of about 4 megapixels or more; small, 1-, 2-, 4- and 16-bit, interlaced and fast-compressed files are left to Windows. 1 and 8 bit, palette, gray and alpha match. 16 bit opens; its values were not checked. EXIF orientation is ignored. APNG shows one frame.",
       "firstPictureMs": [
         {
-          "spare": 157,
-          "cold": 149,
+          "spare": 123,
+          "cold": 147,
           "meetsSpareTarget": false,
           "meetsColdTarget": true
         }

@@ -34,7 +34,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the twenty-two transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the twenty-three transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -44,7 +44,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-icon', 'xpv-winui-spare', 'xpv-winui-fade',
     'xpv-winui-eighth', 'xpv-winui-quarter', 'xpv-winui-formats', 'xpv-winui-fullscreen',
     'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch',
-    'xpv-winui-tiff-gif') {
+    'xpv-winui-tiff-gif', 'xpv-winui-png') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -66,7 +66,7 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 | Format | Opens | Within 100 ms with the spare | Within 150 ms without | Notes |
 | --- | --- | --- | --- | --- |
 | JPEG | ✓ | ✓ baseline 83 ms, ✓ progressive 52 ms | ✓ baseline 135 ms, ✓ progressive 131 ms |  |
-| PNG | ✓ | ✗ 157 ms | ✓ 149 ms |  |
+| PNG | ✓ | ✗ 123 ms | ✓ 147 ms | Large noisy photos take longer |
 | BMP | ✓ | ✓ 86 ms | ✓ 137 ms |  |
 | GIF | ✓ | ✓ 92 ms | ✓ 138 ms | First frame only |
 | TIFF | ✓ | ✓ uncompressed 83 ms, ✓ LZW 96 ms | ✓ uncompressed 143 ms, ✓ LZW 149 ms | First page only, no BigTIFF. Large noisy photos take longer |
