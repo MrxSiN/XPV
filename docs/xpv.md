@@ -413,18 +413,58 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 
 | Timer | Use |
 | --- | --- |
-| 3, 4, 5, 6, 7 | `SETTLED`, `SLEEP`, message, slideshow, `LATE` (1 ms) |
+| 3, 4, 5, 6, 7, 8 | `SETTLED`, `SLEEP`, message, slideshow, `LATE` (1 ms), `REST_MS` |
 
 ### Filmstrip
 
 `transactions/xpv-winui-filmstrip.batch` adds a row of up to 11 thumbnails above the dock buttons, with a ring around the photo shown. It needs more than one photo and a window of at least 640 by 420 DIP. Clicking a thumbnail opens that photo.
 
-One low-priority worker at a time asks Windows for a thumbnail (`IShellItemImageFactory::GetImage`, 128 pixels), nearest photo first. The last 64 are kept. A file without a thumbnail shows its icon.
+`transactions/xpv-winui-swift.batch` replaces how the row is filled and moved. The photo shown stays in the middle and is larger than the others. The row has 13 reused buttons, photo `j` always in button `j mod 13`; the outer two are invisible, so one can jump to the other end unseen. Buttons glide by `Translation` and `Scale`.
+
+Small pictures (longest side `THUMB`) are made by up to `CREW` low-priority threads, one file each: half the processors, at most 8. A progressive JPEG goes through the preview decoder and is shrunk and turned by EXIF. Any other file asks Windows for a thumbnail, and for its size from the property store. A file without a thumbnail shows its icon, which is never used as a quick picture.
+
+Photos nearest in the direction of travel come first: 8 ahead and 6 behind after opening, then up to 48 ahead and 19 behind.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `THUMB` | 320 pixels | Longest side of a small picture |
+| `KEPT`, `ENTRY` | 160, 32 bytes | Small pictures kept; one entry: name, picture, photo size, picture size |
+| `PITCH`, `GAP` | 53, 13 DIP | Distance between thumbnails; extra space beside the large one |
 
 | Page offset | Content |
 | --- | --- |
-| 8, 16, 24 | First photo in the row, worker running, turn count for the cache |
-| 64, 1024 | Photo in each place, 64 cache entries of name and picture |
+| 16, 24, 32 | Threads running, turn count for the cache, most threads |
+| 64, 192 | Photo in each button; its place and visibility |
+| 320, 448, 576 | Button, picture and ring elements |
+| 704, 832 | Transitions of each button |
+| 1024, 6400 | Cache; index of the photo in each button |
+
+### Quick picture
+
+When the next photo is not decoded yet but its small picture exists, that is shown at once, stretched to the final place. The one-eighth preview and then the sharp picture replace it as before.
+
+While a key is held (steps less than `HOLD_MS` apart) a photo with a small picture, or with one on its way, is not decoded until browsing has rested for `REST_MS`. Otherwise two decodes of photos already passed would hold up the one wanted.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `HOLD_MS` | 150 ms | Steps closer than this count as a held key |
+| `REST_MS` | 70 ms | Rest before the full decode, timer 8 |
+
+| State offset | Content |
+| --- | --- |
+| 1544, 1552 | Quick picture shown, time of the last step |
+| 1560, 1568 | Zoom transition, `ElementCompositionPreview` |
+
+### Motion
+
+All of it follows the Windows setting for animations.
+
+| What | How |
+| --- | --- |
+| Single step to a new photo | Slides in 72 DIP from the side of travel, 220 ms. Not while a key is held |
+| Zoom by key, button or double click | 140 ms. Not for wheel, pinch or drag, which must follow the hand |
+| Dock, message, details card | Fade and rise 17 DIP, 160 and 200 ms |
+| Buttons | Background changes over 120 ms |
 
 ### Full detail
 
@@ -603,6 +643,22 @@ For `xpv-format-more-checks`:
 | 5 | Number to text |
 | 6 | EXIF orientation after a turn |
 | 7 | A usable new name refused, or an unusable one accepted |
+| 8, 9 | Small picture: a pixel wrong for one of the EXIF orientations 0–9; wrong size or colour |
+| 10, 11 | Fit of a quick picture; finding a cache entry |
+
+## Evidence, 2026-12-26, fast browsing, filmstrip and motion
+
+Same PC as below, compiler XAX `8c1773c3`, final executable, the PC in normal use. Folder of 137 progressive JPEGs of 16 to 476 megapixels, 716 MB, in the file cache. Right and then left held for 4 s each. The key repeats about every 47 ms.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All eleven check programs exit 0. The thirty-three transactions replay to the same graph. All 13 broken variants of the small picture, fit and cache code make the browse checks fail. |
+| `EXECUTED` | Clicks on thumbnails, zoom button, details, delete and undo, 10 files with and without a Windows thumbnail. Eight closes right after 4 to 32 quick steps end with 0. |
+| `MEASURED` | Pictures shown while holding: before 9 and 11, median gap 329 and 319 ms; now 76 and 78, median gap 47 ms. The filmstrip visible: 76 and 79, 47 ms. |
+| `MEASURED` | The same starting about 0.4 s after the window opened: 73 and 76 pictures, 47 ms. 60 baseline JPEGs of 13.5 megapixels: a picture at each repeat to the end of the folder. |
+| `MEASURED` | The window answers within 7 ms at most, median 0.3 to 0.4 ms. |
+| `MEASURED` | One step at a time, key to first change on screen, 24 steps: before 33 ms median, 40 ms 90th percentile; now 35 and 49 ms. |
+| `NOT RUN` | Start-up and first picture timing of this build. The look of the motion was judged from single captures, not from a recording. Folders on slow or network disks. |
 
 ## Evidence, 2026-12-25, eight more formats
 

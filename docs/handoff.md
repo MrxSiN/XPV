@@ -713,3 +713,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,142,765 bytes, root `68c18c26d711f49d5fadc3e72eb633cc6c8efca3eeb7557afd56a5f1ab8c6e93`, SHA-256 `e8d304341056286d5c3449847ae410474d6eb8b3931627cb7bc6c8bb69c918b8` |
 | `build/XPV.exe` | 838,656 bytes, SHA-256 `3dd4de0496c02081509960f74bcc58b1c8cd643bdd1c183bfaccf6a6ea043ea3` |
 | `build/XPV.provenance` | SHA-256 `0c521b753f960369b8ca51ab51b421f3675413f1632c0f8511562de124a2b55a` |
+
+`transactions/xpv-winui-swift.batch` keeps up with a held arrow key, enlarges the photo shown in the filmstrip and adds motion. [Design](xpv.md#filmstrip), [evidence](xpv.md#evidence-2026-12-26-fast-browsing-filmstrip-and-motion)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,296,351 bytes, root `114aeb1ed885a96ac37f448e2de4ca1845a6bce25826d25545c3d28476484689`, SHA-256 `b2d2751d6c7b0b800a0462e2a4fe21f2ee5b3347a18706aa787405d1b7ac79cb` |
+| `build/XPV.exe` | 905,728 bytes, SHA-256 `d1bff92e93c038be292c30b85cc2d4e7a5612129243b8faee903fe1d45659acb` |
+| `build/XPV.provenance` | SHA-256 `2ab3a4a75572251c6f6f86a684a38949f79ad7359d77d314bd308977d97bd673` |
