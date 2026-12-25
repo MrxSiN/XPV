@@ -6,7 +6,7 @@
     "spare": 100,
     "cold": 150
   },
-  "timing": "firstPictureMs is the median of 7 runs from launch to the picture on screen, on one 2560x1440 PC with warm file cache. All samples but ICO and the HEIC and raw ones are the same 12-megapixel picture. Other sizes give other times.",
+  "timing": "firstPictureMs is the median of 3 to 7 runs from launch to the picture on screen, on one 2560x1440 PC with warm file cache. All samples but ICO, HEIC, raw and BC7 are the same 12-megapixel picture. Other sizes give other times.",
   "optionalCodecPackages": {
     "AV1": "2.0.35",
     "HEIF": "1.2.70",
@@ -189,6 +189,111 @@
       ]
     },
     {
+      "name": "TGA",
+      "extensions": [
+        "tga"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "8, 16, 24 and 32 bit, palette, gray, run-length, every orientation.",
+      "firstPictureMs": [
+        {
+          "sample": "raw",
+          "spare": 106,
+          "cold": 144,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "run-length",
+          "spare": 115,
+          "cold": 137,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        }
+      ]
+    },
+    {
+      "name": "PCX",
+      "extensions": [
+        "pcx"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "1, 2, 4 and 8 bits, planes and 24 bit.",
+      "firstPictureMs": [
+        {
+          "spare": 124,
+          "cold": 141,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        }
+      ]
+    },
+    {
+      "name": "PNM, PAM",
+      "extensions": [
+        "pbm",
+        "pgm",
+        "ppm",
+        "pnm",
+        "pam"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "P1 to P7, up to 16 bits a sample.",
+      "firstPictureMs": [
+        {
+          "sample": "PPM",
+          "spare": 101,
+          "cold": 132,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        }
+      ]
+    },
+    {
+      "name": "ICNS",
+      "extensions": [
+        "icns"
+      ],
+      "status": "partial",
+      "decoder": "xpv-selects-windows-decodes",
+      "notes": "The largest PNG or run-length entry. JPEG 2000 entries, and 1, 4 and 8 bit ones, are skipped."
+    },
+    {
+      "name": "DDS",
+      "extensions": [
+        "dds"
+      ],
+      "status": "partial",
+      "decoder": "xpv",
+      "notes": "BC1 to BC5, BC7 and uncompressed. The largest mipmap of the first picture is shown. BC6H, signed and floating-point formats do not open.",
+      "firstPictureMs": [
+        {
+          "sample": "BC1",
+          "spare": 118,
+          "cold": 136,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "RGBA",
+          "spare": 103,
+          "cold": 139,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "BC7, all block modes at random",
+          "spare": 220,
+          "cold": 221,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        }
+      ]
+    },
+    {
       "name": "AVIF",
       "extensions": [
         "avif"
@@ -227,36 +332,83 @@
       "name": "Camera raw",
       "extensions": [
         "nef",
-        "raf"
+        "dng",
+        "cr2",
+        "cr3",
+        "pef",
+        "raf",
+        "orf",
+        "arw",
+        "rw2"
       ],
       "status": "partial",
-      "decoder": "windows-optional",
-      "notes": "One NEF and one RAF sample were opened; their pixels were not checked. Other cameras were not tested.",
+      "decoder": "xpv-selects-windows-decodes",
+      "notes": "XPV shows the JPEG the camera stored when its sides are at least 60% of the raw picture's; one sample each of CR2, CR3, PEF, DNG and ORF, two of NEF, one of two RAF. The other files (the ARW, RW2 and RAF samples have only small JPEGs) are developed by Windows' optional raw codec and are slow. A Leica M8 DNG gives only its 320x240 thumbnail. Pixels were not compared with other raw programs.",
       "firstPictureMs": [
         {
-          "sample": "NEF",
-          "spare": 396,
-          "cold": 403,
-          "meetsSpareTarget": false,
-          "meetsColdTarget": false
+          "sample": "NEF, 6 MP",
+          "spare": 83,
+          "cold": 138,
+          "meetsSpareTarget": true,
+          "meetsColdTarget": true
         },
         {
-          "sample": "RAF",
+          "sample": "NEF, 24 MP",
+          "spare": 94,
+          "cold": 133,
+          "meetsSpareTarget": true,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "CR2, 24 MP",
+          "spare": 127,
+          "cold": 140,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "CR3, 30 MP",
+          "spare": 103,
+          "cold": 134,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "PEF, 24 MP",
+          "spare": 116,
+          "cold": 132,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "DNG, 24 MP",
+          "spare": 116,
+          "cold": 133,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "RAF, JPEG 13 MP",
+          "spare": 97,
+          "cold": 139,
+          "meetsSpareTarget": true,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "ORF, JPEG 8 MP",
+          "spare": 95,
+          "cold": 133,
+          "meetsSpareTarget": true,
+          "meetsColdTarget": true
+        },
+        {
+          "sample": "RAF without a large JPEG",
           "spare": 578,
           "cold": 589,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }
       ]
-    },
-    {
-      "name": "DNG",
-      "extensions": [
-        "dng"
-      ],
-      "status": "partial",
-      "decoder": "windows-optional",
-      "notes": "The one sample, from a Leica M8, gives only its 320x240 thumbnail."
     },
     {
       "name": "JPEG XL",
@@ -275,52 +427,6 @@
       "status": "unsupported",
       "decoder": "none",
       "notes": "Windows has no codec for it."
-    },
-    {
-      "name": "TGA",
-      "extensions": [
-        "tga"
-      ],
-      "status": "unsupported",
-      "decoder": "none",
-      "notes": "Windows has no codec for it."
-    },
-    {
-      "name": "PCX",
-      "extensions": [
-        "pcx"
-      ],
-      "status": "unsupported",
-      "decoder": "none",
-      "notes": "Windows has no codec for it."
-    },
-    {
-      "name": "PNM",
-      "extensions": [
-        "ppm",
-        "pgm"
-      ],
-      "status": "unsupported",
-      "decoder": "none",
-      "notes": "Windows has no codec for it."
-    },
-    {
-      "name": "ICNS",
-      "extensions": [
-        "icns"
-      ],
-      "status": "unsupported",
-      "decoder": "none",
-      "notes": "Windows has no codec for it."
-    },
-    {
-      "name": "DDS",
-      "extensions": [
-        "dds"
-      ],
-      "status": "unsupported",
-      "decoder": "none",
-      "notes": "The uncompressed RGBA sample does not open. Other DDS files were not tested."
     }
   ]
 }

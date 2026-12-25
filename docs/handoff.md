@@ -27,7 +27,7 @@ The pinned seed verified two independent materializations of the DLL build snaps
 
 ## Continue here, 2026-12-25
 
-The current graph is the one described in [Fullscreen fixes](#fullscreen-fixes-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
+The current graph is the one described in [TGA, PCX, PNM, DDS, Apple icons and camera raw](#tga-pcx-pnm-dds-apple-icons-and-camera-raw-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
 
 Owner decisions that still apply:
 
@@ -602,3 +602,13 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 739,516 bytes, root `16215684c99cce4382d4531b2e009c2fd0502365e073eae71291d9a909f4221f`, SHA-256 `fa127556993f8efd66bf2283f9b6a4dbc68da17a8a32354a7e3f38d809431246` |
 | `build/XPV.exe` | 259,584 bytes, SHA-256 `8f379e284fd5b10a9de5e86705a533bc3f1d5de366a20143f864b48e62c550ad` |
 | `build/XPV.provenance` | SHA-256 `f749e204e83ef3e79ec8250fac374dac9f5c9b1dacaab502c2004f2077e0484c` |
+
+## TGA, PCX, PNM, DDS, Apple icons and camera raw, 2026-12-25
+
+`transactions/xpv-winui-more-formats.batch` replaces `native_stream` with one that also decodes these formats, or picks the PNG or JPEG inside the file. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-more-formats), [table](../README.md#formats)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 969,779 bytes, root `999a9fe704079dd578df6bf9057bc85dc4d9d5940695ebc5b1d7fa8e683f7de5`, SHA-256 `1d798b4d249f10936ad63a814a261c74c6c10feaf44483ecec2838b271bc8e0a` |
+| `build/XPV.exe` | 357,376 bytes, SHA-256 `128f67c570b37961a8c9bd7f34f36f01a7953bc74575df5eb578c090df41f130` |
+| `build/XPV.provenance` | SHA-256 `24ef7ac1ca36434d661af9752bada497698b1f60c0e62181096546c340e721b5` |

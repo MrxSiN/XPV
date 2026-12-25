@@ -34,12 +34,20 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 
 ## Formats
 
-`formats.json` lists every format that was tried, with what is known to be missing. Windows' codecs decode them, except in two cases. Before the decoder is made, `native_stream` reads the start of the file. A QOI file is decoded to a 32-bit bitmap in memory. For an icon or cursor file, a one-image file with the best entry is made: the largest area, then for icons the most bits per pixel. An entry that is a PNG is passed on as that PNG, because Windows accepts it inside an icon only with 8-bit colour and alpha. Windows would show the first entry. The result is an `IStream` that owns its memory and that WIC opens in place of the file, so scaling, zoom and full detail work as for any other format. Everything else, and a file that is refused here, is opened by Windows as before.
+`formats.json` lists every format that was tried, with what is known to be missing. Windows' codecs decode most of them. Before the decoder is made, `native_stream` reads the start of the file. A QOI file is decoded to a 32-bit bitmap in memory. For an icon or cursor file, a one-image file with the best entry is made: the largest area, then for icons the most bits per pixel. An entry that is a PNG is passed on as that PNG, because Windows accepts it inside an icon only with 8-bit colour and alpha. Windows would show the first entry. The result is an `IStream` that owns its memory and that WIC opens in place of the file, so scaling, zoom and full detail work as for any other format. Everything else, and a file that is refused here, is opened by Windows as before.
+
+`xpv-winui-more-formats` adds to `native_stream`:
+
+- TGA, PCX, PNM and PAM, and DDS files are decoded to the same kind of 32-bit bitmap. TGA has no signature, so it is tried last and every header field must make sense.
+- An Apple icon gives its largest PNG entry as it is, or its largest run-length entry as a bitmap with its mask.
+- A camera raw file gives the largest JPEG found through its directories, or, when that is too small, in its first 512 KB. A TIFF counts as raw only when it has a colour filter array, linear raw, a raw compression, a DNG version or a camera maker's magic number, so ordinary TIFF files stay with Windows. The JPEG is used when both its sides are at least 60% of the raw picture's. The raw file's orientation is put in front of it as an EXIF segment.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
-| `NATIVE_BYTES` | 805306368 | Most memory for a decoded QOI picture, 201 megapixels. The source limits apply as well |
-| `ICO_BYTES` | 67108864 | Largest icon entry |
+| `NATIVE_BYTES` | 805306368 | Most memory for a picture decoded by XPV, 201 megapixels. The source limits apply as well |
+| `ICO_BYTES` | 67108864 | Largest icon entry, Apple icon entry, or JPEG inside a raw file |
+| `SCAN_BYTES` | 524288 | Part of a raw file searched for a JPEG that no directory names |
+| `ROW_BYTES` | 262144 | Longest packed row. DDS pictures are at most 16384 wide |
 | `NIN_SIZE`, `NOUT_SIZE` | 65536, 65536 | Bytes read, and pixels written, at a time |
 
 A QOI file is refused when its data ends early, or when its channel or colour space byte is not one the format defines. The decode cannot be stopped halfway; closing the window ends the process without waiting for it.
@@ -52,6 +60,12 @@ A QOI file is refused when its data ends early, or when its channel or colour sp
 | 2048, 4096 | Channel differences by opcode, and by the second byte of a luma opcode |
 | 65528, 65536 | Unread bytes kept from the last read; input |
 | 196608 | Output |
+| 72–224 | Error flag, file size, picture size, alpha mask, run state, random-access position, byte order, best JPEG found, raw size, orientation, open directories |
+| 8192, 9216 | Palette, 256 pixels; offsets of up to 32 directories |
+| 9472–9983 | Block formats: end points, weights, colours, alphas, indices |
+| 266240 | One packed row |
+| 532480 | Pixels of one row, or of four rows 65536 bytes apart |
+| 798720–803487 | BC7 partitions, modes and powers of two |
 
 ## WinUI 3 window
 
@@ -362,6 +376,8 @@ Bits above 7 do not fit in an 8-bit shell status: read the exit code with PowerS
 
 `tests/xpv-format-checks.batch` is rooted at `graph/XPV.xax` and checks the QOI decoder and the icon choice on made-up files, with 4000 deterministic mutations (seed 362436069). It takes no argument and writes and removes `xpv-format-check.tmp` in the current folder; exit 0 is a pass.
 
+`tests/xpv-format-more-checks.batch` does the same for TGA, PNM, PCX, DDS, Apple icons and raw files: 50 accepted and 37 refused files, 6000 mutations, a memory limit and a leak check. Its file is `xpv-format-more-check.tmp`.
+
 | Exit bit | Failure |
 | --- | --- |
 | 0, 1 | QOI pixels and bitmap header; files that must be refused, and the memory cap |
@@ -577,3 +593,28 @@ Windows 11 build 26300, Ryzen 9 5900HS, 40 GB RAM, 3440×1440, XAX `e1920f9b5898
 | `NOT RUN` | Fuzzing beyond the four fixtures, HEIF, AVIF, WebP and RAW files, multiple monitors, Explorer drag-and-drop, and the performance qualification in the family contract. |
 
 Known limitation: a crafted progressive JPEG within the pixel limit can still make the Windows codec commit about 1.6 GB before it fails.
+
+## Evidence, 2026-12-25, more formats
+
+One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061), final executable unless marked *.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All six check programs exit 0. All 21 broken variants of the new decoders make the new checks fail. |
+| `EXECUTED` | 85 made-up TGA, PNM, PCX, DDS and Apple icon files match a reference decoder in every pixel, the PNG inside one more is passed on unchanged. 31,200 damaged files * give no crash. |
+| `EXECUTED` | On screen a 12-megapixel TGA (raw and run-length), PPM, PCX and RGBA DDS match the PNG of the same picture in every pixel. BC1 is lossy; its difference was not judged beyond the average, 2.8 of 255. |
+| `EXECUTED` | Of 12 raw files, 8 show their large JPEG. The D40 one matches that JPEG shown by itself in its centre colour, and turned by 90 degrees when its orientation tag says so. |
+| `EXECUTED` | Window states, spare, option and 30 closes behave as before. |
+| `MEASURED` | First picture, median ms (range), on a quiet PC: table below. |
+| `NOT RUN` | Apple icons on screen, other raw cameras, files that are not in the file cache. |
+
+| Sample | Spare | Cold |
+| --- | --- | --- |
+| TGA raw, run-length | 106 (101–107), 115 (111–117) | 144 (135–146), 137 (132–144) |
+| PPM | 101 (100–105) | 132 (129–139) |
+| PCX | 124 (124–125) | 141 (135–146) |
+| DDS RGBA, BC1, BC7 | 103 (101–105), 118 (115–119), 220 (217–220) | 139 (132–142), 136 (134–150), 221 (214–224) |
+| NEF 6 MP *, 24 MP * | 83 (83–85), 94 (92–95) | 138 (131–143), 133 (127–137) |
+| CR2 *, CR3 * | 127 (124–129), 103 (100–106) | 140 (131–140), 134 (132–135) |
+| PEF *, DNG * | 116 (112–119), 116 (114–118) | 132 (132–138), 133 (132–136) |
+| RAF *, ORF * | 97 (96–100), 95 (94–95) | 139 (134–139), 133 (127–138) |
