@@ -448,12 +448,12 @@
         "heif"
       ],
       "status": "partial",
-      "decoder": "windows-optional",
-      "notes": "One sample was opened; its pixels were not checked.",
+      "decoder": "xpv",
+      "notes": "8-bit 4:2:0 still pictures, single or in a grid. 10-bit files, several slices for each tile, scaling lists, alpha and sequences go to Windows' optional HEVC codec.",
       "firstPictureMs": [
         {
-          "spare": 179,
-          "cold": 175,
+          "spare": 110,
+          "cold": 159,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }

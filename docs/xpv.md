@@ -148,6 +148,18 @@ A QOI file is refused when its data ends early, or when its channel or colour sp
 | 532480 | Pixels of one row, or of four rows 65536 bytes apart |
 | 798720–803487 | BC7 partitions, modes and powers of two |
 
+`xpv-winui-heic` adds XPV's own HEIC decoder, so these files no longer need Windows' HEVC codec. It takes still pictures with 8 bits a sample and 4:2:0 chroma, as one item or as a grid of equal tiles, turned or mirrored. The colours follow the file's `nclx` box, or else the stream, with the matrices BT.601, BT.709 and BT.2020 in full or limited range. Up to 16 threads each reopen the file and take tiles in turn, the largest first. Anything else goes to Windows as before: 10 bits, other chroma, several slices or scaling lists, alpha, a clean aperture, overlays, sequences and damaged files. So does a picture above `HEIC_FEW` pixels with fewer than 4 tiles.
+
+For a page, `native_page` gets the size of the box and gives the pixels in the size shown; the stream then only tells WIC the size of the whole. If the picture is shown at half its size or less, HEIC tiles are written at half size, each pixel the mean of 4. `area_fit` then makes the size shown, for every format that XPV decodes itself: each new pixel is the mean of the area it covers, shared between threads, `S_ROWS` rows at a time. `decode_pipeline` skips Windows' scaler when the sizes are already equal. A quarter turn on screen swaps the sides of the box. Full detail still uses `native_stream` and gets every pixel.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `HEIC_FEW` | 2097152 | Most pixels of a picture with fewer than 4 tiles |
+| `H_MOST` | 4096 | Most tiles |
+| `S_ROWS` | 16 | Rows a thread scales at a time |
+| `NBOX`, `NHALF` | 7000, 7008 | Decoder view: the box; address, width and height of the made picture, then the size of the whole |
+| `PAGE_TURN` | 3568 | Quarter turns, in the page behind the path |
+
 ## WinUI 3 window
 
 `transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV), and `-jpeg-threads` (large progressive JPEGs on three threads). [Build commands](../README.md#build)
@@ -690,6 +702,8 @@ For `xpv-format-more-checks`:
 
 `tests/xpv-exr-checks.batch` does the same for OpenEXR, with 25 accepted and 16 refused files. Its file is `xpv-exr-check.tmp`.
 
+`tests/xpv-heic-checks.batch` compares 8 HEIC files in full size and 4 in the size of a box with known hashes, and wants 6 refused. It then opens 2500 damaged files, and looks for lost handles and memory. Its file is `xpv-heic-check.tmp`. Bits: 1 pixels, 2 refused files, 4 damaged files, 8 leaks, 16 the size of a box.
+
 | Exit bit | Failure |
 | --- | --- |
 | 0, 1 | Pixels; files that must be refused |
@@ -737,6 +751,23 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, HEIC
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *. The test pictures were coded with x265 and compared with FFmpeg's HEVC decoder. Both were used for testing only and are not part of XPV.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All fourteen check programs exit 0. |
+| `EXECUTED` | 29 made-up files * equal the reference decoder in every pixel: grids, turned and cropped pictures, block sizes 16 to 64, transform skip, edge smoothing, sample offsets, several quantizers. One file with several slices for each tile is refused on purpose and goes to Windows. |
+| `EXECUTED` | At half size * the same 29 files differ from the mean of 4 pixels of the reference by 0.36 of 255 or less on average. The scaler differs from an exact area mean by 0.49 on average and 3 at most. |
+| `EXECUTED` | A file that names the BT.601 matrix, as phones do, differs from its original by 0.98 on average *. Windows' decoder gives 4.06, because it always uses BT.709. XPV follows the file, so such photos have other colours than before. |
+| `EXECUTED` | Damaged files *: the first 53141 found two crashes, from a header with more tiles than the picture needs. After the fix another 90311 give no crash or hang. |
+| `EXECUTED` | Seven broken variants * all make the HEIC checks fail. |
+| `EXECUTED` | Turning a HEIC and a BMP on screen by four quarter turns. |
+| `MEASURED` | First picture, 12 megapixels, median of 7: 110 ms (105–119) with the spare and 159 ms (153–174) without. Earlier the same day 439 and 449. Both miss the target. |
+| `MEASURED` | Decoding and scaling to 1804 pixels *: 41 ms for 12 megapixels, 145 ms for a 45-megapixel photo. |
+| `NOT RUN` | Photos straight from an iPhone, 10-bit files, sequences, other processors, little memory. |
 
 ## Evidence, 2026-12-26, OpenEXR
 

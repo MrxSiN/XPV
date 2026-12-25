@@ -49,7 +49,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the thirty-nine transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the forty transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -62,7 +62,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands',
     'xpv-winui-rotate', 'xpv-winui-filmstrip', 'xpv-winui-details', 'xpv-winui-share',
     'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation', 'xpv-winui-sharp', 'xpv-winui-bigtiff',
-    'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr') {
+    'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -77,7 +77,7 @@ Each command must exit 0. The expected hashes are in `build/XPV.sha256`. [Check 
 
 ## Status
 
-XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, DDS, JPEG 2000, PSD, HDR, OpenEXR, PFM, SGI, Sun raster, Amiga IFF, WBMP and XBM files, camera raw files that hold a large JPEG, and HEIC, AVIF and other camera raw files when Windows has the codec. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
+XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, DDS, JPEG 2000, PSD, HDR, OpenEXR, PFM, SGI, Sun raster, Amiga IFF, WBMP and XBM files, camera raw files that hold a large JPEG, HEIC, and AVIF and other camera raw files when Windows has the codec. A photo that is slow to decode shows an "Opening" window that can be closed at any time. There is no color management, so embedded ICC profiles are ignored.
 
 ### Formats
 
@@ -106,7 +106,7 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 | ICNS | partly | not measured | not measured | Largest PNG, JPEG 2000 or run-length entry |
 | DDS | partly | ✓ RGBA 87 ms, ✓ BC1 87 ms, ✗ BC7 114 ms | ✓ RGBA 143 ms, ✓ BC1 144 ms, ✗ BC7 152 ms | No BC6H, signed or floating-point formats |
 | AVIF | partly | ✗ 186 ms | ✗ 182 ms | Needs Windows' AV1 codec. No transparency, strong colours can shift |
-| HEIC | partly | ✗ 179 ms | ✗ 175 ms | Needs Windows' HEVC codec. One sample, pixels not checked |
+| HEIC | partly | ✗ 110 ms | ✗ 159 ms | 10-bit and unusual files need Windows' HEVC codec |
 | Camera raw with a large JPEG inside | ✓ | ✓ NEF 83 and 94 ms, ✓ RAF 97 ms, ✓ ORF 95 ms, ✗ CR3 103 ms, ✗ PEF and DNG 116 ms, ✗ CR2 127 ms | ✓ 132 to 140 ms | Shows the camera's own JPEG |
 | Other camera raw | partly | ✗ 578 ms | ✗ 589 ms | Needs Windows' raw codec. The first ARW and RW2 samples and one RAF are of this kind. A Leica M8 and a DJI DNG show only a small picture |
 | JPEG 2000 | partly | ✗ lossless 446 ms, ✗ lossy 396 ms, ✗ lossy in tiles 303 ms | ✗ lossless 465 ms, ✗ lossy 414 ms, ✗ lossy in tiles 330 ms | No high-throughput (HTJ2K) files, regions of interest or more than 4 components |

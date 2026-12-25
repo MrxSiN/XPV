@@ -40,10 +40,10 @@ Owner decisions that still apply:
 Possible next steps, each needing the owner's go-ahead:
 
 1. The items still marked `NOT RUN`, which need other hardware or a change of the owner's settings: a second monitor, a real touch screen or pen, a real scaling or theme change, sleep and sign-out, Narrator.
-2. Decoders of XPV's own for formats that still miss the time target. In Windows' codecs: WebP, AVIF, HEIC and some raw files. In XPV's own: PNG, JPEG 2000, PCX and BC7, and run-length TGA and QOI by 1 ms. JPEG XL does not open.
+2. Decoders of XPV's own for formats that still miss the time target. In Windows' codecs: WebP, AVIF and some raw files. In XPV's own: HEIC by 10 ms, PNG, JPEG 2000, PCX and BC7, and run-length TGA and QOI by 1 ms. JPEG XL does not open.
 3. The remaining directives: gallery, editing.
 
-XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters.
+XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters. XAX has no SIMD; issue [551](https://github.com/MrxSiN/XAX/issues/551) asks for it and blocks nothing.
 
 ## Photo-opening milestone
 
@@ -769,3 +769,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,619,142 bytes, root `3e5c9a89464b51becd5da505058c52b94c99ed86f39fb6fe09ea06d92afd74ba`, SHA-256 `ab9617c132e00dd843c27eef73fda75f8e0456bcf134e3bb61c01dbb3559dcdf` |
 | `build/XPV.exe` | 1,161,728 bytes, SHA-256 `adbb6dfe4b2af6a2de3732f9eb2c316e1919b4b6508d2e63d722d013c5ce32d0` |
 | `build/XPV.provenance` | SHA-256 `e2100af115c8bfafbf41e5f7c63b1a73f0f87836bf973e21da7373a8d3e78bc3` |
+
+`transactions/xpv-winui-heic.batch` opens HEIC photos with XPV's own decoder and makes the shown size of every format that XPV decodes itself. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-26-heic)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 3,148,901 bytes, root `ddda75a8d950f7694e0b3e6e02df1142fd17cd7e136e522a9121cf386c36ac4d`, SHA-256 `866cf26c2049b5e85c544f9d097d5100101670ee695e7ff08186302907ca0568` |
+| `build/XPV.exe` | 1,475,584 bytes, SHA-256 `38f82592a14ff1a1b04f8389be272baad2f5a6e1569665656a154e615850aa61` |
+| `build/XPV.provenance` | SHA-256 `5734245657e9fba15516a290b16b758fd0bebd3b8edaf2c09f685b709243c94b` |
