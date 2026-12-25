@@ -112,11 +112,14 @@
       "name": "TIFF",
       "extensions": [
         "tif",
-        "tiff"
+        "tiff",
+        "btf",
+        "tf8",
+        "bigtiff"
       ],
       "status": "supported",
       "decoder": "xpv",
-      "notes": "8-bit uncompressed, LZW, Deflate and PackBits by XPV; JPEG, G4 and the rest by Windows. First page only. CMYK opens; its colours were not checked. BigTIFF does not open.",
+      "notes": "8-bit uncompressed, LZW, Deflate and PackBits by XPV; JPEG, G4 and the rest by Windows. First page only. CMYK opens; its colours were not checked. BigTIFF opens through XPV, or through Windows after its directory is rewritten in memory; above 4 GB only what XPV decodes itself.",
       "firstPictureMs": [
         {
           "sample": "uncompressed",

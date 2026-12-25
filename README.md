@@ -49,7 +49,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the thirty-five transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the thirty-six transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -61,7 +61,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch',
     'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands',
     'xpv-winui-rotate', 'xpv-winui-filmstrip', 'xpv-winui-details', 'xpv-winui-share',
-    'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation', 'xpv-winui-sharp') {
+    'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation', 'xpv-winui-sharp', 'xpv-winui-bigtiff') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -86,7 +86,7 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 | PNG | ✓ | ✗ 123 ms | ✓ 147 ms | APNG plays. Large noisy photos take longer |
 | BMP | ✓ | ✓ 86 ms | ✓ 137 ms |  |
 | GIF | ✓ | ✓ 92 ms | ✓ 138 ms | Plays |
-| TIFF | ✓ | ✓ uncompressed 83 ms, ✓ LZW 96 ms | ✓ uncompressed 143 ms, ✓ LZW 149 ms | First page only, no BigTIFF. Large noisy photos take longer |
+| TIFF | ✓ | ✓ uncompressed 83 ms, ✓ LZW 96 ms | ✓ uncompressed 143 ms, ✓ LZW 149 ms | First page only. BigTIFF opens. Large noisy photos take longer |
 | WebP | ✓ | ✗ lossy 226 ms, ✗ lossless 256 ms | ✗ lossy 237 ms, ✗ lossless 267 ms | Plays |
 | ICO, CUR | ✓ | ✓ 43 ms | ✓ 120 ms | Largest image; CUR not timed |
 | QOI | ✓ | ✗ 101 ms | ✓ 136 ms |  |

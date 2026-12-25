@@ -737,3 +737,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,393,172 bytes, root `7dc056f0b4fa0f8d5654c2366027edf67331508b98b4e9f3aa1df7697e416826`, SHA-256 `6d7ac98ea659a9c1edeea18f4d442d342010660c2a121c43ffb2ef04008274c0` |
 | `build/XPV.exe` | 967,168 bytes, SHA-256 `0100603d164a86c7f9a2fa75be999fc25b44077a9eaacc317f84ae84ab8d40e9` |
 | `build/XPV.provenance` | SHA-256 `11d7372312a8b8926bd6a4221b1eea06582b7f47c581124d602bb574f26ee942` |
+
+`transactions/xpv-winui-bigtiff.batch` opens BigTIFF files. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-26-bigtiff)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,416,213 bytes, root `2ba1fbac1f6a4b97ce61189bc03e73dfe351ce421810776b740d2d396c8202c1`, SHA-256 `d562d2faf98f5ef4a816827057467d1fa12ab37b1d67efaa2113ce31c3831756` |
+| `build/XPV.exe` | 1,004,032 bytes, SHA-256 `b0eaa412090cc14c13f77fad15536468963e1a65a87dc925317f2cbc20dd07fa` |
+| `build/XPV.provenance` | SHA-256 `12b281f135d7f9a9e72c937edefba500a5eb120985e8254e538e691b7f35909d` |

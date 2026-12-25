@@ -80,8 +80,13 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 - GIF: the first frame, with its transparency and interlacing. A decoder can start only at a clear code, so the code data is first searched for those, and each thread decodes the codes between some of them.
 - Everything else goes to Windows as before: other bit depths, CMYK, JPEG and fax compression, separate planes, premultiplied or unknown alpha, an orientation other than upright, and any file that is damaged. So does a picture above `FEW` pixels with fewer than 4 compressed strips, tiles or stretches, because one thread is slower than Windows' codec.
 
+`xpv-winui-bigtiff` adds BigTIFF, which Windows cannot open. The same decoder reads its 64-bit directory; strips and tiles may lie up to `CHUNK_AT` bytes into the file. What that decoder leaves to Windows, such as 16-bit samples, JPEG, fax or a turned picture, gets a classic directory instead: the file is copied to memory, the first directory is written behind it with 32-bit numbers, and Windows' codec reads the copy. Other directories and XMP are left out. This needs a file of at most `CLASSIC_MAX` bytes. Every offset, count and size is checked against the file first.
+
 | Name | Value | Meaning |
 | --- | --- | --- |
+| `NWIDE` | 232 | View offset: the file is a BigTIFF |
+| `CHUNK_AT` | 68719476736 | Offsets of strips and tiles are below this; the list holds the offset in 36 bits and the size in 28 |
+| `CLASSIC_MAX`, `EXTRA_MAX`, `ITEMS_MAX` | 805306368, 67108864, 8388608 | Largest file to copy, most bytes for its new directory, most values of an entry |
 | `LIST_MAX` | 32768 | Most strips, tiles or GIF stretches |
 | `CHUNK_MAX`, `G_PLANE` | 268435456 | Most bytes of one strip or tile, packed or unpacked; most pixels of a GIF |
 | `FEW` | 2097152 | Pixels above which a file that cannot be split is left to Windows |
@@ -658,13 +663,14 @@ For `xpv-format-more-checks`:
 | 6, 7, 8 | Files that must be refused, and the memory limit; mutations; leaks |
 | 9, 10 | JPEG 2000; rows shared between threads |
 
-`tests/xpv-packed-checks.batch` does the same for TIFF and GIF, with 31 accepted and 21 refused files. Its file is `xpv-packed-check.tmp`.
+`tests/xpv-packed-checks.batch` does the same for TIFF, BigTIFF and GIF, with 37 accepted and 24 refused files. Its file is `xpv-packed-check.tmp`.
 
 | Exit bit | Failure |
 | --- | --- |
 | 0, 1 | TIFF; GIF |
 | 2, 3, 4 | Files that must be left to Windows; 6000 mutations; leaks |
 | 5 | A strip shared between threads, and the same strip cut short |
+| 6 | BigTIFF, by XPV and rewritten for Windows |
 
 `tests/xpv-png-checks.batch` calls the PNG decoder directly, so that its files can be smaller than `PNG_LEAST`, with 16 accepted and 26 refused files. Its file is `xpv-png-check.tmp`.
 
@@ -707,6 +713,19 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, BigTIFF
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *. The files were made with Pillow and a small generator.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All twelve check programs exit 0. |
+| `EXECUTED` | 100 files *, both byte orders: 78 are decoded by XPV and match in every pixel. 22 get a classic directory (16 bits, turned, JPEG, fax, CMYK, bilevel) and Windows' codec then gives the pixels of the original. |
+| `EXECUTED` | Strips more than 5 GB into a sparse file *, plain and Deflate, match in every pixel. A turned picture of that size is refused. |
+| `EXECUTED` | 1500 damaged files * give no crash or hang: 1080 opened, 420 refused. |
+| `EXECUTED` | 7 of 8 broken variants of the new code make the packed checks fail. The one that leaves out the padding of values with an odd size is not noticed, because no sample has such a value. |
+| `NOT RUN` | Files from real programs, opening one on screen, first picture timing. |
 
 ## Evidence, 2026-12-26, sharp pictures while browsing
 
