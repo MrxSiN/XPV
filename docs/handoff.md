@@ -721,3 +721,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,296,351 bytes, root `114aeb1ed885a96ac37f448e2de4ca1845a6bce25826d25545c3d28476484689`, SHA-256 `b2d2751d6c7b0b800a0462e2a4fe21f2ee5b3347a18706aa787405d1b7ac79cb` |
 | `build/XPV.exe` | 905,728 bytes, SHA-256 `d1bff92e93c038be292c30b85cc2d4e7a5612129243b8faee903fe1d45659acb` |
 | `build/XPV.provenance` | SHA-256 `2ab3a4a75572251c6f6f86a684a38949f79ad7359d77d314bd308977d97bd673` |
+
+`transactions/xpv-winui-animation.batch` plays animated GIF, PNG and WebP files and fixes a crash when closing right after opening. [Design](xpv.md#animation), [evidence](xpv.md#evidence-2026-12-26-animation)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,373,467 bytes, root `1120f2a79654c1e5fa687145005a7e495ddba054ead7334e3fe290177d3e17e3`, SHA-256 `2bd2a88ff05c67d9f05fd91cb9838b5317b25bba61413bb37f3585e709d28082` |
+| `build/XPV.exe` | 960,512 bytes, SHA-256 `58c8b57dcb97323e938d3ce0bdc31cc939f9889a256cffe2da77843b9ee4d782` |
+| `build/XPV.provenance` | SHA-256 `8f440795176a85bc0128767bf07b5d9d86e1aa3e894c1da20f93f63a5a62abda` |

@@ -1,5 +1,5 @@
-R 114aeb1ed885a96ac37f448e2de4ca1845a6bce25826d25545c3d28476484689
-F634
+R 1120f2a79654c1e5fa687145005a7e495ddba054ead7334e3fe290177d3e17e3
+F234
 define @put
 (T0,T1,T1,T1,T1)->(T0)
 B0(P0:T0,P1:T1,P2:T1,P3:T1,P4:T1)
@@ -1510,4 +1510,4 @@ T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 T3 bits32
 T4 bits64
 end
-replace F634 @browse_entry
+replace F234 @browse_entry

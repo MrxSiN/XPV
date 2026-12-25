@@ -466,6 +466,37 @@ All of it follows the Windows setting for animations.
 | Dock, message, details card | Fade and rise 17 DIP, 160 and 200 ms |
 | Buttons | Background changes over 120 ms |
 
+### Animation
+
+`transactions/xpv-winui-animation.batch` plays animated GIF, PNG and WebP files. The first frame appears as any photo does. Then a low-priority thread looks at the first bytes of the file, never at its name, and ends at once when nothing moves.
+
+The thread builds each whole frame in its own memory, waits until it is due and posts it. The window copies it into one `WriteableBitmap` and signals the thread, so at most one frame is on its way.
+
+- GIF: Windows' decoder gives the frames, their places, delays and disposal; XPV puts them together.
+- WebP: Windows' decoder gives whole frames.
+- PNG: Windows shows only one picture of an APNG. XPV reads the chunks and wraps the data of each frame as a PNG in memory, which Windows decodes. Every chunk length and frame size is checked first. Places, disposal and blending are XPV's.
+
+The number of repeats in the file is kept; a GIF without one plays once. After the last one the last frame stays. A delay of 10 ms or less becomes 100 ms, as in browsers. A late frame moves the later ones, none is skipped. Playing pauses while the window is minimized and stops when another photo opens. A damaged frame ends it.
+
+A photo turned on screen, one with an EXIF orientation, and one above `ANIM_MOST` stay still. Zooming in enlarges the frames; the full-detail decode is off, as they already have every pixel.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `ANIM_MOST` | 2^24 pixels | Largest frame. Up to three frames are in memory, and one in the window |
+| `FILE_MOST` | 2^28 bytes | Largest APNG, which is read whole |
+
+State offsets 1576 and 1584 hold the player's page and whether the animation has the picture. Message `WM_APP` + 16 brings a frame, or the end.
+
+| Page offset | Content |
+| --- | --- |
+| 0, 8, 16 | Message window, stop, event |
+| 24, 32, 72, 80, 88 | Width, height, frames, kind, repeats left |
+| 40, 48, 104, 120, 272 | Frame, saved frame, APNG file, decoded part, rebuilt PNG |
+| 96, 200–232, 288–312 | Disposal of the last frame; place, delay, disposal, blending of this one; rectangle of the last |
+| 320, 328 | Size of the still picture, which must match |
+| 336, 344, 352 | Bitmap, its memory, its image source |
+| 512, 4096 | Path; metadata names |
+
 ### Full detail
 
 When the shown scale needs more pixels than the decoded bitmap has, and `settle_ms` after the last zoom or pan input, a worker thread opens the file again and decodes the visible source rectangle plus a margin of a quarter of the client on each side: clipper on the stored rectangle (mapped back through the EXIF orientation), Fant scaler only below 100%, 32bppPBGRA converter, then the rotator. The output is at most one and a half times the client in each direction. A second `Image` shows it over the base picture, which stays visible meanwhile.
@@ -645,6 +676,28 @@ For `xpv-format-more-checks`:
 | 7 | A usable new name refused, or an unusable one accepted |
 | 8, 9 | Small picture: a pixel wrong for one of the EXIF orientations 0–9; wrong size or colour |
 | 10, 11 | Fit of a quick picture; finding a cache entry |
+
+`tests/xpv-animation-checks.batch` is rooted at `graph/XPV.xax`, writes a small APNG and GIF to `xpv-animation-check.tmp` and decodes every frame twice.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0–3 | APNG: refused; header; pixels; delay |
+| 4–7 | The same for GIF |
+| 8 | An APNG cut before its last frame plays on |
+| 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, animation
+
+Same PC as below, compiler XAX `8c1773c3`, final executable unless marked *, the PC in normal use. The files were made with Pillow and with a small generator.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All twelve check programs exit 0. The thirty-four transactions replay to the same graph. All 17 broken variants of the frame code make the animation checks fail. |
+| `EXECUTED` | Three GIF, two WebP and five APNG files of 400 by 300 with every kind of disposal and blending, a hidden first picture and split data: every captured frame but those of one APNG is within 1 of 255 of a reference, in the right order. That one was compared only with Pillow, which blends its half-transparent text differently. |
+| `EXECUTED` | 1350 damaged GIF, WebP and APNG files * give no crash. A file with two repeats stops on its last frame and uses no more processor time. Zooming and resizing while playing. 45 steps through the folder while playing leave 854 handles, 891 before. |
+| `EXECUTED` | Closing 150 to 470 ms after opening: 40 of 40 end with 0. The build before crashed in 6 of 40, because the dock was still wired up after the window had let go of its content. |
+| `MEASURED` | Frames change within about 25 ms of their time, and the error does not add up. 1920 by 1080 at 25 frames per second: GIF 39%, WebP 54 to 78%, APNG 19 to 45% of one processor, about 105 MB private memory. |
+| `NOT RUN` | Files from other programs, animated AVIF and HEIF sequences, a PC without the WebP extension, minimizing while playing, start-up and first picture timing. |
 
 ## Evidence, 2026-12-26, fast browsing, filmstrip and motion
 

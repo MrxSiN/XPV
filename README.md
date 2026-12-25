@@ -10,7 +10,7 @@ The window is WinUI 3. XPV needs the Windows App Runtime 2.7 and Microsoft's `Mi
 .\build\XPV.exe 'D:\Photos\photo.jpg'
 ```
 
-You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Only the first frame of an animated or multipage file is shown.
+You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Animated GIF, PNG and WebP files play. Of a multipage file only the first page is shown.
 
 **F11** or **Alt+Enter** toggles fullscreen. **Esc** leaves fullscreen, or closes the window. Launching without a file exits with 0. Network paths are rejected.
 
@@ -49,7 +49,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the thirty-three transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the thirty-four transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -61,7 +61,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch',
     'xpv-winui-tiff-gif', 'xpv-winui-png', 'xpv-winui-jpeg-threads', 'xpv-winui-browse', 'xpv-winui-dock', 'xpv-winui-commands',
     'xpv-winui-rotate', 'xpv-winui-filmstrip', 'xpv-winui-details', 'xpv-winui-share',
-    'xpv-winui-raster', 'xpv-winui-swift') {
+    'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -83,11 +83,11 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 | Format | Opens | Within 100 ms with the spare | Within 150 ms without | Notes |
 | --- | --- | --- | --- | --- |
 | JPEG | ✓ | ✓ baseline 83 ms, ✓ progressive 52 ms | ✓ baseline 135 ms, ✓ progressive 131 ms |  |
-| PNG | ✓ | ✗ 123 ms | ✓ 147 ms | Large noisy photos take longer |
+| PNG | ✓ | ✗ 123 ms | ✓ 147 ms | APNG plays. Large noisy photos take longer |
 | BMP | ✓ | ✓ 86 ms | ✓ 137 ms |  |
-| GIF | ✓ | ✓ 92 ms | ✓ 138 ms | First frame only |
+| GIF | ✓ | ✓ 92 ms | ✓ 138 ms | Plays |
 | TIFF | ✓ | ✓ uncompressed 83 ms, ✓ LZW 96 ms | ✓ uncompressed 143 ms, ✓ LZW 149 ms | First page only, no BigTIFF. Large noisy photos take longer |
-| WebP | ✓ | ✗ lossy 226 ms, ✗ lossless 256 ms | ✗ lossy 237 ms, ✗ lossless 267 ms | First frame only |
+| WebP | ✓ | ✗ lossy 226 ms, ✗ lossless 256 ms | ✗ lossy 237 ms, ✗ lossless 267 ms | Plays |
 | ICO, CUR | ✓ | ✓ 43 ms | ✓ 120 ms | Largest image; CUR not timed |
 | QOI | ✓ | ✗ 101 ms | ✓ 136 ms |  |
 | TGA | ✓ | ✓ raw 84 ms, ✗ run-length 101 ms | ✓ raw 144 ms, ✓ run-length 138 ms |  |

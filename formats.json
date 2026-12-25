@@ -56,7 +56,7 @@
       ],
       "status": "supported",
       "decoder": "xpv",
-      "notes": "XPV decodes 8-bit files of about 4 megapixels or more; small, 1-, 2-, 4- and 16-bit, interlaced and fast-compressed files are left to Windows. 1 and 8 bit, palette, gray and alpha match. 16 bit opens; its values were not checked. EXIF orientation is ignored. APNG shows one frame.",
+      "notes": "XPV decodes 8-bit files of about 4 megapixels or more; small, 1-, 2-, 4- and 16-bit, interlaced and fast-compressed files are left to Windows. 1 and 8 bit, palette, gray and alpha match. 16 bit opens; its values were not checked. EXIF orientation is ignored. APNG plays, up to 16 megapixels a frame.",
       "firstPictureMs": [
         {
           "spare": 123,
@@ -91,7 +91,7 @@
       ],
       "status": "supported",
       "decoder": "xpv",
-      "notes": "First frame only. Files that XPV does not split go to Windows.",
+      "notes": "Animation plays, up to 16 megapixels. Files that XPV does not split go to Windows.",
       "firstPictureMs": [
         {
           "spare": 92,
@@ -155,7 +155,7 @@
       ],
       "status": "supported",
       "decoder": "windows",
-      "notes": "Lossy, lossless, alpha and EXIF orientation. First frame only.",
+      "notes": "Lossy, lossless, alpha and EXIF orientation. Animation plays, up to 16 megapixels.",
       "firstPictureMs": [
         {
           "sample": "lossy",
