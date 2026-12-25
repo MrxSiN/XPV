@@ -20,8 +20,9 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 | `+`, `-` | Zoom about the centre |
 | `Ctrl+0` | Fit |
 | `Ctrl+1` | 100% of the source pixels |
-| Double click | Toggle fit and 100% |
-| Left drag | Pan |
+| Double click or double tap | Toggle fit and 100% |
+| Left drag, or drag with a finger or pen | Pan |
+| Pinch | Zoom about the fingers |
 
 A large progressive JPEG first appears as a coarse 1/8-resolution picture and sharpens when the picture is complete. For large 4:2:0 ones, whose 1/4- or 1/8-resolution picture still covers the screen, XPV makes the complete picture itself, sooner than Windows and with the same result. The sharper picture fades in over 150 ms, also after zooming; with Windows animation effects turned off it appears at once.
 
@@ -33,7 +34,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the twenty transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the twenty-one transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -42,7 +43,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-pan', 'xpv-winui-preview', 'xpv-winui-parallel', 'xpv-winui-preview-fast', 'xpv-winui-startup',
     'xpv-winui-icon', 'xpv-winui-spare', 'xpv-winui-fade',
     'xpv-winui-eighth', 'xpv-winui-quarter', 'xpv-winui-formats', 'xpv-winui-fullscreen',
-    'xpv-winui-more-formats', 'xpv-winui-jpeg2000') {
+    'xpv-winui-more-formats', 'xpv-winui-jpeg2000', 'xpv-winui-touch') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -79,7 +80,7 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 | AVIF | partly | ✗ 186 ms | ✗ 182 ms | Needs Windows' AV1 codec. No transparency, strong colours can shift |
 | HEIC | partly | ✗ 179 ms | ✗ 175 ms | Needs Windows' HEVC codec. One sample, pixels not checked |
 | Camera raw with a large JPEG inside | ✓ | ✓ NEF 83 and 94 ms, ✓ RAF 97 ms, ✓ ORF 95 ms, ✗ CR3 103 ms, ✗ PEF and DNG 116 ms, ✗ CR2 127 ms | ✓ 132 to 140 ms | Shows the camera's own JPEG |
-| Other camera raw | partly | ✗ 578 ms | ✗ 589 ms | Needs Windows' raw codec. The ARW and RW2 samples and one RAF are of this kind |
+| Other camera raw | partly | ✗ 578 ms | ✗ 589 ms | Needs Windows' raw codec. The first ARW and RW2 samples and one RAF are of this kind. A Leica M8 and a DJI DNG show only a small picture |
 | JPEG 2000 | partly | ✗ lossless 446 ms, ✗ lossy 396 ms, ✗ lossy in tiles 303 ms | ✗ lossless 465 ms, ✗ lossy 414 ms, ✗ lossy in tiles 330 ms | No high-throughput (HTJ2K) files, regions of interest or more than 4 components |
 | JPEG XL | ✗ | – | – | Windows has no working codec for it here |
 

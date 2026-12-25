@@ -339,11 +339,12 @@
         "raf",
         "orf",
         "arw",
-        "rw2"
+        "rw2",
+        "srw"
       ],
       "status": "partial",
       "decoder": "xpv-selects-windows-decodes",
-      "notes": "XPV shows the JPEG the camera stored when its sides are at least 60% of the raw picture's; one sample each of CR2, CR3, PEF, DNG and ORF, two of NEF, one of two RAF. The other files (the ARW, RW2 and RAF samples have only small JPEGs) are developed by Windows' optional raw codec and are slow. A Leica M8 DNG gives only its 320x240 thumbnail. Pixels were not compared with other raw programs.",
+      "notes": "XPV shows the JPEG the camera stored when its sides are at least 60% of the raw picture's; one sample each of CR2, CR3, PEF, DNG and ORF, two of NEF, one of two RAF. The other files (the ARW, RW2 and RAF samples have only small JPEGs) are developed by Windows' optional raw codec and are slow. A Leica M8 DNG gives only its 320x240 thumbnail and a DJI FC4382 DNG only a 960x720 picture. Newer or other cameras tried: Canon EOS Kiss F and EOS R6 Mark III, Sony ILCE-7M5, Panasonic DC-FZ83, Olympus SP550UZ, Pentax K-r, Samsung EK-GN120, Fujifilm X-T30 III and Nikon D2Xs all open. Pixels were not compared with other raw programs.",
       "firstPictureMs": [
         {
           "sample": "NEF, 6 MP",

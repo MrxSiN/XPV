@@ -87,7 +87,7 @@ A QOI file is refused when its data ends early, or when its channel or colour sp
 
 ## WinUI 3 window
 
-`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu) `-fade` (cross-fade from a softer picture to a sharper one) and `-eighth` (complete screen-sized picture of a very large progressive JPEG without the Windows decode). [Build commands](../README.md#build)
+`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers). [Build commands](../README.md#build)
 
 `XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
@@ -266,9 +266,18 @@ The preview is replaced in one step when Windows' animation effects are off, the
 
 ### Zoom and pan
 
-Zoom is screen pixels per source pixel. Fit is the minimum and 800% of the source the maximum. The wheel zooms by 1.25 per notch about the cursor, `+` and `-` about the centre, `Ctrl+0` fits, `Ctrl+1` shows 100% of the source, a double click toggles between fit and 100%, and a left drag pans. The photo cannot be dragged off screen: an axis smaller than the client is centred, a larger one leaves no gap at its edges. Resize and fullscreen keep fit, or keep the centre point and clamp again. A drag starts where the cursor is when the press is handled, so movement before that is not applied.
+Zoom is screen pixels per source pixel. Fit is the minimum and 800% of the source the maximum. The wheel zooms by 1.25 per notch about the cursor, `+` and `-` about the centre, `Ctrl+0` fits, `Ctrl+1` shows 100% of the source, a double click or double tap toggles between fit and 100%, and a left drag pans. A finger or pen drag also pans, and a pinch zooms about the point between the fingers; neither goes on after the fingers are lifted. The photo cannot be dragged off screen: an axis smaller than the client is centred, a larger one leaves no gap at its edges. Resize and fullscreen keep fit, or keep the centre point and clamp again. A drag starts where the cursor is when the press is handled, so movement before that is not applied.
 
-The geometry (anchor, clamp, limits, visible rectangle, orientation mapping, `float` bits, keys) is in pure functions. Nothing extra happens at startup beyond registering five handlers (wheel, pressed, moved, double-tapped, size changed).
+The geometry (anchor, clamp, limits, visible rectangle, orientation mapping, `float` bits, keys) is in pure functions. Nothing extra happens at startup beyond registering six handlers (wheel, pressed, moved, double-tapped, size changed, manipulation).
+
+The mouse handlers read the cursor and the left button from Windows, which a finger or pen does not move or press. `transactions/xpv-winui-touch.batch` therefore handles touch and pen with `ManipulationDelta` and ignores mouse manipulations. `ManipulationMode` is `TranslateX`, `TranslateY` and `Scale` (0x23), without inertia. The movement is added to the picture's origin in 1/256 screen pixel, and what is left below a whole pixel is kept for the next event. `float` values become fixed-point integers; infinite, invalid and far too large ones count as 0.
+
+| State offset | Content |
+| --- | --- |
+| 1112–1151 | The manipulation handler: frees, calls, last argument, token, registered |
+| 1152, 1160 | Movement not yet applied, x and y, in 1/256 screen pixel |
+
+For screen readers the photo is an image named like the window, which is the file name. The softer pictures and detail pictures laid over it are left out of the accessibility tree (`AccessibilityView` is `Raw`). If either cannot be set the photo is shown anyway.
 
 ### Full detail
 
@@ -410,6 +419,28 @@ For `xpv-format-more-checks`:
 | 6, 7, 8 | Files that must be refused, and the memory limit; mutations; leaks |
 | 9, 10 | JPEG 2000; rows shared between threads |
 
+`tests/xpv-winui-touch-checks.batch` is rooted at `graph/XPV.xax` and checks the number conversions for touch and pen. Its exit bits are 0 for ordinary values, 1 for infinite, invalid and far too large ones, and 2 for scaling to 96, 120, 144 and 192 DPI.
+
+## Evidence, 2026-12-25, touch, pen, screen readers and items not run before
+
+One 2560x1440 screen at 100% scaling without touch, 16 logical processors, compiler XAX `8c1773c3` (release 0061). Touch and pen input was made with `CreateSyntheticPointerDevice`. Rows marked * ran on the build before this change, whose decoders are the same.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All seven check programs exit 0. The twenty-one transactions replay to the same graph. Five broken variants of the conversions make the touch checks fail. |
+| `EXECUTED` | Before the change, a double tap worked but a finger or pen drag and a pinch did nothing, and UI Automation gave the photo an empty name. |
+| `EXECUTED` | A finger drag of 451 by 271 pixels moves the photo by 449 by 269, a pen drag by 448 by 268. Spreading two fingers to 6.0 times their distance zooms by 5.92, about their centre. A double tap zooms and returns exactly to the first picture. |
+| `EXECUTED` | UI Automation shows one image named like the file, at fit and zoomed, with and without the spare. |
+| `EXECUTED` | Wheel, left drag and double click give the same pixels as the build before. Window states, spare, option and 30 closes behave as before. |
+| `MEASURED` | First picture, medians of 6, before and after: baseline JPEG 82 and 80 ms with the spare, 131 and 133 ms without; progressive 50 and 50, 135 and 131 ms. |
+| `EXECUTED` | A PNG, a QOI, two JPEG and a JPEG 2000 file look the same with one, two and sixteen processors. |
+| `EXECUTED` | Public samples from a Canon EOS Kiss F and EOS R6 Mark III, Sony ILCE-7M5, Panasonic DC-FZ83, Olympus SP550UZ, Pentax K-r, Leica M8, DJI FC4382, Samsung EK-GN120, Fujifilm X-T30 III and Nikon D2Xs open and close with exit 0. The Leica file shows only a 320x240 picture and the DJI file only a 960x720 one. |
+| `EXECUTED` | The live thumbnail that Alt+Tab and Task View use shows the photo. |
+| `EXECUTED` | A cursor file matches its PNG exactly *, and animated WebP and PNG files show their first frame exactly *, an animated GIF within the difference of its palette *, and an animated AVIF opens on its first frame *. |
+| `EXECUTED` | `WM_POWERBROADCAST` for suspend and resume is answered and the window stays. `WM_QUERYENDSESSION` returns 1 *. |
+| `MEASURED` | Files dropped from the file cache, medians of 5, cached and dropped, with the spare *: JPEG 80 and 83 ms, progressive 49 and 51, PNG 154 and 163, PPM 81 and 85, BC7 113 and 115, QOI 100 and 102, uncompressed TIFF 96 and 126, lossy JPEG 2000 399 and 423. Without the spare the medians differ by -31 to 11 ms. This drops the photo only, not XPV or Windows. |
+| `NOT RUN` | A second monitor and a real touch screen or pen, because this PC has none. A real scaling, theme or power change and sign-out, because the owner's settings are not to be changed. Narrator itself, JPEG 2000 files from real cameras or scanners, a cold start after a reboot. |
+
 ## Evidence, 2026-12-25, fullscreen
 
 | Status | Result |
@@ -457,7 +488,7 @@ One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061). "P
 | NEF sample | 396 (391–404) | 403 (401–412) |
 | RAF sample | 578 (574–583) | 589 (582–603) |
 
-`new_view` does not check its 1 MiB allocation, like the JPEG code before it. If Windows cannot commit that much memory the process ends.
+`native_stream` and the JPEG decoders do not test their 1 MiB allocation themselves. If Windows cannot commit that much memory, XAX's `heap.view` stops the process at that point, before the memory is used.
 
 ## Evidence, 2026-12-25, progressive JPEGs at 1/4
 
@@ -618,7 +649,7 @@ Windows 11 build 26300, Ryzen 9 5900HS, 40 GB RAM, 3440×1440, XAX `e1920f9b5898
 | `MEASURED` | A 600×400 JPEG shows its window and photo after 37 ms. |
 | `NOT RUN` | Fuzzing beyond the four fixtures, HEIF, AVIF, WebP and RAW files, multiple monitors, Explorer drag-and-drop, and the performance qualification in the family contract. |
 
-Known limitation: a crafted progressive JPEG within the pixel limit can still make the Windows codec commit about 1.6 GB before it fails.
+Known limitation: a progressive JPEG within the pixel limit can make the Windows codec commit several gigabytes for a moment (3187 MB at 23170×23170 in 4:4:4). Real photos of 476 megapixels need 1.4 GB in the same way, so XPV cannot refuse such files by size without refusing those photos.
 
 ## Evidence, 2026-12-25, JPEG 2000 and threads
 
