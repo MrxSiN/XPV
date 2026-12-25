@@ -705,3 +705,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 2,020,217 bytes, root `b1ce32382e55c61a14eb7875fa279cf2b1a6dc2871210a3dbc6a84f2b76061f1`, SHA-256 `81ae52aa79d3e7205419c38ed1b08f7bc52762ac71da4ed5c43a39c7050a2591` |
 | `build/XPV.exe` | 761,856 bytes, SHA-256 `176ec198da5b50d47f9b6ba7bb5e23e31d1e26ac8302c0fd4fa68f9bfd52f991` |
 | `build/XPV.provenance` | SHA-256 `15af729546b5600c8bda81f0899dd3b121411f57026d17663fcd625e5ae10e6c` |
+
+`transactions/xpv-winui-raster.batch` adds PSD, Radiance HDR, PFM, SGI, Sun raster, Amiga IFF, WBMP and XBM. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-eight-more-formats)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 2,142,765 bytes, root `68c18c26d711f49d5fadc3e72eb633cc6c8efca3eeb7557afd56a5f1ab8c6e93`, SHA-256 `e8d304341056286d5c3449847ae410474d6eb8b3931627cb7bc6c8bb69c918b8` |
+| `build/XPV.exe` | 838,656 bytes, SHA-256 `3dd4de0496c02081509960f74bcc58b1c8cd643bdd1c183bfaccf6a6ea043ea3` |
+| `build/XPV.provenance` | SHA-256 `0c521b753f960369b8ca51ab51b421f3675413f1632c0f8511562de124a2b55a` |

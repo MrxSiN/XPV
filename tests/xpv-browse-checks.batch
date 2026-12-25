@@ -1,5 +1,5 @@
-R b1ce32382e55c61a14eb7875fa279cf2b1a6dc2871210a3dbc6a84f2b76061f1
-F353
+R 68c18c26d711f49d5fadc3e72eb633cc6c8efca3eeb7557afd56a5f1ab8c6e93
+F331
 define @put
 (T0,T1,T1,T1,T1)->(T0)
 B0(P0:T0,P1:T1,P2:T1,P3:T1,P4:T1)
@@ -75,7 +75,7 @@ N5 constant 4 -> T1
 N6 call.foreign entity=82454a62bba028195283b0c63ee0928fa3a761b1f7e3df67317ddeca10109ee0 N0 N3 N4 N5 P0 -> T1,T0
 N7 constant 12288 -> T1
 N8 add.wrap N6 N7 -> T1
-N9 call.direct entity=b1c89d62b929bfcd76d6049569cb832efe8958dc788c680922b2a4706dfd25a2 N6.R1 N8 -> T0
+N9 call.direct entity=81dcd010aeea70b52252061f8bccad739631c7027c56c375e7a3a3a1d3f620be N6.R1 N8 -> T0
 N10 constant 5760 -> T1
 N11 add.wrap N6 N10 -> T1
 N12 stack.alloc -> T2,T3,T4 [8,8]
@@ -961,4 +961,4 @@ T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 T3 bits32
 T4 bits64
 end
-replace F353 @browse_entry
+replace F331 @browse_entry

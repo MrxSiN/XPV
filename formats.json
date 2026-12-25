@@ -274,6 +274,88 @@
       ]
     },
     {
+      "name": "PSD, PSB",
+      "extensions": [
+        "psd",
+        "psb"
+      ],
+      "status": "partial",
+      "decoder": "xpv",
+      "notes": "The merged picture only; its transparency is ignored. No Lab, multichannel, 32-bit or zip-compressed files. CMYK without its profile."
+    },
+    {
+      "name": "Radiance HDR",
+      "extensions": [
+        "hdr",
+        "rgbe"
+      ],
+      "status": "partial",
+      "decoder": "xpv",
+      "notes": "Brighter than white is clipped; no tone mapping. No XYZE or turned files."
+    },
+    {
+      "name": "PFM",
+      "extensions": [
+        "pfm"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "Brighter than white is clipped; no tone mapping."
+    },
+    {
+      "name": "SGI",
+      "extensions": [
+        "sgi",
+        "rgb",
+        "rgba",
+        "bw"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "8 and 16 bits, plain and run-length. No colour maps."
+    },
+    {
+      "name": "Sun raster",
+      "extensions": [
+        "ras",
+        "sun",
+        "rast"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "1, 8, 24 and 32 bits, plain and run-length."
+    },
+    {
+      "name": "Amiga IFF",
+      "extensions": [
+        "iff",
+        "ilbm",
+        "lbm"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "ILBM and PBM: palette, half-brite, HAM6, HAM8 and 24 bit. The mask is ignored."
+    },
+    {
+      "name": "WBMP",
+      "extensions": [
+        "wbmp",
+        "wbm"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "Black and white, type 0."
+    },
+    {
+      "name": "XBM",
+      "extensions": [
+        "xbm"
+      ],
+      "status": "supported",
+      "decoder": "xpv",
+      "notes": "Black and white."
+    },
+    {
       "name": "ICNS",
       "extensions": [
         "icns"

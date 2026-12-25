@@ -50,6 +50,13 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 | `ROW_BYTES` | 262144 | Longest packed row. DDS pictures are at most 16384 wide |
 | `NIN_SIZE`, `NOUT_SIZE` | 65536, 65536 | Bytes read, and pixels written, at a time |
 
+`xpv-winui-raster` adds eight older or simpler formats. Each is recognised by its first bytes, never by its name, and is decoded to the same 32-bit bitmap:
+
+- Photoshop PSD and PSB: the merged picture that Photoshop stores beside the layers, plain or run-length, 1, 8 and 16 bits; gray, indexed, RGB, CMYK (without its profile) and duotone (as gray). Its transparency is ignored. Lab, multichannel, 32-bit and zip-compressed files are refused. A file saved without the compatibility option has a white merged picture.
+- Radiance HDR and PFM: values up to 1.0 are shown with the sRGB curve and brighter ones are clipped to white. There is no tone mapping. The rows of a PFM file are shared between threads like those of a raw TGA file. XYZE files and turned Radiance pictures are refused.
+- SGI, Sun raster and Amiga IFF (ILBM and PBM; palette, half-brite, HAM6, HAM8 and 24 bit), WBMP and XBM. WBMP has no signature, so its size must fit the file exactly.
+- The Amiga planes are turned into pixels eight at a time with a table that takes the place of `TONE`. The three tables for the sRGB curve are at `TONE` 860160, `TLIM` 868352 and `TEXP` 868864 in the decoder's view.
+
 `xpv-winui-jpeg2000` adds JPEG 2000 and spreads the work over threads:
 
 - JPEG 2000 is read from a JP2 file, a bare codestream or an Apple icon entry: both wavelets, all progression orders and code-block styles, layers, precincts, tiles, palettes, subsampling, up to 16 bits and 4 components. Regions of interest, changed progression orders, packed packet headers, high-throughput files and files that end early are refused. Values with more than 8 bits are scaled down. A component without a sample in a tile counts as zeros there.
@@ -576,6 +583,14 @@ For `xpv-format-more-checks`:
 | 2, 3 | 1000 mutations; leaks, and 100 decodes of a damaged file by 15 threads |
 | 4 | Through `native_stream`: a picture just above `PNG_LEAST` is decoded, one just below is not |
 
+`tests/xpv-raster-checks.batch` does the same for PSD, HDR, PFM, SGI, Sun raster, IFF, WBMP and XBM, with 59 accepted and 41 refused files. Its file is `xpv-raster-check.tmp`.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0–6 | PSD and PSB; HDR; PFM; SGI; Sun raster; IFF; WBMP and XBM |
+| 7, 8, 9 | Files that must be refused; 3000 mutations; leaks |
+| 10 | A PFM file whose rows are shared between threads, and the same file cut short |
+
 `tests/xpv-winui-touch-checks.batch` is rooted at `graph/XPV.xax` and checks the number conversions for touch and pen. Its exit bits are 0 for ordinary values, 1 for infinite, invalid and far too large ones, and 2 for scaling to 96, 120, 144 and 192 DPI.
 
 `tests/xpv-browse-checks.batch` is rooted at `graph/XPV.xax` and checks the list of photos.
@@ -588,6 +603,18 @@ For `xpv-format-more-checks`:
 | 5 | Number to text |
 | 6 | EXIF orientation after a turn |
 | 7 | A usable new name refused, or an unusable one accepted |
+
+## Evidence, 2026-12-25, eight more formats
+
+Same PC as below. * marks a test build that holds the same decoders.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All eleven check programs exit 0. The thirty-two transactions replay to the same graph. All 20 broken variants of the new decoders make the new checks fail. |
+| `EXECUTED` | 233 made-up files * match a reference decoder: HDR and PFM within 1 of 255, the others in every pixel. 1600 damaged files * give no crash, hang or handle leak. |
+| `EXECUTED` | On screen PSB, PFM, SGI, Sun raster and Amiga files match the PNG of the same picture in every pixel, WBMP and XBM match each other. PSD was partly covered by another window; its decoded pixels * match. HDR differs by up to 21 in dark channels beside a bright one, because the format gives the three colours one exponent. |
+| `MEASURED` | Decoding a 12-megapixel picture *, the processor about half busy with another program: Sun raster 85 ms, SGI 114, WBMP 120, PSD plain 116 and run-length 155, PFM 168 (625 on one thread), XBM 186, HDR 199, Amiga 24 bit 264 (1348 before eight pixels at a time). |
+| `NOT RUN` | Startup and first-picture timing, for the same reason. Files from Photoshop or other programs: all samples were made for the tests. |
 
 ## Evidence, 2026-12-25, sharing and keyboard focus
 
