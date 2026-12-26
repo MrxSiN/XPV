@@ -1,5 +1,7 @@
 # XPV viewer internals
 
+[Overview](../README.md) · [Guide](guide.md) · [Formats](formats.md) · [Benchmarks](benchmarks.md)
+
 Reference for `graph/XPV.xax`. Batches cannot carry comments, so its limits and memory offsets are named here.
 
 ## Limits
@@ -220,7 +222,7 @@ For a page, `native_page` gets the size of the box and gives the pixels in the s
 
 ## WinUI 3 window
 
-`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV), and `-jpeg-threads` (large progressive JPEGs on three threads). [Build commands](../README.md#build)
+`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV), and `-jpeg-threads` (large progressive JPEGs on three threads). [Build commands](../README.md#for-developers)
 
 `XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
@@ -301,11 +303,11 @@ The switches contain `?`, which a Windows path cannot contain.
 
 A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
 
-The [settings page](#settings-page) has the switch **Preload XPV**, on by default. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
+The [settings page](#settings-page) has the switch **Keep XPV ready**, on by default. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
 
 Other programs of the same user can send a waiting spare one thing: `WM_COPYDATA` to its message-only window of class `STATIC` titled `XPVres`, with data type `0x31767058`, 8 to 3400 bytes that hold exactly one NUL-terminated UTF-16 path, and in `wParam` an event handle duplicated into the spare, which the spare signals and closes. It is taken only while the spare waits, and only for an existing local file in drive-letter form (no network path, no stream name); the file is then opened with the same checks and limits as one from the command line. A program can also end the spare through the named event, or keep one from starting by creating that event first. Before it sends a path, the launcher checks that the window belongs to a process running the same exe file as the same user.
 
-A waiting spare costs, on the machine in the evidence below: 41 MB private bytes (37 MB after a minute), 58 MB working set of which 13 MB private, 624 handles, 7.4 MB of GPU memory, 266 ms of CPU time to get ready and none while waiting. It writes nothing to disk. The exe grew by 15872 bytes with the spare and the menu.
+A waiting spare costs, on the machine in the evidence below: 58 MB private bytes, 82 MB working set, 706 handles, 281 ms of CPU time to get ready and none while waiting. It writes nothing to disk. The exe grew by 15872 bytes with the spare and the menu.
 
 ### First-pass preview
 
@@ -575,6 +577,7 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | Timer | Use |
 | --- | --- |
 | 3, 4, 5, 6, 7, 8 | `SETTLED`, `SLEEP`, message, slideshow, `LATE` (1 ms), `REST_MS` |
+| 11 | `PAGE_GONE` (200 ms): a page that has faded out is taken away |
 
 ### Settings page
 
@@ -593,9 +596,12 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | `Colour`, `ToneMap` | `REG_DWORD` | 0 shows a file's numbers as they are; 0 cuts bright values off at white. [Colour](#colour) |
 | `Menu` | `REG_SZ` | Order of the right-click menu, at most 99 letters |
 | `Bar` | `REG_SZ` | Order of the photo bar, the same way |
+| `Keys` | `REG_SZ` | Shortcuts: pairs of a command letter and 0x2000 + the virtual key, 256 for `Ctrl`, 512 for `Shift`; anything else is passed over |
+| `GalleryView`, `GallerySize` | `REG_DWORD` | 1 shows squares; height of a row in DIP, 100 to 280 |
+| `SmallPictures` | `REG_DWORD` | 0 keeps no [small pictures on disk](#small-pictures-on-disk) |
 | `Folders` | `REG_SZ` | Gallery folders with a vertical bar between them; without the value it is Windows' Pictures folder |
 
-The menu is one text with a letter per command. `|` ends the top row, `/` begins the hidden commands and `-` is a line. `menu_put` drops unknown and repeated letters and more than five lines, and `menu_fill` adds commands that are missing, so any text gives a complete menu. On the page the lines are moved by dragging or with `Alt+Shift+Up` and `Down`, next to a preview.
+The menu is one text with a letter per command. `|` ends the top row, `/` begins the hidden commands and `-` is a line. `menu_put` drops unknown and repeated letters and more than five lines, and `menu_fill` puts commands that are missing under the hidden ones, so any text gives a usable menu. On the page the lines are moved by dragging or with `Alt+Shift+Up` and `Down`, next to a preview.
 
 `transactions/xpv-winui-colour.batch` takes the colours of the dock, the details, the menu and the page from WinUI's theme resources, so they follow Windows' light or dark theme and its accent colour. The background behind the photo stays the one chosen on the page.
 
@@ -615,35 +621,87 @@ The slider is logarithmic: 0 is the fitted size and 1000 is 800%. While `SLIDING
 | 400, 408, 416, 456 | Tiny pictures, next one of the folder to make, its start, last filmstrip number |
 | 424, 432 | Which list the page edits; the photo bar has to be made again |
 | 464–504 | Gallery folders, number of the last request, view wanted, view listed, view to go back to, photo not in the list |
-| 896, 912, 920, 928, 944 | Delegate and choice of a gallery folder; details shown; details being edited; delegate of that page |
+| 896, 912, 920, 928 | Delegate and choice of a gallery folder; details shown; details being edited |
+| 944 | The open edit form |
+| 1168, 1176, 1184, 1192, 1200 | Command waiting for a key, file being copied, command shown on the keyboard, keys pressed, table read |
+| 1280, 1600, 1696 | Shortcuts, their commands, name of a key |
 | 4096 | The photo bar's list, laid out like the menu's from the start of the block |
 
 #### Photo bar order
 
 `transactions/xpv-winui-library.batch` lets the page edit the photo bar with the same list, keys and preview as the menu. The bar's text also knows `P`, `N`, `A`, `B` and `M` for previous, next, name, zoom and **More**; submenus are not offered. When the page closes with a changed bar, `bar_away` drops the dock and the usual start path makes a new one. `bar_fit` hides the slider, the name, the zoom buttons and then the last buttons as the window gets narrower.
 
+#### Buttons and shortcuts
+
+`transactions/xpv-winui-keys.batch` lets both editors remove and add commands. **In use** is the list that can be dragged, **Available** what it leaves out, and a preview shows the result. The menu and the bar may be empty; `Ctrl+,` still opens the settings. What is new since then stays out of a saved list until it is added. Eighteen commands are new to one or both: previous, next, first and last photo, zoom in and out, fit, actual size, desktop background, lock screen, copy or move to a folder, copy file name, reload, filmstrip, keep the bar on screen, edit details and close.
+
+**Copy to folder** and **Move to folder** use Windows' folder window and a worker, and refuse a name that exists in the folder. A move has no undo. When XPV is closed during a copy, an unfinished file can stay in the folder; the photo itself stays.
+
+The shortcuts page draws a keyboard: keys with a shortcut are tinted and those of the chosen command have the accent colour. `on_press` takes the next key while a row waits for it. `key_refused` turns down `Alt`, `Enter`, `Tab`, the Windows keys and modifiers alone. Keys that another command has move to the new one, and the page says so. `Esc` cannot be changed. `key_command` looks a key press up in the table; some keys have a second meaning, such as the number pad's plus or `Page Down`, for as long as the main one has not been moved. Tooltips and the menu show the keys in use.
+
+### File types
+
+`transactions/xpv-winui-panel.batch` adds **Open photos with XPV** to the settings, off until the user turns it on. `types_set` then writes, for the current user only:
+
+| Key under `HKCU\Software` | Content |
+| --- | --- |
+| `Classes\XPV.<ending>` | Name, icon and open command for each ending in `names_of` |
+| `Classes\.<ending>\OpenWithProgids` | One value, so that XPV is offered under **Open with** |
+| `XPV\Capabilities`, `RegisteredApplications` | What Windows' default apps page shows for XPV |
+| `Classes\.<ending>\DefaultIcon` | Only an icon, for photo formats that XPV cannot open, and only where none is set |
+
+It never writes the default value of an ending or `UserChoice`: which app opens a format is chosen in Windows' settings, which **Open Windows settings** opens. So a format shows XPV's icon only when XPV is its default app or no app has it. Turning the switch off takes back exactly these values; keys go only when they are empty. The switch shows on only when the open command names this very `XPV.exe`, so after moving the folder it must be turned on again.
+
+`build/icons` holds one icon for each of the 299 single endings in the format directive, in nine sizes from 16 to 256 pixels, with the ending in full on a coloured tag at the bottom right. At 16 to 32 pixels 15 long endings, such as `bigtiff` and `procreate`, have a tag without text where the name does not fit. Having an icon does not mean that XPV opens a format; [Formats](#formats) says which it opens. `.nii.gz`, `.ome.tif` and `.ome.tiff` have none, because Windows sees only the last ending. Endings that other kinds of files use often, such as `.bin`, `.cal` and `.art`, have an icon file but are not registered.
+
 ### Gallery
 
-`transactions/xpv-winui-gallery.batch` adds a page with a grid of the folder's photos. It takes the place of the settings page (`PAGE`), so wheel, drag, `Esc` and the resting state treat it the same way. It is made when it opens and dropped when it closes, so nothing is added before the first photo.
+`transactions/xpv-winui-gallery.batch` added the gallery and `transactions/xpv-winui-home.batch` rebuilt its page. The page takes the place of the settings page (`PAGE`), so wheel, drag, `Esc` and the resting state treat it the same way. It is made when it opens and dropped when it closes, so nothing is added before the first photo.
 
-The grid is WinUI's own `GridView` over an `ItemsWrapGrid`, which makes only the tiles on screen and brings the keys, touch, focus and screen reader support. Its items are the numbers of the photos: `new_vector` is a small COM object that answers `IBindableVector` with a boxed number when asked, so 6000 photos cost no list of 6000 objects. `tile_new` fills a tile when WinUI shows it, and `tile_arrived` when its small picture is ready.
+The pane is WinUI's `NavigationView`. Its rows are the photo's folder, all photos and the gallery folders. A folder's subfolders are read on a thread (`brancher`) when its row is opened: at most `J_MOST` of them, without hidden entries and links. Each folder seen gets a number, its view; at most `PATHS_MOST`.
 
-Small pictures come from the filmstrip's cache and threads. While the gallery is open `gather` wants the tiles on screen first and then the rows around them. `tile_width` makes tiles of 4 by 3 as wide as the columns allow, and wider when more than `TILES` would fit, so that the ones on screen always fit into the cache.
+The photos lie on a `Canvas` in a `ScrollViewer`. WinUI's `GridView` with an `ItemsWrapGrid` knows only tiles of one size, so XPV places them itself:
+
+- `lay_rows` fills rows from left to right with photos in their own shape and gives each full row the height at which it is as wide as the window. A row takes one photo more when that brings it nearer to the chosen height. Shapes beyond 1:4 and 10:1 are cropped.
+- `lay_squares` makes squares. Both only do arithmetic: 131,072 photos need no objects.
+- `tiles_show` gives buttons to the photos on screen and half a window around them. The `TILES_ALL` buttons are made in sheets of `TILE_SHEET` when needed and used again.
+- When the layout changes, `tiles_move` lets each photo glide from its old place and size to the new one.
+
+The shapes come from the files' headers. `SHAPERS` threads read the first `SHAPE_READ` bytes of each JPEG for its size and EXIF orientation; for other files WIC is asked. The gallery waits at most `SHAPES_MS` for them when it opens, takes 4:3 for the rest and lays the page out again when they are known.
+
+Small pictures come from the filmstrip's cache and threads. While the gallery is open `gather` wants the tiles on screen first and then the rows around them, with up to `GALLERY_CREW` threads. A baseline JPEG is decoded right away: asking Windows for a thumbnail that it does not have took 15 ms, nearly as long as decoding a 12-megapixel photo small. For other formats Windows' cache is still asked first. Then they are kept [on disk](#small-pictures-on-disk).
 
 | Name | Value | Meaning |
 | --- | --- | --- |
-| `TILES` | 120 | Most tiles on screen |
+| `TILES` | 120 | Most photos on screen: in a large window the rows get higher |
 | `TILES_AT_ONCE` | 150 | Most small pictures wanted at once; less than `KEPT` |
-| | 200 DIP | Narrowest tile |
+| `TILES_ALL`, `TILE_SHEET` | 512, 32 | Buttons; buttons made at once |
+| `TILE_GAP`, `TILE_EDGE` | 6, 24 DIP | Space between photos and beside them |
+| `SIZE_LEAST`, `SIZE_FIRST`, `SIZE_MOST` | 100, 160, 280 DIP | Height of a row; the slider moves in steps of 20 |
+| `SHAPERS`, `SHAPE_READ`, `SHAPES_MS` | 4, 8192 bytes, 40 ms | Reading the shapes |
+| `GALLERY_CREW` | 16 | Most threads for small pictures; also at most all processors but two, and one for each `THUMB_COST` of free memory |
+| `PATHS_MOST`, `J_MOST` | 2000, 500 | Folders with a number; subfolders shown in one folder |
 
-| Block offset | Content |
+| Offset in the settings block | Content |
 | --- | --- |
-| 200, 208 | Panel of the grid, map from photo to tile |
-| 216, 224, 232 | Factories for boxed numbers, tooltips and accessible names |
-| 240, 248 | A look for new tiles is on its way; the photo chosen |
-| 256, 272 | Counts of the two delegates |
+| 936 | The gallery's own block, 4.1 MB, committed on first use and kept |
+| 952 | 0 opened with a photo, 1 opened without one, 2 without one but now showing one |
+| 960, 968 | The settings lead back to the gallery; the window is still unseen |
 
-The gallery has no selection of several photos and no delete.
+| Offset in the gallery's block | Content |
+| --- | --- |
+| 8 to 144 | List, count, width and height of the view, scroll place, row height, mode, first and last photo on screen and with a button, size, elements, results of one row |
+| 256 to 512 | Counts of the delegates |
+| 4096, 32768 | Paths of the views; the buttons, 96 bytes each |
+| 131072 | Shapes, places and sizes, 8 bytes each for 131,072 photos |
+
+Messages 32786 and 32788 bring the shapes and the subfolders. The gallery has no selection of several photos and no delete.
+
+#### Opening without a photo
+
+The program's own path stands for "no photo", also in the message to a waiting spare, so nothing in that exchange changes. `xpvui_worker` then gives the window one clear pixel instead of a photo, `place` a client of 1360 by 880 DIP, and `home_in` opens the gallery with all gallery folders before the window is shown. The window stays cloaked until its first layout is done (`home_veil`, `home_shown`).
+
+A waiting spare draws the controls of the gallery once, unseen (`warmed`), 0.4 s after it is ready, and drops them 0.2 s later. Their first use is slow, and without this the window was black for about 100 ms.
 
 #### Fast scrolling
 
@@ -655,6 +713,22 @@ Tiles used to stay blank until a sharp small picture was made. `transactions/xpv
 | `FAR_MOST` | 4000 | Photos before and after the shown one that get a tiny picture |
 | `INNER_MOST` | 1024 | Largest side of a built-in thumbnail |
 
+#### Small pictures on disk
+
+`transactions/xpv-winui-small.batch` keeps finished small pictures in `%LOCALAPPDATA%\XPV\Pictures`. `thumb_worker` looks there first (`small_read`); a picture found there needs about 3 ms of a thread instead of 20 to 60, is final and appears without a fade.
+
+- **Name:** the first 16 bytes of a SHA-256 over the photo's path, size and time of change, both colour switches, and the screen's profile (name, matrices, 192 samples of its curves). So a changed photo or another screen gets a new file, and the old one waits for the clean-up. The name does not tell which photo it is.
+- **Content:** `XPVsmall`, the photo's width and height, then a JPEG from Windows' encoder with its default quality. The pixels already have the screen's colours. The file is not trusted: too long, damaged, or larger than `THUMB`, and the photo is decoded as before and the file replaced.
+- **Writing** (`small_write`): after the window has the picture, on the same thread, from a copy. It goes to a file that ends in `.new` and is then renamed, so a torn file is never read.
+- **Not kept:** pictures with transparent pixels, those read from the small picture inside a photo while scrolling fast, photos that are only in the cloud, and photos that Windows encrypts (EFS). A photo on a drive that is locked later, such as BitLocker, is kept like any other.
+- **Limit:** one picture in 256 that is written adds up the folder. Above `SMALL_ALL` files go in the order of their names, which is random, until three quarters of it are left (`small_sweep`).
+- **Switch:** **Keep small pictures** in the settings, on by default. Off deletes the files and the folder. Every thread reads the value before it reads or writes, so other windows and the spare obey too.
+
+| Limit | Value |
+| --- | --- |
+| `SMALL_ALL` | 500 MB |
+| `SMALL_MOST` | 256 KB, one file |
+
 #### Gallery folders
 
 A view is the photo's folder, all gallery folders, or one of them. `tree_lister` walks folders and subfolders on a thread. It leaves out hidden and system entries and does not follow junctions or symbolic links. Its list holds whole paths and has `\\?\` as its folder, so everything that joins folder and name works with it. The same limits hold as for a folder (131,072 photos); a path has at most 1690 characters, and `ROADS_END` bounds the folder names to 64 MB. A photo within two gallery folders is listed once.
@@ -663,7 +737,7 @@ Each request has a number, and a list that is no longer wanted is dropped. When 
 
 ### Details and places
 
-**Edit details** reads the fields on a worker with the file's own property handler, and opens the page only when Windows can open them for change. `save_worker` copies the photo beside itself, changes only the fields that differ, and swaps the files with `ReplaceFileW`. If any step fails the copy is deleted and the photo stays as it was; a message says why. Dates are written as year-month-day and hours:minutes[:seconds] in local time, in every language of Windows.
+**Edit details** reads the fields on a worker with the file's own property handler, and opens the form only when Windows can open them for change. `save_worker` copies the photo beside itself, changes only the fields that differ, and swaps the files with `ReplaceFileW`. If any step fails the copy is deleted and the photo stays as it was; a message says why. Dates are written as year-month-day and hours:minutes[:seconds] in local time, in every language of Windows.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -672,6 +746,8 @@ Each request has a number, and a list that is no longer wanted is dropped. When 
 | `ZOOM` | 15 | OpenStreetMap's zoom level |
 
 `read_place` takes degrees, minutes and seconds as fractions of whole numbers and refuses a zero denominator, more than 90 or 180 degrees, and 0, 0. `far_north` is the Mercator projection in whole numbers with 30 bits after the point, within 0.4 pixels up to 85 degrees.
+
+`transactions/xpv-winui-panel.batch` moves editing into the photo info panel. `edit_ask` reads the fields as before and `form_xaml` puts text boxes in the cards' place; **Save** and **Cancel** stand below. It shows the fields that File Explorer lets one edit: title, subject, rating, tags, comments, authors, date taken, program name, copyright, camera maker and model. **More details** adds date acquired, lens, flash, serial number and ISO speed. A field that Windows cannot write for the format is left out. While the form is open `typing` is 1 and keys belong to it: only `Esc` and the shortcut of the panel act. A wrong date or ISO speed is named above **Save** and nothing is written. Showing another photo or page drops the form.
 
 **Show map** is the only thing in XPV that goes online by itself, and only after the click. `map_worker` asks `tile.openstreetmap.org` for the two to six pieces around the place through `MSXML2.XMLHTTP.6.0`, which keeps them in Windows' internet cache as their server allows. The request holds the piece's numbers and the `User-Agent` `XPV/1.0`, because OpenStreetMap asks programs to name themselves, and not the photo or its name. A piece must be answered with 200, begin like a PNG and be 256 by 256 pixels before its pixels are read. **Google Maps** gives the standard browser a `google.com/maps/search` address with the coordinates (`transactions/xpv-winui-place.batch`). The small map does not come from Google, because that needs a billed API key in the program.
 
@@ -766,6 +842,9 @@ All of it follows the Windows setting for animations.
 | Single step to a new photo | Slides in 72 DIP from the side of travel, 220 ms. Not while a key is held |
 | Zoom by key, button or double click | 140 ms. Not for wheel, pinch or drag, which must follow the hand |
 | Dock, message, photo info panel | Fade and rise 17 DIP, 160 and 200 ms |
+| Settings, gallery, keyboard shortcuts | The page fades in 160 ms while its content comes in with WinUI's `EntranceThemeTransition`: 40 DIP from below, 60 DIP from the right for the shortcuts. Closing fades out |
+| Edit form in the photo info panel | Opening, saving and cancelling: form and cards fade in 180 ms and move 17 DIP in 220 ms, while the panel goes to its new height in 280 ms (`panel_glide`) |
+| Photos in the gallery | Glide to their new places when the view, the size or the window changes; small pictures fade in 120 ms, or are there at once when they were kept on disk; the one under the pointer comes 5 % closer |
 | Buttons | Background changes over 120 ms |
 
 ### Animation
@@ -1005,9 +1084,12 @@ For `xpv-format-more-checks`:
 | 0, 1 | The default menu; a menu from a damaged text |
 | 2, 3 | Zoom slider; its numbers |
 | 4 | Generated XAML too long or with an unbalanced `<` |
-| 5 | A tile too narrow, a row too wide or too many tiles on screen, for windows up to 8000 by 5000 |
-| 6 | The list of the gallery: a number, its place, its end, its interfaces or its count of references |
 | 7 | Place on the map, coordinates, map addresses, dates, list of gallery folders, names in XAML, line ends, the bar's default list or a tiny picture |
+| 8, 9, 10 | A shortcut; the lists of both editors; their XAML and that of the shortcuts page |
+| 11 | The gallery: a photo out of its place or shape, a row that is not as wide as the window, the wrong photo for a scroll place or an arrow key, a JPEG's size or orientation |
+| 12 | A small picture for the disk: packed and unpacked with other colours, or not refused when damaged, cut off or too large |
+
+Bit 0 is also set for bits 8 and up, because a shell keeps only the low byte.
 
 `tests/xpv-colour-checks.batch` is rooted at `graph/XPV.xax` and converts made-up PNG, JPEG and TIFF headers with 64 bytes of pixels. Its file is `xpv-colour-check.tmp`.
 
@@ -1030,6 +1112,69 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, comparison with Microsoft Photos
+
+The installed executable against Microsoft Photos 2608.1401.21.0, same PC as below. No code changed. [Numbers, method and limits](benchmarks.md)
+
+| Status | Result |
+| --- | --- |
+| `MEASURED` | 12, 50 and 100 megapixel JPEGs, medians of 5: on screen after 87, 192 and 80 ms from the spare, 134, 200 and 140 ms without it, and 626, 602 and 597 ms in Photos. |
+| `MEASURED` | Private memory: 71, 73 and 80 MB without the spare, 154, 229 and 524 MB in Photos. |
+| `NOT RUN` | Other viewers, other formats, a slow disk, a second PC. |
+
+## Evidence, 2026-12-26, small pictures on disk
+
+Same PC and compiler as below, whose commit is still the head of XAX `main`. Times on screen come from the installed executable, with the build before it as the comparison, on a quiet PC. Photos are made up, 280 of about 12 megapixels unless another number is given. A script started XPV.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0. `xpv-settings-checks` now packs and unpacks a small picture and refuses one that is damaged, cut off or too large. The 58 transactions give the same graph again. |
+| `EXECUTED` | Sixteen files: the fifteen without transparency are kept, the transparent PNG is not. The gallery from the disk and the one from the photos look the same; pixels differ only at hard edges, as JPEG does. |
+| `EXECUTED` | Five kept files damaged in five ways (cut off, zeros, 3 bytes, wrong contents, 600 KB): the gallery is right and the files are written again. A photo with a new time of change gets a new file. |
+| `EXECUTED` | The switch in the settings: off deletes the files and the folder and none come back at the next start; on keeps them again. The first test build crashed here, because it gave back a reference to the switch that it had not taken. |
+| `EXECUTED` | The clean-up, with a test build whose limit was 1 MB: 977 KB became 733 KB. |
+| `MEASURED` | On a thread, with other programs using most of the processor: found on disk 2.7 ms (median of 928), decoded 61 ms (286), written afterwards 3.8 ms. All 280 photos were ready 172 to 181 ms after the first was asked for. |
+| `MEASURED` | XPV opened without a photo from the spare, all photos on screen at rest, 10 times each: before 296 to 313 ms and once 515, now 190 to 233 ms and once 357. The window itself appears as before, after 119 to 233 ms, mostly near 140. 100 ms is still missed. |
+| `MEASURED` | Gallery opened from a photo, at rest: before 329 to 361 ms (3 times), now 259 to 344 (17 times). |
+| `MEASURED` | 5000 photos, `Page Down` held three times: private memory at the end 339 MB before and 374 MB now, 868 and 1049 handles. It does not grow from one round to the next. |
+| `MEASURED` | 280 made-up photos need 2.5 MB on disk. Real photos have more detail and need more. |
+| `NOT RUN` | An encrypted (EFS) photo and one that is only in the cloud, a change of the screen's profile, a full disk, a folder at the real limit of 500 MB. |
+
+## Evidence, 2026-12-26, gallery home, whole photos and navigation pane
+
+Same PC as below, compiler XAX `8c1773c3`, which is the head of its `main`. The final numbers for photos and the 5000-photo folder come from the installed executable, the others from builds a few steps before it. Photos are made up. Times are read from frames recorded every 18 to 30 ms, from the start of the process or the key press. A script started XPV, not File Explorer, so the opening times are not comparable with those of other sections.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0. `xpv-settings-checks` now checks the gallery's layout for 1000 shapes at 11 widths in both views, the photo found from a scroll place and by the arrow keys, the size and orientation in a JPEG header, folder numbers, and the gallery's XAML. It found two mistakes before release: turned JPEGs had the wrong shape, and wide windows cropped the last photo of a row. The checks of the old grid and its list of numbers are gone with them. |
+| `EXECUTED` | Opened without a photo, cold and from the spare: a click opens a photo, `Esc` returns to the gallery and then closes XPV with 0. Folder tree to the third level, choosing and removing a folder, an empty folder, the folder picker, squares and whole photos, slider, `Ctrl` + wheel, arrows, `Home`, `End`, `Page Down` held, a window 820 pixels wide, settings and back, 30 quick changes of folder. |
+| `EXECUTED` | Photos with orientation 1, 3, 6 and 8 and PNG files have their right shape. |
+| `EXECUTED` | Details form opened, cancelled and saved, frames looked at: both fade over into the cards while the panel changes its height. |
+| `MEASURED` | XPV opened without a photo, 280 photos of about 12 megapixels, 5 times from the spare: window with pane and places after 135 to 164 ms, all photos on screen at rest after 297 to 328. Before the last changes to small pictures it was 408 to 425. Without a spare, one run: window after about 260 ms, black until about 385. All of it misses 100 ms. |
+| `MEASURED` | Gallery opened from a photo, 40 photos, before and after, one run each: first change after 202 to 222 and 186 ms, photos at rest after 811 and 285. Opened again: 114 to 130 and 125, 700 and 238. |
+| `MEASURED` | One thread needs 15 ms to hear from Windows that it has no thumbnail and 19 to 22 ms to decode a 12-megapixel JPEG small. |
+| `MEASURED` | A folder of 5000 photos, one run each, before and after: first change after 148 and 275 ms, private memory at its end 192 and 327 MB. |
+| `MEASURED` | First picture of a 12-megapixel JPEG, 6 times each, before and after: 129 to 182 and 146 to 170 ms cold, 86 to 100 and 91 to 104 from the spare. |
+| `MEASURED` | A waiting spare, before and after: 40 and 58 MB private memory, 637 and 706 handles, 203 and 281 ms of processor time to get ready. |
+| `EXECUTED` | The 57 transactions of `README.md` give the same graph again. |
+| `NOT RUN` | Light theme and high contrast, touch, Narrator, other scale factors, a slow disk, a folder with more than 5000 photos. |
+
+## Evidence, 2026-12-26, editors, shortcuts, file types and motion
+
+Same PC as below, compiler XAX `8c1773c3`, which is the head of its `main`. Live tests ran on the installed build or on the same source built a step before it. Photos are made up.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0. `xpv-settings-checks` is extended by the key table, the menu and bar texts and the 20 zoom key cases that `xpv-winui-zoom-checks` held for `g_key`, which is gone; one wrong expectation makes it fail. The 56 transactions give the same graph again. |
+| `EXECUTED` | Settings, gallery and shortcuts opened and closed with frames captured during the change; closed and opened again during the fade, 21 times in a row. |
+| `EXECUTED` | Both editors: remove, add, dividers, drag, `Alt+Shift+Down`, restore, an empty menu and bar, damaged registry texts. Every new command except the desktop background and the lock screen. |
+| `EXECUTED` | Shortcuts: change, take over, refused keys, clear, `Esc`, restore, restart with saved keys, a remapped key held for 2.5 s. |
+| `EXECUTED` | Details edited in the panel: all 18 fields of a JPEG read back through Windows, PNG and TIFF, decoded pixels unchanged; wrong date and ISO speed; cancel by button, `Esc`, close and another photo; letters, arrows, `Delete` and `F5` typed without running a command. |
+| `EXECUTED` | File types switched on and off: registry before and after compared, nothing but XPV's own values added and all of them removed. The button opens Windows' settings. |
+| `MEASURED` | Opening a 12-megapixel JPEG, medians of 7, old and new build: 159 and 162 ms cold, 77 and 74 ms from the spare. |
+| `MEASURED` | Private memory after 3, 14 and 25 rounds of settings and gallery: 163, 147, 155 MB. |
+| `NOT RUN` | Setting the desktop background or lock screen, moves between drives, touch and pen in the form, a read-only photo, editing HEIC, Narrator, high contrast. The icons in File Explorer itself: they were looked at as pictures, and the registration was made in a private copy of the registry. |
 
 ## Evidence, 2026-12-26, photo info panel
 
@@ -1109,7 +1254,7 @@ Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *.
 | `MEASURED` | Holding an arrow key for 5 s in the four folders: longest stay of one photo 250 to 288 ms, of which about 260 is the pause before a key repeats. 110 to 200 MB of memory at the end. |
 | `MEASURED` | Converting a 2560 by 1600 picture * 5.5 to 6.7 ms. |
 | `MEASURED` | JPEG XL, 12 megapixels *: lossy to half size 147 ms, lossless 251 ms (effort 1) and 713 ms (effort 7). |
-| `MEASURED` | Opening times in the [table](../README.md#formats): medians of 3, started through File Explorer, read from the screen. |
+| `MEASURED` | Opening times in the [table](formats.md#support-and-speed): medians of 3, started through File Explorer, read from the screen. |
 | `MEASURED` | A program started from the development app opened XPV 100 ms later than File Explorer did, and in some ways of starting the photo stayed black for 4 to 6 seconds. A debugger showed the AMD graphics driver reading the registry while WinUI made its device. The build before this work does the same, and nothing of it shows when File Explorer starts XPV. That the development app's own registry layer is the cause is likely but not proven. |
 | `NOT RUN` | A second monitor, HDR switched on, a display change, 10-bit HEIC, CMYK and table profiles on screen, a gray profile in JPEG XL, a change of theme or accent while XPV runs. |
 
@@ -1511,7 +1656,7 @@ One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061). "P
 | `EXECUTED` | 60 closes, 50 cycles (39 MB, 621 handles, all served by the spare), three photos at once, a killed spare and the spare option behave as before. |
 | `EXECUTED` | One window of the previous build took more than 6 s to close, once, while other programs loaded the PC. It did not happen again and the cause is unknown. |
 | `MEASURED` | First picture of the previous and this build *, medians of 8: small photo cold 146 and 150 ms, spare 51 and 52; medium 156 and 161, 69 and 72; large 154 and 154, 88 and 88. The differences are within the spread. |
-| `MEASURED` | First picture by format, medians of 7 on a quiet PC: the table in the [README](../README.md#formats), ranges below. |
+| `MEASURED` | First picture by format, medians of 7 on a quiet PC: the table in [formats](formats.md#support-and-speed), ranges below. |
 | `MEASURED` | * A 24-megapixel QOI file peaks at 158 MB of commit, the same picture as PNG at 69 MB, because the whole picture is decoded first. |
 | `NOT RUN` | CUR files on screen, animated AVIF, JPEG XL with Microsoft's extension, other raw cameras, an uncached file, a second monitor, other display scaling. |
 
