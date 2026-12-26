@@ -913,3 +913,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 7,382,743 bytes, root `3621bc0d408e57134f89cbc29976ebcd66e32641fe03e7e05d8aed0ca9241ad8`, SHA-256 `59521a562ec766ddb6520e8958957299c4df64557c9781c82d3e4c74613e4a30` |
 | `build/XPV.exe` | 2,306,560 bytes, SHA-256 `276040ac88476d015dda7072451a6b9a390c8b9900cddfb8a7605049dca40f2b` |
 | `build/XPV.provenance` | SHA-256 `ba84b15b3d114a2c9e606bca6fd17395822a369ea0c16f1f556527ad7377cf41` |
+
+`transactions/xpv-winui-small.batch` keeps finished small pictures on disk, so that a folder opened before fills faster, with a switch that deletes them. [Design](xpv.md#small-pictures-on-disk), [evidence](xpv.md#evidence-2026-12-26-small-pictures-on-disk)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 7,435,703 bytes, root `492cf691ee4f225e39d538704506578f275423203e800c3668a77ca87c6ac0a7`, SHA-256 `e58bb3bd76e502c324689992e8391fb57c4093fc8d8b2402105e688b6582bf60` |
+| `build/XPV.exe` | 2,322,432 bytes, SHA-256 `3d7cef1e598aab9ab00ee3e3efdb49a4d9e3375f6f60c0bd0c007d4ac282216e` |
+| `build/XPV.provenance` | SHA-256 `d1eb47134e1d32481b7e24ff7d2301372027305172788d5a6af4f38cc335153e` |

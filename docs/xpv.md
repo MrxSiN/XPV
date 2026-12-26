@@ -596,6 +596,7 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | `Bar` | `REG_SZ` | Order of the photo bar, the same way |
 | `Keys` | `REG_SZ` | Shortcuts: pairs of a command letter and 0x2000 + the virtual key, 256 for `Ctrl`, 512 for `Shift`; anything else is passed over |
 | `GalleryView`, `GallerySize` | `REG_DWORD` | 1 shows squares; height of a row in DIP, 100 to 280 |
+| `SmallPictures` | `REG_DWORD` | 0 keeps no [small pictures on disk](#small-pictures-on-disk) |
 | `Folders` | `REG_SZ` | Gallery folders with a vertical bar between them; without the value it is Windows' Pictures folder |
 
 The menu is one text with a letter per command. `|` ends the top row, `/` begins the hidden commands and `-` is a line. `menu_put` drops unknown and repeated letters and more than five lines, and `menu_fill` puts commands that are missing under the hidden ones, so any text gives a usable menu. On the page the lines are moved by dragging or with `Alt+Shift+Up` and `Down`, next to a preview.
@@ -709,6 +710,22 @@ Tiles used to stay blank until a sharp small picture was made. `transactions/xpv
 | `TINY_PLACES` | 8192 | Places in the table, 8 KB each, committed on first use; photo number modulo this |
 | `FAR_MOST` | 4000 | Photos before and after the shown one that get a tiny picture |
 | `INNER_MOST` | 1024 | Largest side of a built-in thumbnail |
+
+#### Small pictures on disk
+
+`transactions/xpv-winui-small.batch` keeps finished small pictures in `%LOCALAPPDATA%\XPV\Pictures`. `thumb_worker` looks there first (`small_read`); a picture found there needs about 3 ms of a thread instead of 20 to 60, is final and appears without a fade.
+
+- **Name:** the first 16 bytes of a SHA-256 over the photo's path, size and time of change, both colour switches, and the screen's profile (name, matrices, 192 samples of its curves). So a changed photo or another screen gets a new file, and the old one waits for the clean-up. The name does not tell which photo it is.
+- **Content:** `XPVsmall`, the photo's width and height, then a JPEG from Windows' encoder with its default quality. The pixels already have the screen's colours. The file is not trusted: too long, damaged, or larger than `THUMB`, and the photo is decoded as before and the file replaced.
+- **Writing** (`small_write`): after the window has the picture, on the same thread, from a copy. It goes to a file that ends in `.new` and is then renamed, so a torn file is never read.
+- **Not kept:** pictures with transparent pixels, those read from the small picture inside a photo while scrolling fast, photos that are only in the cloud, and photos that Windows encrypts (EFS). A photo on a drive that is locked later, such as BitLocker, is kept like any other.
+- **Limit:** one picture in 256 that is written adds up the folder. Above `SMALL_ALL` files go in the order of their names, which is random, until three quarters of it are left (`small_sweep`).
+- **Switch:** **Keep small pictures** in the settings, on by default. Off deletes the files and the folder. Every thread reads the value before it reads or writes, so other windows and the spare obey too.
+
+| Limit | Value |
+| --- | --- |
+| `SMALL_ALL` | 500 MB |
+| `SMALL_MOST` | 256 KB, one file |
 
 #### Gallery folders
 
@@ -825,7 +842,7 @@ All of it follows the Windows setting for animations.
 | Dock, message, photo info panel | Fade and rise 17 DIP, 160 and 200 ms |
 | Settings, gallery, keyboard shortcuts | The page fades in 160 ms while its content comes in with WinUI's `EntranceThemeTransition`: 40 DIP from below, 60 DIP from the right for the shortcuts. Closing fades out |
 | Edit form in the photo info panel | Opening, saving and cancelling: form and cards fade in 180 ms and move 17 DIP in 220 ms, while the panel goes to its new height in 280 ms (`panel_glide`) |
-| Photos in the gallery | Glide to their new places when the view, the size or the window changes; small pictures fade in 120 ms; the one under the pointer comes 5 % closer |
+| Photos in the gallery | Glide to their new places when the view, the size or the window changes; small pictures fade in 120 ms, or are there at once when they were kept on disk; the one under the pointer comes 5 % closer |
 | Buttons | Background changes over 120 ms |
 
 ### Animation
@@ -1068,6 +1085,7 @@ For `xpv-format-more-checks`:
 | 7 | Place on the map, coordinates, map addresses, dates, list of gallery folders, names in XAML, line ends, the bar's default list or a tiny picture |
 | 8, 9, 10 | A shortcut; the lists of both editors; their XAML and that of the shortcuts page |
 | 11 | The gallery: a photo out of its place or shape, a row that is not as wide as the window, the wrong photo for a scroll place or an arrow key, a JPEG's size or orientation |
+| 12 | A small picture for the disk: packed and unpacked with other colours, or not refused when damaged, cut off or too large |
 
 Bit 0 is also set for bits 8 and up, because a shell keeps only the low byte.
 
@@ -1092,6 +1110,24 @@ Bit 0 is also set for bits 8 and up, because a shell keeps only the low byte.
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, small pictures on disk
+
+Same PC and compiler as below, whose commit is still the head of XAX `main`. Times on screen come from the installed executable, with the build before it as the comparison, on a quiet PC. Photos are made up, 280 of about 12 megapixels unless another number is given. A script started XPV.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0. `xpv-settings-checks` now packs and unpacks a small picture and refuses one that is damaged, cut off or too large. The 58 transactions give the same graph again. |
+| `EXECUTED` | Sixteen files: the fifteen without transparency are kept, the transparent PNG is not. The gallery from the disk and the one from the photos look the same; pixels differ only at hard edges, as JPEG does. |
+| `EXECUTED` | Five kept files damaged in five ways (cut off, zeros, 3 bytes, wrong contents, 600 KB): the gallery is right and the files are written again. A photo with a new time of change gets a new file. |
+| `EXECUTED` | The switch in the settings: off deletes the files and the folder and none come back at the next start; on keeps them again. The first test build crashed here, because it gave back a reference to the switch that it had not taken. |
+| `EXECUTED` | The clean-up, with a test build whose limit was 1 MB: 977 KB became 733 KB. |
+| `MEASURED` | On a thread, with other programs using most of the processor: found on disk 2.7 ms (median of 928), decoded 61 ms (286), written afterwards 3.8 ms. All 280 photos were ready 172 to 181 ms after the first was asked for. |
+| `MEASURED` | XPV opened without a photo from the spare, all photos on screen at rest, 10 times each: before 296 to 313 ms and once 515, now 190 to 233 ms and once 357. The window itself appears as before, after 119 to 233 ms, mostly near 140. 100 ms is still missed. |
+| `MEASURED` | Gallery opened from a photo, at rest: before 329 to 361 ms (3 times), now 259 to 344 (17 times). |
+| `MEASURED` | 5000 photos, `Page Down` held three times: private memory at the end 339 MB before and 374 MB now, 868 and 1049 handles. It does not grow from one round to the next. |
+| `MEASURED` | 280 made-up photos need 2.5 MB on disk. Real photos have more detail and need more. |
+| `NOT RUN` | An encrypted (EFS) photo and one that is only in the cloud, a change of the screen's profile, a full disk, a folder at the real limit of 500 MB. |
 
 ## Evidence, 2026-12-26, gallery home, whole photos and navigation pane
 

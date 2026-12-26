@@ -60,13 +60,15 @@ A large progressive JPEG first appears as a coarse 1/8-resolution picture and sh
 
 When zoomed past the screen-sized bitmap, it decodes only the visible part of the file. For a large progressive JPEG the Windows codec then needs much memory for a moment, about 1.4 GB at 476 megapixels.
 
-After you close a photo, XPV keeps one hidden copy of itself ready so that the next photo opens faster. It uses about 40 MB of memory and no CPU while it waits, and it is gone after sign-out. To turn it off, open the settings and switch off **Keep XPV ready**. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](docs/xpv.md#ready-spare).
+After you close a photo, XPV keeps one hidden copy of itself ready so that the next photo opens faster. It uses about 60 MB of memory and no CPU while it waits, and it is gone after sign-out. To turn it off, open the settings and switch off **Keep XPV ready**. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](docs/xpv.md#ready-spare).
+
+XPV keeps the small pictures of the gallery and the dock on this PC, in `%LOCALAPPDATA%\XPV\Pictures`, so that a folder you have opened before fills faster. They are small copies of your photos and stay when you delete a photo, until the folder reaches 500 MB and a random quarter goes. Copies of photos that Windows encrypts and of those that are only in the cloud are not kept. To delete them all and keep none, switch off **Keep small pictures** in the settings.
 
 [Behaviour in detail](docs/xpv.md#winui-3-window).
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the fifty-seven transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the fifty-eight transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -82,7 +84,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
-    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home') {
+    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
