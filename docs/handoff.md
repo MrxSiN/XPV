@@ -23,11 +23,21 @@ The application is the WinUI 3 viewer `graph/XPV.xax`, described in [xpv.md](xpv
 
 `verify.ps1` replayed sixteen transactions and reproduced all six canonical stores on Windows 11 x64 build 26300. The worker entry branches from the launcher checkpoint. The viewer host extends the oriented viewer checks with a generation-checked, in-memory response opener. The x64 app, viewer DLL and worker built and passed the photo-opening smoke run below. [Viewer host graph](../graph/photo-viewer-host.xax) · [Worker graph](../graph/photo-decode-worker.xax)
 
-The pinned seed verified two independent materializations of the DLL build snapshot. Both produced root `805f7b1eb6b27a8c07acf3cd14a65ee141ea326c7fc81a87192e93d5dbdb3227` and SHA-256 `38541099869eb0d70738723f53df503272d7f640ba6b43cf31e23040e770305f`. The ten managed imports matched their manifest signatures. NuGet restore succeeded and the C# and XML parsed without errors. [DLL snapshot tooling](../new-viewer-request.py)
+The pinned seed verified two independent materializations of the DLL build snapshot. Both produced root `805f7b1eb6b27a8c07acf3cd14a65ee141ea326c7fc81a87192e93d5dbdb3227` and SHA-256 `38541099869eb0d70738723f53df503272d7f640ba6b43cf31e23040e770305f`. The ten managed imports matched their manifest signatures. NuGet restore succeeded and the C# and XML parsed without errors. DLL snapshot tooling (`new-viewer-request.py`, not in this repository)
 
-## Continue here, 2026-12-25
+## Continue here, 2026-12-26
 
-The current graph is the one described in [Touch, pen and screen readers](#touch-pen-and-screen-readers-2026-12-25), built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). `README.md` has the build commands, `docs/xpv.md` the behaviour, limits, checks and evidence. The work is on branch `native-winui-startup`; the owner reviews and merges.
+The current graph has root `492cf691ee4f225e39d538704506578f275423203e800c3668a77ca87c6ac0a7`, 58 transactions, built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25). The work is on branch `settings-color-speed`; the owner reviews and merges.
+
+| Document | Holds |
+| --- | --- |
+| [README](../README.md) | The overview for users, and the build commands |
+| [Guide](guide.md) | Every feature and shortcut |
+| [Formats](formats.md) | What opens, how fast, and the limits |
+| [Benchmarks](benchmarks.md) | The comparison with Microsoft Photos and its method |
+| [Internals](xpv.md) | Behaviour, limits, checks and evidence |
+
+Work after [Browsing, dock and commands](#browsing-dock-and-commands-2026-12-25) is recorded only in the evidence sections of `docs/xpv.md`, newest first.
 
 Owner decisions that still apply:
 
@@ -35,13 +45,15 @@ Owner decisions that still apply:
 - A photo should be on screen within 100 ms. 150 ms is accepted when no spare is waiting.
 - The spare is on by default and can be turned off. There is no autostart.
 - The change to the sharp picture must be almost impossible to notice.
+- XPV may keep small pictures on disk. A switch in the settings turns that off and deletes them.
 - Photos from the owner's folders are only read. They are not copied into the repository or named in it.
 
 Possible next steps, each needing the owner's go-ahead:
 
 1. The items still marked `NOT RUN`, which need other hardware or a change of the owner's settings: a second monitor, a real touch screen or pen, a real scaling or theme change, sleep and sign-out, Narrator.
 2. Formats that still miss the time target: JPEG XL, JPEG 2000 and lossless WebP, PNG and QOI by 2 ms, and in Windows' codecs AVIF and some raw files. HDR output is not built.
-3. The remaining directives: gallery (asked for by the owner as a later step), editing.
+3. The remaining directive: editing. The gallery is built.
+4. An installer or a release. Today a user copies the bootstrap DLL by hand.
 
 XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters. XAX has no SIMD; issue [551](https://github.com/MrxSiN/XAX/issues/551) asks for it and blocks nothing.
 
@@ -75,7 +87,7 @@ The runnable app and its dependencies are in `app/bin/Debug/net10.0-windows10.0.
 
 Selected TIFF, BMP and PNG successively in the same window and observed each replacement. Picker cancellation preserved the previous image. Closed two idle test windows normally and observed no running worker or remaining `frame.pxr8` file after the runs.
 
-The viewer check executable exited 0 from the project root. The worker harness passed its exact TIFF and BMP payload comparisons, Unicode paths, malformed input and protection of an existing output. Live rendering was visually inspected. [Worker harness](../tests/worker-runtime.ps1) · [Acceptance matrix](verification.md)
+The viewer check executable exited 0 from the project root. The worker harness passed its exact TIFF and BMP payload comparisons, Unicode paths, malformed input and protection of an existing output. Live rendering was visually inspected. Worker harness (`tests/worker-runtime.ps1`, not in this repository) · [Acceptance matrix](verification.md)
 
 ## JPEG and worker lifetime
 
@@ -85,7 +97,7 @@ The dispatcher now clears the displayed bitmap when it accepts a replacement sel
 
 The opt-in lifecycle checks passed three runs on Windows 11 x64. A 4096×4096 progressive JPEG took about 1.9 seconds in an uninterrupted worker probe. The checks replaced it during active decode and during staged bitmap upload, then sent the system Close command while a real worker was active. Only the intended frames reached `Image.Source`. Canceled workers exited with 1223, and their private directories were deleted before retirement or window teardown. No worker process or `frame.pxr8` file remained. `verify.ps1`, the viewer check executable and the extended worker harness passed again. [Lifecycle test and reproduction](verification.md#viewer-lifecycle-regression)
 
-The app embeds a seven-size ICO and sets it on the WinUI window. The final Debug app built with zero warnings and zero errors. [Icon preview](../app/Assets/PhotosX.png) · [ICO](../app/Assets/PhotosX.ico)
+The app embeds a seven-size ICO and sets it on the WinUI window. The final Debug app built with zero warnings and zero errors. Icon preview (`app/Assets/PhotosX.png`, not in this repository) · ICO (`app/Assets/PhotosX.ico`, not in this repository)
 
 | JPEG lifecycle milestone artifact | SHA-256 |
 | --- | --- |
@@ -107,11 +119,11 @@ Job-directory creation now runs off the dispatcher. A stale preparation is remov
 
 The SDK shell now offers a top-level folder list and uses the selected photo's directory for filename-ordered navigation. Left and Right and the Previous and Next buttons share the existing open pipeline and stop at folder boundaries. The viewport supports zoom in, zoom out and Fit. The harness verified list refresh, empty-folder state, both navigation paths, and fit on photo changes. [Controls](viewer.md#folder-navigation-and-zoom) · [Runtime log](../out/photosx-tests/continuation-viewer-controls.log)
 
-The portable x64 Release build opened the TIFF from the command line, enabled Next and exited cleanly. The 48×32 orientation-6 JPEG test logged source-assignment and cache-reopen timings separately. Full performance benchmarks and signed installation remain pending. [Portable build](../out/photosx-portable) · [Portable smoke log](../out/photosx-tests/portable-smoke.log) · [JPEG timings](../out/photosx-tests/continuation-jpeg.log)
+The portable x64 Release build opened the TIFF from the command line, enabled Next and exited cleanly. The 48×32 orientation-6 JPEG test logged source-assignment and cache-reopen timings separately. Full performance benchmarks and signed installation remain pending. Portable build (`out/photosx-portable`, not in this repository) · [Portable smoke log](../out/photosx-tests/portable-smoke.log) · [JPEG timings](../out/photosx-tests/continuation-jpeg.log)
 
 ## Folder thumbnails
 
-The folder list now loads previews for realized rows with three concurrent requests. Terra verified Windows thumbnail-provider behavior and identified that the TIFF fixture needs EXIF-aware decoding for its 3×2 thumbnail. Luna extended the live controls check to verify that the highlighted decoded thumbnail follows Left and Right. The x64 run also verified that the gallery scrolls an offscreen selection into view without reusing another photo's preview. The portable Release build passed its TIFF launch and clean-exit smoke test. [Implementation](../app/ViewerWindow.Thumbnails.cs) · [Gallery log](../out/photosx-tests/thumbnail-check/gallery.log) · [Portable smoke log](../out/photosx-tests/thumbnail-check/portable-smoke.log)
+The folder list now loads previews for realized rows with three concurrent requests. Terra verified Windows thumbnail-provider behavior and identified that the TIFF fixture needs EXIF-aware decoding for its 3×2 thumbnail. Luna extended the live controls check to verify that the highlighted decoded thumbnail follows Left and Right. The x64 run also verified that the gallery scrolls an offscreen selection into view without reusing another photo's preview. The portable Release build passed its TIFF launch and clean-exit smoke test. Implementation (`app/ViewerWindow.Thumbnails.cs`, not in this repository) · [Gallery log](../out/photosx-tests/thumbnail-check/gallery.log) · [Portable smoke log](../out/photosx-tests/thumbnail-check/portable-smoke.log)
 
 ## Photo context menu
 
@@ -131,7 +143,7 @@ The WinUI 3 refresh uses the native TitleBar, Mica, themed surface and thumbnail
 - Keep raw decoded pixel order and straight-alpha SDR. Read the frame count and container ID from the decoder. Read JPEG/TIFF EXIF orientation from the frame's query reader, validate `VT_UI2` and range, and clear each result variant. ICC profiles, other EXIF fields, animation timing and encoder integration are separate work.
 - Use a transient native child process for background decoding. Release 0059 documents `win64-c-effect` callbacks with leading non-memory effects only. A verified callback-local memory-authority and shared job-data path remains outstanding. The process has its own COM apartment and XAX-owned view. The viewer queue polls with zero timeout and rejects stale generations. The host owns private directory creation and cleanup, scheduling, and dispatcher integration. [Background contracts](background-decoding.md) · [XAX thread model issue](https://github.com/MrxSiN/XAX/issues/350)
 - The worker currently reads frame zero with a 64 MiB decoded RGBA ceiling. It writes straight RGBA8 and metadata without sharing COM interfaces across processes. Paths, headers and I/O lengths are bounded. The output is created exclusively, and the worker marks a failed partial result for deletion where supported.
-- Use deterministic PNG, orientation-6 TIFF and JPEG, and wide BMP fixtures. The TIFF and JPEG tests cover raw pixel mapping through orientation metadata. The BMP exercises the worker's boundaries between multiple horizontal chunks. The viewer executable and worker harness passed on native Windows x64. [Worker harness](../tests/worker-runtime.ps1)
+- Use deterministic PNG, orientation-6 TIFF and JPEG, and wide BMP fixtures. The TIFF and JPEG tests cover raw pixel mapping through orientation metadata. The BMP exercises the worker's boundaries between multiple horizontal chunks. The viewer executable and worker harness passed on native Windows x64. Worker harness (`tests/worker-runtime.ps1`, not in this repository)
 - Keep one replaceable pending selection and at most one active, ready or retired job. Create job directories only when starting a selection. Use exact-generation acknowledgement after cleanup before reusing the job slot. Closing the selection invalidates active output and drops pending work. Draining an active process is the host's shutdown responsibility.
 - The SDK shell owns the `Image`. It lends a queried `IImage` reference and distinct initialized queue and frame pages to the viewer exports. The XAML dispatcher serializes page access. The legacy file-backed graph opener and the app's memory opener share validation logic in the host graph. App upload slices read from memory on the dispatcher. [Viewer contracts](viewer.md)
 
@@ -141,13 +153,13 @@ Read-only metadata inspection used `Microsoft.UI.Xaml.winmd` from the installed 
 
 ## Large-photo and GPU roadmap
 
-The goal is a fast first preview and responsive Left and Right navigation in folders with thousands of high-resolution photos. The current viewer already has scaled JPEG decoding, a small decoded JPEG cache, and a virtualized gallery that loads thumbnails for realized rows. The native path uses a transient WIC process and staged `WriteableBitmap` upload. Use the current x64 Release for comparison. Windows **Open with** resolves this executable and opened a TIFF through the registration. [Release executable](../out/photosx-release/PhotosX.exe) · [Shell verification](../out/photosx-openwith-backup/shell-verification.log) · [JPEG baseline](#large-jpeg-opening-and-latency)
+The goal is a fast first preview and responsive Left and Right navigation in folders with thousands of high-resolution photos. The current viewer already has scaled JPEG decoding, a small decoded JPEG cache, and a virtualized gallery that loads thumbnails for realized rows. The native path uses a transient WIC process and staged `WriteableBitmap` upload. Use the current x64 Release for comparison. Windows **Open with** resolves this executable and opened a TIFF through the registration. Release executable (`out/photosx-release/PhotosX.exe`, not in this repository) · [Shell verification](../out/photosx-openwith-backup/shell-verification.log) · [JPEG baseline](#large-jpeg-opening-and-latency)
 
 1. **Measure cold opening and navigation separately.** Time first visible preview, screen-sized frame, and arrow key to the next visible photo. Record file read, codec decode, bitmap upload, and presentation separately so `Image.Source` assignment and visible presentation can be compared. Use cold and warm caches, a folder of at least 1,000 photos, and a mix of large baseline and progressive JPEGs and native-worker formats. Report median and p95 alongside peak CPU memory, GPU memory, and any input stalls. [Current timing harness](verification.md#jpeg-opening-latency) · [Benchmark methodology](verification.md#performance-methodology)
-2. **Make previews and adjacent photos fast first.** Show a cached, embedded, or quick preview while a display-sized decode runs. Keep the displayed image visible until a preview for the latest selection is ready. Prefetch the next and previous previews with a bounded background queue, prioritize the direction of travel, and cancel obsolete work on rapid navigation, folder changes, or close. Give interactive opens priority over prefetch and gallery work. Key cache entries by path, source revision, and preview size. Bound decoded cache bytes and concurrent reads and decodes. Start with the existing JPEG path, then measure and extend the native worker path where it helps. [JPEG host](../app/ViewerWindow.Jpeg.cs) · [Viewer queue and presentation](viewer.md#queue-and-job-ownership)
+2. **Make previews and adjacent photos fast first.** Show a cached, embedded, or quick preview while a display-sized decode runs. Keep the displayed image visible until a preview for the latest selection is ready. Prefetch the next and previous previews with a bounded background queue, prioritize the direction of travel, and cancel obsolete work on rapid navigation, folder changes, or close. Give interactive opens priority over prefetch and gallery work. Key cache entries by path, source revision, and preview size. Bound decoded cache bytes and concurrent reads and decodes. Start with the existing JPEG path, then measure and extend the native worker path where it helps. JPEG host (`app/ViewerWindow.Jpeg.cs`, not in this repository) · [Viewer queue and presentation](viewer.md#queue-and-job-ownership)
 3. **Prototype GPU presentation when measurements show a benefit.** Use Direct2D or Direct3D through a WinUI 3 `SwapChainPanel` for pixel conversion, scaling, zoom, pan, and transitions. Use display-sized textures at Fit and load only the high-resolution tiles needed for the current viewport at higher zoom, within a GPU memory budget. The 11,820×16,716 fixture needs about 754 MiB for a single full-resolution RGBA copy. Keep the existing presentation path available for unsupported adapters or graphics-device loss. Treat GPU-assisted codec decode as a separate experiment because it depends on the format and hardware. [WinUI DirectX interop](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.swapchainpanel?view=windows-app-sdk-1.8) · [Direct2D GPU effects](https://learn.microsoft.com/en-us/windows/win32/direct2d/effects-overview)
 
-The first implementation increment is the timing baseline plus bounded adjacent JPEG preview prefetch. Check that rapid Left and Right navigation publishes only the latest selection, the selected thumbnail stays synchronized, changed files invalidate cached previews, and prefetch stays within the memory budget. Compare the measured transition latency before deciding whether to replace the rendering path. [Viewer controls check](../tests/viewer-controls.cs) · [Lifecycle regression](verification.md#viewer-lifecycle-regression)
+The first implementation increment is the timing baseline plus bounded adjacent JPEG preview prefetch. Check that rapid Left and Right navigation publishes only the latest selection, the selected thumbnail stays synchronized, changed files invalidate cached previews, and prefetch stays within the memory budget. Compare the measured transition latency before deciding whether to replace the rendering path. Viewer controls check (`tests/viewer-controls.cs`, not in this repository) · [Lifecycle regression](verification.md#viewer-lifecycle-regression)
 
 ## Continuation of the PhotosX build
 
@@ -178,7 +190,7 @@ Up to [Move to XAX release 0060](#move-to-xax-release-0060-2026-12-25), the sect
 
 ### Native WinUI 3 viewer, first build
 
-`transactions/xpv-winui.batch` on `graph/XPV.xax` gives `graph/XPV-winui.xax`. The Win32 graph and `build/XPV.exe` are unchanged and stay the working app until the WinUI build matches them. [State, exit codes and limits](xpv.md#winui-3-build-graphxpv-winuixax)
+`transactions/xpv-winui.batch` on `graph/XPV.xax` gives `graph/XPV-winui.xax`. The Win32 graph and `build/XPV.exe` are unchanged and stay the working app until the WinUI build matches them. [State, exit codes and limits](xpv.md#winui-3-window)
 
 | Item | Value |
 | --- | --- |
@@ -319,7 +331,7 @@ The final picture comes later on large photos because the preview and the full d
 
 ### Preview and full decode in parallel
 
-`transactions/xpv-winui-parallel.batch` follows `xpv-winui-preview.batch` and gives the current `graph/XPV-winui.xax`. [Who frees what in each completion order](xpv.md#winui-3-build-graphxpv-winuixax)
+`transactions/xpv-winui-parallel.batch` follows `xpv-winui-preview.batch` and gives the current `graph/XPV-winui.xax`. [Who frees what in each completion order](xpv.md#winui-3-window)
 
 | Item | Value |
 | --- | --- |
@@ -382,7 +394,7 @@ The first picture now takes about 230 to 270 ms whatever the size, so startup is
 
 ### No opening animation, and a second comparison
 
-`transactions/xpv-winui-startup.batch` follows `xpv-winui-preview-fast.batch` and gives the current `graph/XPV-winui.xax`. It turns the window transitions off before `Activate` and on again at `Loaded`. [Startup timeline and rejected options](xpv.md#winui-3-build-graphxpv-winuixax)
+`transactions/xpv-winui-startup.batch` follows `xpv-winui-preview-fast.batch` and gives the current `graph/XPV-winui.xax`. It turns the window transitions off before `Activate` and on again at `Loaded`. [Startup timeline and rejected options](xpv.md#winui-3-window)
 
 | Item | Value |
 | --- | --- |
@@ -582,7 +594,7 @@ The pin moved from `8960ccc8f9a7adab113817bbdb0a40e1407d5611` (seed 0060-2). The
 
 ## More image formats, 2026-12-25
 
-`transactions/xpv-winui-formats.batch` decodes QOI in XAX and chooses the largest image of an icon or cursor file. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-formats), [which formats open and meet the time target](../README.md#formats). Built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25), which was still the remote `main` when checked.
+`transactions/xpv-winui-formats.batch` decodes QOI in XAX and chooses the largest image of an icon or cursor file. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-formats), [which formats open and meet the time target](formats.md#support-and-speed). Built with [XAX release 0061](#move-to-xax-release-0061-2026-12-25), which was still the remote `main` when checked.
 
 | Item | Value |
 | --- | --- |
@@ -604,7 +616,7 @@ The other check programs changed only in their root and in the number of the fun
 
 ## TGA, PCX, PNM, DDS, Apple icons and camera raw, 2026-12-25
 
-`transactions/xpv-winui-more-formats.batch` replaces `native_stream` with one that also decodes these formats, or picks the PNG or JPEG inside the file. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-more-formats), [table](../README.md#formats)
+`transactions/xpv-winui-more-formats.batch` replaces `native_stream` with one that also decodes these formats, or picks the PNG or JPEG inside the file. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-more-formats), [table](formats.md#support-and-speed)
 
 | Item | Value |
 | --- | --- |
@@ -614,7 +626,7 @@ The other check programs changed only in their root and in the number of the fun
 
 ## JPEG 2000 and threads, 2026-12-25
 
-`transactions/xpv-winui-jpeg2000.batch` replaces `native_stream` with one that also decodes JPEG 2000 and spreads the decoders over threads. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-jpeg-2000-and-threads), [table](../README.md#formats)
+`transactions/xpv-winui-jpeg2000.batch` replaces `native_stream` with one that also decodes JPEG 2000 and spreads the decoders over threads. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-25-jpeg-2000-and-threads), [table](formats.md#support-and-speed)
 
 | Item | Value |
 | --- | --- |

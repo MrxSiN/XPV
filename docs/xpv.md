@@ -1,5 +1,7 @@
 # XPV viewer internals
 
+[Overview](../README.md) · [Guide](guide.md) · [Formats](formats.md) · [Benchmarks](benchmarks.md)
+
 Reference for `graph/XPV.xax`. Batches cannot carry comments, so its limits and memory offsets are named here.
 
 ## Limits
@@ -220,7 +222,7 @@ For a page, `native_page` gets the size of the box and gives the pixels in the s
 
 ## WinUI 3 window
 
-`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV), and `-jpeg-threads` (large progressive JPEGs on three threads). [Build commands](../README.md#build)
+`transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV), and `-jpeg-threads` (large progressive JPEGs on three threads). [Build commands](../README.md#for-developers)
 
 `XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
 
@@ -667,7 +669,7 @@ The photos lie on a `Canvas` in a `ScrollViewer`. WinUI's `GridView` with an `It
 
 The shapes come from the files' headers. `SHAPERS` threads read the first `SHAPE_READ` bytes of each JPEG for its size and EXIF orientation; for other files WIC is asked. The gallery waits at most `SHAPES_MS` for them when it opens, takes 4:3 for the rest and lays the page out again when they are known.
 
-Small pictures come from the filmstrip's cache and threads. While the gallery is open `gather` wants the tiles on screen first and then the rows around them, with up to `GALLERY_CREW` threads. A baseline JPEG is decoded right away: asking Windows for a thumbnail that it does not have took 15 ms, nearly as long as decoding a 12-megapixel photo small. For other formats Windows' cache is still asked first. XPV stores no small pictures on disk.
+Small pictures come from the filmstrip's cache and threads. While the gallery is open `gather` wants the tiles on screen first and then the rows around them, with up to `GALLERY_CREW` threads. A baseline JPEG is decoded right away: asking Windows for a thumbnail that it does not have took 15 ms, nearly as long as decoding a 12-megapixel photo small. For other formats Windows' cache is still asked first. Then they are kept [on disk](#small-pictures-on-disk).
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -1111,6 +1113,16 @@ Bit 0 is also set for bits 8 and up, because a shell keeps only the low byte.
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
 
+## Evidence, 2026-12-26, comparison with Microsoft Photos
+
+The installed executable against Microsoft Photos 2608.1401.21.0, same PC as below. No code changed. [Numbers, method and limits](benchmarks.md)
+
+| Status | Result |
+| --- | --- |
+| `MEASURED` | 12, 50 and 100 megapixel JPEGs, medians of 5: on screen after 87, 192 and 80 ms from the spare, 134, 200 and 140 ms without it, and 626, 602 and 597 ms in Photos. |
+| `MEASURED` | Private memory: 71, 73 and 80 MB without the spare, 154, 229 and 524 MB in Photos. |
+| `NOT RUN` | Other viewers, other formats, a slow disk, a second PC. |
+
 ## Evidence, 2026-12-26, small pictures on disk
 
 Same PC and compiler as below, whose commit is still the head of XAX `main`. Times on screen come from the installed executable, with the build before it as the comparison, on a quiet PC. Photos are made up, 280 of about 12 megapixels unless another number is given. A script started XPV.
@@ -1242,7 +1254,7 @@ Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *.
 | `MEASURED` | Holding an arrow key for 5 s in the four folders: longest stay of one photo 250 to 288 ms, of which about 260 is the pause before a key repeats. 110 to 200 MB of memory at the end. |
 | `MEASURED` | Converting a 2560 by 1600 picture * 5.5 to 6.7 ms. |
 | `MEASURED` | JPEG XL, 12 megapixels *: lossy to half size 147 ms, lossless 251 ms (effort 1) and 713 ms (effort 7). |
-| `MEASURED` | Opening times in the [table](../README.md#formats): medians of 3, started through File Explorer, read from the screen. |
+| `MEASURED` | Opening times in the [table](formats.md#support-and-speed): medians of 3, started through File Explorer, read from the screen. |
 | `MEASURED` | A program started from the development app opened XPV 100 ms later than File Explorer did, and in some ways of starting the photo stayed black for 4 to 6 seconds. A debugger showed the AMD graphics driver reading the registry while WinUI made its device. The build before this work does the same, and nothing of it shows when File Explorer starts XPV. That the development app's own registry layer is the cause is likely but not proven. |
 | `NOT RUN` | A second monitor, HDR switched on, a display change, 10-bit HEIC, CMYK and table profiles on screen, a gray profile in JPEG XL, a change of theme or accent while XPV runs. |
 
@@ -1644,7 +1656,7 @@ One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061). "P
 | `EXECUTED` | 60 closes, 50 cycles (39 MB, 621 handles, all served by the spare), three photos at once, a killed spare and the spare option behave as before. |
 | `EXECUTED` | One window of the previous build took more than 6 s to close, once, while other programs loaded the PC. It did not happen again and the cause is unknown. |
 | `MEASURED` | First picture of the previous and this build *, medians of 8: small photo cold 146 and 150 ms, spare 51 and 52; medium 156 and 161, 69 and 72; large 154 and 154, 88 and 88. The differences are within the spread. |
-| `MEASURED` | First picture by format, medians of 7 on a quiet PC: the table in the [README](../README.md#formats), ranges below. |
+| `MEASURED` | First picture by format, medians of 7 on a quiet PC: the table in [formats](formats.md#support-and-speed), ranges below. |
 | `MEASURED` | * A 24-megapixel QOI file peaks at 158 MB of commit, the same picture as PNG at 69 MB, because the whole picture is decoded first. |
 | `NOT RUN` | CUR files on screen, animated AVIF, JPEG XL with Microsoft's extension, other raw cameras, an uncached file, a second monitor, other display scaling. |
 
