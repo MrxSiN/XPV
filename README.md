@@ -1,6 +1,6 @@
 # XPV
 
-XPV (X Photo Viewer) is a Windows 11 x64 viewer for a single local photo. Its application code is an XAX semantic graph compiled directly to a PE executable. Image decoding uses the codecs installed with Windows (WIC); QOI files are decoded by XPV itself. There is no gallery, folder navigation or editing yet.
+XPV (X Photo Viewer) is a Windows 11 x64 viewer for a single local photo. Its application code is an XAX semantic graph compiled directly to a PE executable. Image decoding uses the codecs installed with Windows (WIC); QOI files are decoded by XPV itself. It browses the folder of the photo. There is no gallery or editing.
 
 The window is WinUI 3. XPV needs the Windows App Runtime 2.7 and Microsoft's `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64, from the NuGet package `Microsoft.WindowsAppSDK.Foundation`) beside `XPV.exe`. The DLL is not in this repository.
 
@@ -12,7 +12,7 @@ The window is WinUI 3. XPV needs the Windows App Runtime 2.7 and Microsoft's `Mi
 
 You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Animated GIF, PNG and WebP files play. Of a multipage file only the first page is shown.
 
-**F11** or **Alt+Enter** toggles fullscreen. **Esc** leaves fullscreen, or closes the window. Launching without a file exits with 0. Network paths are rejected.
+**F11** or **Alt+Enter** toggles fullscreen. **Esc** closes the settings, leaves fullscreen, or closes the window. Launching without a file exits with 0. Network paths are rejected.
 
 | Input | Action |
 | --- | --- |
@@ -20,7 +20,7 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 | `+`, `-` | Zoom about the centre |
 | `Left`, `Right`, `Page Up`, `Page Down` | Previous and next photo in the folder |
 | `Home`, `End` | First and last photo |
-| `Space`, `F5` | Start or stop the slideshow, four seconds per photo |
+| `Space`, `F5` | Start or stop the slideshow, four seconds per photo unless changed in the settings |
 | `Delete` | Move the photo to the Recycle Bin. **Undo** or `Ctrl+Z` brings it back for six seconds |
 | `Ctrl+R`, `Ctrl+Shift+R` | Turn the photo right or left on screen. The file is not changed |
 | `Ctrl+S` | Save a copy of the file |
@@ -29,13 +29,16 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 | `Ctrl+E`, `Ctrl+P` | Edit or print with the app Windows uses for it |
 | `Ctrl+I` | Show or hide the photo details |
 | `Ctrl+Shift+E` | Show in File Explorer |
+| `Ctrl+,` | Open or close the settings |
 | `Ctrl+0` | Fit |
 | `Ctrl+1` | 100% of the source pixels |
 | Double click or double tap | Toggle fit and 100% |
 | Left drag, or drag with a finger or pen | Pan |
 | Pinch | Zoom about the fingers |
 
-Move the mouse, tap or press `Tab` and a dock appears at the bottom with the photo's name, place in the folder, dimensions and size, and the most used buttons. The wheel over the dock changes photos. The dock fades away after 2.5 seconds, and the title bar has no buttons of its own. Every command is also in the right-click menu.
+Move the mouse, tap or press `Tab` and a dock appears at the bottom with small pictures of the folder, the photo's name and place, a zoom slider, the most used buttons, and the photo's format, dimensions, megapixels and file size. The wheel over the dock changes photos. The dock fades away after 2.5 seconds, and the title bar has no buttons of its own. Every command is also in the right-click menu.
+
+The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the order of the right-click menu, and whether XPV stays ready.
 
 Photos follow File Explorer's name order. Hidden files are left out. On a drive without a Recycle Bin, such as a network drive, Windows asks before it deletes.
 
@@ -43,7 +46,7 @@ A large progressive JPEG first appears as a coarse 1/8-resolution picture and sh
 
 When zoomed past the screen-sized bitmap, it decodes only the visible part of the file. For a large progressive JPEG the Windows codec then needs much memory for a moment, about 1.4 GB at 476 megapixels.
 
-After you close a photo, XPV keeps one hidden copy of itself ready so that the next photo opens faster. It uses about 40 MB of memory and no CPU while it waits, and it is gone after sign-out. To turn it off, right-click a photo (or press `Shift+F10`) and uncheck **Keep XPV ready for faster opening**. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](docs/xpv.md#ready-spare).
+After you close a photo, XPV keeps one hidden copy of itself ready so that the next photo opens faster. It uses about 40 MB of memory and no CPU while it waits, and it is gone after sign-out. To turn it off, open the settings and switch off **Keep XPV ready**. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](docs/xpv.md#ready-spare).
 
 [Behaviour in detail](docs/xpv.md#winui-3-window).
 

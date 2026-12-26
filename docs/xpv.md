@@ -253,6 +253,8 @@ Before the window is shown the UI thread sends it the exe's icon resource (ID 1)
 
 The title bar is dark exactly when the app theme is: the thread reads the foreground colour from `UISettings`, and sets `DWMWA_USE_IMMERSIVE_DARK_MODE` (20) when that colour is light. It reads it again on `WM_SETTINGCHANGE`, through a message posted to itself, because a broadcast is a call into the UI thread. A failed load or call leaves the icon or title bar as it was. The photo area stays black in both themes.
 
+A window from the spare had no icon in its title bar, because it was a tool window before. `cool` takes the small icon away and sets it again when the photo arrives.
+
 These messages reach the thread through a procedure chained onto the XAML window's with `SetWindowLongPtrW`; the previous one is kept in the window property `XPVproc`.
 
 ### Ready spare
@@ -276,7 +278,7 @@ The switches contain `?`, which a Windows path cannot contain.
 
 A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
 
-A right click on the photo, `Shift+F10` or the Menu key opens a menu whose last item is **Keep XPV ready for faster opening**, checked by default. The menu is created with the [dock](#dock-menu-and-commands). Unchecking it ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the item keeps showing the stored setting.
+The [settings page](#settings-page) has the switch **Keep XPV ready**, on by default. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
 
 Other programs of the same user can send a waiting spare one thing: `WM_COPYDATA` to its message-only window of class `STATIC` titled `XPVres`, with data type `0x31767058`, 8 to 3400 bytes that hold exactly one NUL-terminated UTF-16 path, and in `wParam` an event handle duplicated into the spare, which the spare signals and closes. It is taken only while the spare waits, and only for an existing local file in drive-letter form (no network path, no stream name); the file is then opened with the same checks and limits as one from the command line. A program can also end the spare through the named event, or keep one from starting by creating that event first. Before it sends a path, the launcher checks that the window belongs to a process running the same exe file as the same user.
 
@@ -482,6 +484,38 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | --- | --- |
 | 3, 4, 5, 6, 7, 8 | `SETTLED`, `SLEEP`, message, slideshow, `LATE` (1 ms), `REST_MS` |
 
+### Settings page
+
+`transactions/xpv-winui-settings.batch` adds the page, a new right-click menu, a zoom slider and photo facts. `resources` adds WinUI's own styles (`XamlControlsResources`) to the application once, when the dock is made, so nothing is added before the first photo. For that the application object is wrapped by `make_app`, which also answers `IXamlMetadataProvider`.
+
+`Ctrl+,`, the gear in the dock or **Settings** in the menu opens the page over the blurred photo. It is made when it opens and dropped when it closes. `Esc` closes only the page. Every change is saved at once under `HKCU\Software\XPV`; a value that is missing or not usable means the default.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `Background` | `REG_DWORD` | 0 black, 1 charcoal, 2 grey, 3 white |
+| `PhotoBar` | `REG_DWORD` | 1 keeps the dock on screen |
+| `Filmstrip` | `REG_DWORD` | 0 hides the small pictures |
+| `WheelBrowses` | `REG_DWORD` | 1 makes the wheel change photos; with `Ctrl` it always zooms |
+| `SlideSeconds` | `REG_DWORD` | 1 to 3600, seconds per photo in the slideshow |
+| `KeepReady` | `REG_DWORD` | The [ready spare](#ready-spare) |
+| `Menu` | `REG_SZ` | Order of the right-click menu, at most 99 letters |
+
+The menu is one text with a letter per command. `|` ends the top row, `/` begins the hidden commands and `-` is a line. `menu_put` drops unknown and repeated letters and more than five lines, and `menu_fill` adds commands that are missing, so any text gives a complete menu. On the page the lines are moved by dragging or with `Alt+Shift+Up` and `Down`, next to a preview.
+
+The slider is logarithmic: 0 is the fitted size and 1000 is 800%. While `SLIDING` is set, a change made by the program is not taken for one by the user.
+
+`PREFS` (state offset 2000) points to one 8 KB block, made on first use. State 2016 is the application object. A delegate counts its references in the 16 bytes at the address it is given, so each one gets a place of its own in the block and never the block's start.
+
+| Block offset | Content |
+| --- | --- |
+| 0 | The window's state |
+| 8, 16, 24, 32, 40 | Background, dock stays, filmstrip, wheel, slideshow seconds |
+| 48, 56, 64, 72 | Turned, letters in the menu, page, list on the page |
+| 80, 88, 96–135 | Slider, being set, photo facts |
+| 136, 160 | Click handler, count for delegates |
+| 512, 1024, 1088 | Menu letters, 8 bytes each, at most 48; registry key; value name |
+| 1152, 1160, 2048 | Value, its size, text |
+
 ### Filmstrip
 
 `transactions/xpv-winui-filmstrip.batch` adds a row of up to 11 thumbnails above the dock buttons, with a ring around the photo shown. It needs more than one photo and a window of at least 640 by 420 DIP. Clicking a thumbnail opens that photo.
@@ -541,6 +575,13 @@ The photo before stays on the screen until the next one is sharp. Only after `PA
 | State offset | Content |
 | --- | --- |
 | 1592, 1736–1991, 1992 | Key is held; photos decoded ahead; `COST` |
+
+`transactions/xpv-winui-scroll.batch` changes the times: `WAIT_MOST` is 300 ms and `PATIENCE` 250, or 80 while photos follow each other within `RAPID_MS` (400 ms). Fast taps count like a held key, so more photos are decoded ahead for them too. After `WAIT_SOFT` (140 ms) a held key also moves on when the next photo has only its preview or small picture. While photos follow each other quickly, up to 3 times the number of decodes are held ahead, at most 28 photos, and no more than a quarter of the free memory at 16 MiB (`SHOWN_LEAST`) each. Those decodes run at a lower thread priority and with a quarter of the threads (`GENTLE_SHARE`), so the window keeps answering.
+
+| Offset | Content |
+| --- | --- |
+| State 2008 | Time of the last quick step (`RAPID`) |
+| Photo page 4024 | Decoded ahead while photos follow each other quickly (`GENTLE`) |
 
 `transactions/xpv-winui-hold.batch` takes the limits above from the machine; they were fixed at 8 decodes and 12 photos. It also places the filmstrip directly while a key is held: the row used to glide after steps that came faster than the glide, so places on one side stayed empty.
 
@@ -781,6 +822,15 @@ For `xpv-format-more-checks`:
 | 12, 13 | Finding a photo decoded ahead; a picture too small for the screen taken as sharp |
 | 14, 15 | A held key steps to a photo that is not ready, or never moves on; a photo decoded ahead is lost or kept |
 | 16 | Number of decodes outside its limits, or not lowered for a huge photo |
+| 17 | A quick step or a coarse picture for a huge photo decided wrongly |
+
+`tests/xpv-settings-checks.batch` is rooted at `graph/XPV.xax` and checks the settings step without opening a window or touching the registry.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0, 1 | The default menu; a menu from a damaged text |
+| 2, 3 | Zoom slider; its numbers |
+| 4 | Generated XAML too long or with an unbalanced `<` |
 
 `tests/xpv-animation-checks.batch` is rooted at `graph/XPV.xax`, writes a small APNG and GIF to `xpv-animation-check.tmp` and decodes every frame twice.
 
@@ -790,6 +840,20 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, settings, menu, photo bar and fast scrolling
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable. The folders hold 105 or more photos each, many of 100 to 400 megapixels.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The fifteen check programs rooted at the graph exit 0. `xpv-settings-checks` is new. Ten of twelve broken variants of the functions fail it; the other two differ only in values the program never uses. |
+| `EXECUTED` | Settings page by mouse and keyboard: open, close, every switch, four backgrounds, slideshow time, menu order by dragging and by keys, restoring the menu. Every window closes with exit 0. |
+| `EXECUTED` | An earlier build ended with an access violation after the page was opened a few times. A debugger watch showed that a delegate's reference count overwrote the address of the state. Fixed by giving each delegate its own place. |
+| `EXECUTED` | Slider by dragging and at its end, **More**, the "Set as" submenu, **Rotate right** and **Settings** from the menu, wheel that changes photos, background after a start from the spare, icon in the title bar cold and from the spare. |
+| `MEASURED` | Holding an arrow key for 5 s, longest stay of one photo, before and after: Landscape 621 and 260 ms, its Triple Monitor folder 611 and 260–283, Portrait up to 867 and 259–341, its Triple Monitor folder not measured and 322. About 260 ms is the pause before a key repeats. |
+| `MEASURED` | First picture of a 12-megapixel JPEG before and after, 5 times each in turn: 273 and 277 ms without the spare, 237 and 241 with it. Both are far slower than in the tables below, so the PC was slowed by something else; the step itself adds nothing measurable. |
+| `NOT RUN` | Light theme, other DPI, screen reader on the new page, high contrast, memory of the page over a long time. |
 
 ## Evidence, 2026-12-26, WebP, JPEG 2000 and row formats
 

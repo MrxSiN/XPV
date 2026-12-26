@@ -801,3 +801,19 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 3,508,304 bytes, root `5a6fee4adc81624c55c8684396ecfdeca8f8c79dace376e3b5174424815ea5ad`, SHA-256 `db659333c8980319c1d1b636b3b383370276422e21a3ab408e7ee27f4a8e0bd6` |
 | `build/XPV.exe` | 1,329,152 bytes, SHA-256 `62ef73215ac479f9bce5bbe8d04c91099eb5130c14af7e662edb256c7720bec0` |
 | `build/XPV.provenance` | SHA-256 `03946e7bd33db5aeda2880eed952040a417237efa38f929e278aea62f906ff4b` |
+
+`transactions/xpv-winui-scroll.batch` keeps photos moving while an arrow key is held or tapped fast. [Design](xpv.md#sharp-pictures-while-browsing), [evidence](xpv.md#evidence-2026-12-26-settings-menu-photo-bar-and-fast-scrolling)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 3,513,891 bytes, root `0a4ecfa9b26cdd2e72d39cc796c19b41a82f58bb6e2db67340aa659c0bb64b8c`, SHA-256 `7928a4dd1c18672bfd3a5afa815e4d1489e43e68d6c2bd3da6f326734406e34c` |
+| `build/XPV.exe` | 1,330,688 bytes, SHA-256 `00a1632ab830bea8d3431a2e8e8b987b19f2aa58c82362d83625aee53f410ed9` |
+| `build/XPV.provenance` | SHA-256 `36dd9bec059815f9f7e283f85f43923b6086f329b042fb202e24208c24eb8fd8` |
+
+`transactions/xpv-winui-settings.batch` adds the settings page, the new right-click menu, the zoom slider, the photo facts and the title bar icon. [Design](xpv.md#settings-page), [evidence](xpv.md#evidence-2026-12-26-settings-menu-photo-bar-and-fast-scrolling)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 3,914,738 bytes, root `5274c1091d8bb87286918e9a68f55f14b2eface2fecaafaa4ffbe87e0a27f1c5`, SHA-256 `422ddeb95b5dfd96cf767151458337a53659def7772a79747c62919a9e4f367b` |
+| `build/XPV.exe` | 1,402,880 bytes, SHA-256 `e18b933b1c76bb732428b401388e916b8d8a20d7ab61bd0c9049cd9818502d4b` |
+| `build/XPV.provenance` | SHA-256 `1da1914aa74addb11a819047f2ce568cf77fc919ce9a519b479edd230eb70834` |
