@@ -889,3 +889,19 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 6,712,573 bytes, root `62f582d7f890455f33a85ff661ec267a1edcc965102eef7e0401af78106f2884`, SHA-256 `971f2208151cced46af302125566f250dd0d8a2aa82018d5ab7b2dc78c1caccb` |
 | `build/XPV.exe` | 2,135,552 bytes, SHA-256 `4d7712f5562b03f0af9c7fe34c3b249520d5f33ff1015a50255e4ff69a41b7c7` |
 | `build/XPV.provenance` | SHA-256 `1579d4fe5e293468e5e55a5e5eb34f832d53205c6d1253a5e13b00f4619efde8` |
+
+`transactions/xpv-winui-panel.batch` edits photo details inside the photo info panel, fades pages in and out, and registers file types with an icon for each format. [Design](xpv.md#file-types), [evidence](xpv.md#evidence-2026-12-26-editors-shortcuts-file-types-and-motion)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 6,832,752 bytes, root `70ee0de5d6840d455dcb056f0ec472a93729e83809eb3fd7ebbc20c1637cab1f`, SHA-256 `95d9ca1a8bdfb40b8cbd4e439f8bd4208e930e72f9880cd541b28f94a5481f96` |
+| `build/XPV.exe` | 2,161,664 bytes, SHA-256 `5d4555c1c1bd2e8d35d3982794d3cf9303211c6ad8a15e3387ae995ec54d1090` |
+| `build/XPV.provenance` | SHA-256 `ff50295943a28ce32454eb37e06a3b5379eda7a6e15c6edf94caebd670627a11` |
+
+`transactions/xpv-winui-keys.batch` lets both editors remove and add buttons, adds eighteen commands and a page to see and change the keyboard shortcuts, and shortens the settings texts. [Design](xpv.md#buttons-and-shortcuts), [evidence](xpv.md#evidence-2026-12-26-editors-shortcuts-file-types-and-motion)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 7,145,685 bytes, root `4aeafdce7c3da2be49924090a006b26cda6f40cde867edec62fad7b30417c736`, SHA-256 `6889cdecac09dc2d99f00db26732d85337f1b5106d2294310aa39b8c1c0a005b` |
+| `build/XPV.exe` | 2,237,952 bytes, SHA-256 `6506f53bcacc210b8be45f3ab253cf09ad96254b408f3b06d1e21bfe50bc36c8` |
+| `build/XPV.provenance` | SHA-256 `b0726d8d5642cabd8ea7b76d2cef5f0cf3c03fd89dcab40363f17ba12ad5d20e` |

@@ -43,11 +43,15 @@ The four squares in the dock, `G` or **Gallery** in the right-click menu show al
 
 At the top of the gallery you choose what it shows: the folder of the photo, or one or all of your gallery folders with their subfolders. **Add folder** adds one. To take one out, choose it and then **Remove from gallery**; its files stay where they are. At first the list holds Windows' Pictures folder, which can be removed too.
 
-**Photo details** (`Ctrl+I`) is a panel of cards: a chart of the photo's light and its five main colours, size and shape, the day it was taken on a calendar leaf, camera and exposure, rating and words, file, and place. A card is there only when the photo has something for it. Click a value, such as the file size, the date, a colour or the coordinates, to copy just that one; **Copy all** copies everything. **Edit details** changes the title, tags, rating, comment, author, copyright and date taken, in formats for which Windows can write them, among them JPEG, PNG and HEIC. XPV changes a copy and puts it in the photo's place only when that worked. The picture itself is not touched.
+**Photo details** (`Ctrl+I`) is a panel of cards: a chart of the photo's light and its five main colours, size and shape, the day it was taken on a calendar leaf, camera and exposure, rating and words, file, and place. A card is there only when the photo has something for it. Click a value, such as the file size, the date, a colour or the coordinates, to copy just that one; **Copy all** copies everything. **Edit details** turns the panel into a form with the fields File Explorer can edit, such as title, tags, rating, authors and date taken; **More details** adds lens, flash and others. It works in formats for which Windows can write them, among them JPEG, PNG and HEIC. XPV changes a copy and puts it in the photo's place only when that worked. The picture itself is not touched.
 
 When a photo knows its place, the details show the coordinates, **Show map** and **Google Maps**. XPV goes online only for these buttons and only when you press them: the map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright), whose server then learns the place of the photo and your internet address. The map is dark when XPV is dark and light when it is light. **Google Maps** opens the place on Google's site in your browser.
 
-The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the order of the right-click menu and of the photo bar, colour matching, and whether XPV stays loaded. The bar, the menu, the gallery and the settings follow Windows' light or dark theme and accent colour.
+The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the buttons of the right-click menu and of the photo bar, the keyboard shortcuts, file types, colour matching, and whether XPV stays loaded. The bar, the menu, the gallery and the settings follow Windows' light or dark theme and accent colour.
+
+Under **Menu and photo bar** you can move, remove and add buttons; many useful ones are left out at first, such as **Copy to folder**, **Zoom in** or **Set as desktop background**. **Keyboard shortcuts** shows every shortcut on a drawn keyboard and lets you change, clear or restore them. The table above lists the original ones.
+
+**Open photos with XPV** adds XPV to **Open with** and gives each photo format an icon with its name, for folders shown without thumbnails. An icon appears when XPV is the default app for the format, or when no app is. Choose default apps with **Open Windows settings**. Keep the `icons` folder beside `XPV.exe`. [File types](docs/xpv.md#file-types)
 
 Photos follow File Explorer's name order. Hidden files are left out. On a drive without a Recycle Bin, such as a network drive, Windows asks before it deletes.
 
@@ -55,13 +59,13 @@ A large progressive JPEG first appears as a coarse 1/8-resolution picture and sh
 
 When zoomed past the screen-sized bitmap, it decodes only the visible part of the file. For a large progressive JPEG the Windows codec then needs much memory for a moment, about 1.4 GB at 476 megapixels.
 
-After you close a photo, XPV keeps one hidden copy of itself ready so that the next photo opens faster. It uses about 40 MB of memory and no CPU while it waits, and it is gone after sign-out. To turn it off, open the settings and switch off **Preload XPV**. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](docs/xpv.md#ready-spare).
+After you close a photo, XPV keeps one hidden copy of itself ready so that the next photo opens faster. It uses about 40 MB of memory and no CPU while it waits, and it is gone after sign-out. To turn it off, open the settings and switch off **Keep XPV ready**. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](docs/xpv.md#ready-spare).
 
 [Behaviour in detail](docs/xpv.md#winui-3-window).
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the fifty-four transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the fifty-six transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -77,7 +81,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
-    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet') {
+    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

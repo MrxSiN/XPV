@@ -301,7 +301,7 @@ The switches contain `?`, which a Windows path cannot contain.
 
 A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
 
-The [settings page](#settings-page) has the switch **Preload XPV**, on by default. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
+The [settings page](#settings-page) has the switch **Keep XPV ready**, on by default. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
 
 Other programs of the same user can send a waiting spare one thing: `WM_COPYDATA` to its message-only window of class `STATIC` titled `XPVres`, with data type `0x31767058`, 8 to 3400 bytes that hold exactly one NUL-terminated UTF-16 path, and in `wParam` an event handle duplicated into the spare, which the spare signals and closes. It is taken only while the spare waits, and only for an existing local file in drive-letter form (no network path, no stream name); the file is then opened with the same checks and limits as one from the command line. A program can also end the spare through the named event, or keep one from starting by creating that event first. Before it sends a path, the launcher checks that the window belongs to a process running the same exe file as the same user.
 
@@ -575,6 +575,7 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | Timer | Use |
 | --- | --- |
 | 3, 4, 5, 6, 7, 8 | `SETTLED`, `SLEEP`, message, slideshow, `LATE` (1 ms), `REST_MS` |
+| 11 | `PAGE_GONE` (200 ms): a page that has faded out is taken away |
 
 ### Settings page
 
@@ -593,9 +594,10 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | `Colour`, `ToneMap` | `REG_DWORD` | 0 shows a file's numbers as they are; 0 cuts bright values off at white. [Colour](#colour) |
 | `Menu` | `REG_SZ` | Order of the right-click menu, at most 99 letters |
 | `Bar` | `REG_SZ` | Order of the photo bar, the same way |
+| `Keys` | `REG_SZ` | Shortcuts: pairs of a command letter and 0x2000 + the virtual key, 256 for `Ctrl`, 512 for `Shift`; anything else is passed over |
 | `Folders` | `REG_SZ` | Gallery folders with a vertical bar between them; without the value it is Windows' Pictures folder |
 
-The menu is one text with a letter per command. `|` ends the top row, `/` begins the hidden commands and `-` is a line. `menu_put` drops unknown and repeated letters and more than five lines, and `menu_fill` adds commands that are missing, so any text gives a complete menu. On the page the lines are moved by dragging or with `Alt+Shift+Up` and `Down`, next to a preview.
+The menu is one text with a letter per command. `|` ends the top row, `/` begins the hidden commands and `-` is a line. `menu_put` drops unknown and repeated letters and more than five lines, and `menu_fill` puts commands that are missing under the hidden ones, so any text gives a usable menu. On the page the lines are moved by dragging or with `Alt+Shift+Up` and `Down`, next to a preview.
 
 `transactions/xpv-winui-colour.batch` takes the colours of the dock, the details, the menu and the page from WinUI's theme resources, so they follow Windows' light or dark theme and its accent colour. The background behind the photo stays the one chosen on the page.
 
@@ -615,12 +617,38 @@ The slider is logarithmic: 0 is the fitted size and 1000 is 800%. While `SLIDING
 | 400, 408, 416, 456 | Tiny pictures, next one of the folder to make, its start, last filmstrip number |
 | 424, 432 | Which list the page edits; the photo bar has to be made again |
 | 464–504 | Gallery folders, number of the last request, view wanted, view listed, view to go back to, photo not in the list |
-| 896, 912, 920, 928, 944 | Delegate and choice of a gallery folder; details shown; details being edited; delegate of that page |
+| 896, 912, 920, 928 | Delegate and choice of a gallery folder; details shown; details being edited |
+| 944 | The open edit form |
+| 1168, 1176, 1184, 1192, 1200 | Command waiting for a key, file being copied, command shown on the keyboard, keys pressed, table read |
+| 1280, 1600, 1696 | Shortcuts, their commands, name of a key |
 | 4096 | The photo bar's list, laid out like the menu's from the start of the block |
 
 #### Photo bar order
 
 `transactions/xpv-winui-library.batch` lets the page edit the photo bar with the same list, keys and preview as the menu. The bar's text also knows `P`, `N`, `A`, `B` and `M` for previous, next, name, zoom and **More**; submenus are not offered. When the page closes with a changed bar, `bar_away` drops the dock and the usual start path makes a new one. `bar_fit` hides the slider, the name, the zoom buttons and then the last buttons as the window gets narrower.
+
+#### Buttons and shortcuts
+
+`transactions/xpv-winui-keys.batch` lets both editors remove and add commands. **In use** is the list that can be dragged, **Available** what it leaves out, and a preview shows the result. The menu and the bar may be empty; `Ctrl+,` still opens the settings. What is new since then stays out of a saved list until it is added. Eighteen commands are new to one or both: previous, next, first and last photo, zoom in and out, fit, actual size, desktop background, lock screen, copy or move to a folder, copy file name, reload, filmstrip, keep the bar on screen, edit details and close.
+
+**Copy to folder** and **Move to folder** use Windows' folder window and a worker, and refuse a name that exists in the folder. A move has no undo. When XPV is closed during a copy, an unfinished file can stay in the folder; the photo itself stays.
+
+The shortcuts page draws a keyboard: keys with a shortcut are tinted and those of the chosen command have the accent colour. `on_press` takes the next key while a row waits for it. `key_refused` turns down `Alt`, `Enter`, `Tab`, the Windows keys and modifiers alone. Keys that another command has move to the new one, and the page says so. `Esc` cannot be changed. `key_command` looks a key press up in the table; some keys have a second meaning, such as the number pad's plus or `Page Down`, for as long as the main one has not been moved. Tooltips and the menu show the keys in use.
+
+### File types
+
+`transactions/xpv-winui-panel.batch` adds **Open photos with XPV** to the settings, off until the user turns it on. `types_set` then writes, for the current user only:
+
+| Key under `HKCU\Software` | Content |
+| --- | --- |
+| `Classes\XPV.<ending>` | Name, icon and open command for each ending in `names_of` |
+| `Classes\.<ending>\OpenWithProgids` | One value, so that XPV is offered under **Open with** |
+| `XPV\Capabilities`, `RegisteredApplications` | What Windows' default apps page shows for XPV |
+| `Classes\.<ending>\DefaultIcon` | Only an icon, for photo formats that XPV cannot open, and only where none is set |
+
+It never writes the default value of an ending or `UserChoice`: which app opens a format is chosen in Windows' settings, which **Open Windows settings** opens. So a format shows XPV's icon only when XPV is its default app or no app has it. Turning the switch off takes back exactly these values; keys go only when they are empty. The switch shows on only when the open command names this very `XPV.exe`, so after moving the folder it must be turned on again.
+
+`build/icons` holds one icon for each of the 299 single endings in the format directive, in nine sizes from 16 to 256 pixels, with the ending in full on a coloured tag at the bottom right. At 16 to 32 pixels 15 long endings, such as `bigtiff` and `procreate`, have a tag without text where the name does not fit. Having an icon does not mean that XPV opens a format; [Formats](#formats) says which it opens. `.nii.gz`, `.ome.tif` and `.ome.tiff` have none, because Windows sees only the last ending. Endings that other kinds of files use often, such as `.bin`, `.cal` and `.art`, have an icon file but are not registered.
 
 ### Gallery
 
@@ -663,7 +691,7 @@ Each request has a number, and a list that is no longer wanted is dropped. When 
 
 ### Details and places
 
-**Edit details** reads the fields on a worker with the file's own property handler, and opens the page only when Windows can open them for change. `save_worker` copies the photo beside itself, changes only the fields that differ, and swaps the files with `ReplaceFileW`. If any step fails the copy is deleted and the photo stays as it was; a message says why. Dates are written as year-month-day and hours:minutes[:seconds] in local time, in every language of Windows.
+**Edit details** reads the fields on a worker with the file's own property handler, and opens the form only when Windows can open them for change. `save_worker` copies the photo beside itself, changes only the fields that differ, and swaps the files with `ReplaceFileW`. If any step fails the copy is deleted and the photo stays as it was; a message says why. Dates are written as year-month-day and hours:minutes[:seconds] in local time, in every language of Windows.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -672,6 +700,8 @@ Each request has a number, and a list that is no longer wanted is dropped. When 
 | `ZOOM` | 15 | OpenStreetMap's zoom level |
 
 `read_place` takes degrees, minutes and seconds as fractions of whole numbers and refuses a zero denominator, more than 90 or 180 degrees, and 0, 0. `far_north` is the Mercator projection in whole numbers with 30 bits after the point, within 0.4 pixels up to 85 degrees.
+
+`transactions/xpv-winui-panel.batch` moves editing into the photo info panel. `edit_ask` reads the fields as before and `form_xaml` puts text boxes in the cards' place; **Save** and **Cancel** stand below. It shows the fields that File Explorer lets one edit: title, subject, rating, tags, comments, authors, date taken, program name, copyright, camera maker and model. **More details** adds date acquired, lens, flash, serial number and ISO speed. A field that Windows cannot write for the format is left out. While the form is open `typing` is 1 and keys belong to it: only `Esc` and the shortcut of the panel act. A wrong date or ISO speed is named above **Save** and nothing is written. Showing another photo or page drops the form.
 
 **Show map** is the only thing in XPV that goes online by itself, and only after the click. `map_worker` asks `tile.openstreetmap.org` for the two to six pieces around the place through `MSXML2.XMLHTTP.6.0`, which keeps them in Windows' internet cache as their server allows. The request holds the piece's numbers and the `User-Agent` `XPV/1.0`, because OpenStreetMap asks programs to name themselves, and not the photo or its name. A piece must be answered with 200, begin like a PNG and be 256 by 256 pixels before its pixels are read. **Google Maps** gives the standard browser a `google.com/maps/search` address with the coordinates (`transactions/xpv-winui-place.batch`). The small map does not come from Google, because that needs a billed API key in the program.
 
@@ -766,6 +796,8 @@ All of it follows the Windows setting for animations.
 | Single step to a new photo | Slides in 72 DIP from the side of travel, 220 ms. Not while a key is held |
 | Zoom by key, button or double click | 140 ms. Not for wheel, pinch or drag, which must follow the hand |
 | Dock, message, photo info panel | Fade and rise 17 DIP, 160 and 200 ms |
+| Settings, gallery, keyboard shortcuts | The page fades in 160 ms while its content comes in with WinUI's `EntranceThemeTransition`: 40 DIP from below, 60 DIP from the right for the shortcuts. Closing fades out |
+| Edit form in the photo info panel | `EntranceThemeTransition`, 24 DIP from below |
 | Buttons | Background changes over 120 ms |
 
 ### Animation
@@ -1030,6 +1062,22 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, editors, shortcuts, file types and motion
+
+Same PC as below, compiler XAX `8c1773c3`, which is the head of its `main`. Live tests ran on the installed build or on the same source built a step before it. Photos are made up.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0. `xpv-settings-checks` is extended by the key table, the menu and bar texts and the 20 zoom key cases that `xpv-winui-zoom-checks` held for `g_key`, which is gone; one wrong expectation makes it fail. The 56 transactions give the same graph again. |
+| `EXECUTED` | Settings, gallery and shortcuts opened and closed with frames captured during the change; closed and opened again during the fade, 21 times in a row. |
+| `EXECUTED` | Both editors: remove, add, dividers, drag, `Alt+Shift+Down`, restore, an empty menu and bar, damaged registry texts. Every new command except the desktop background and the lock screen. |
+| `EXECUTED` | Shortcuts: change, take over, refused keys, clear, `Esc`, restore, restart with saved keys, a remapped key held for 2.5 s. |
+| `EXECUTED` | Details edited in the panel: all 18 fields of a JPEG read back through Windows, PNG and TIFF, decoded pixels unchanged; wrong date and ISO speed; cancel by button, `Esc`, close and another photo; letters, arrows, `Delete` and `F5` typed without running a command. |
+| `EXECUTED` | File types switched on and off: registry before and after compared, nothing but XPV's own values added and all of them removed. The button opens Windows' settings. |
+| `MEASURED` | Opening a 12-megapixel JPEG, medians of 7, old and new build: 159 and 162 ms cold, 77 and 74 ms from the spare. |
+| `MEASURED` | Private memory after 3, 14 and 25 rounds of settings and gallery: 163, 147, 155 MB. |
+| `NOT RUN` | Setting the desktop background or lock screen, moves between drives, touch and pen in the form, a read-only photo, editing HEIC, Narrator, high contrast. The icons in File Explorer itself: they were looked at as pictures, and the registration was made in a private copy of the registry. |
 
 ## Evidence, 2026-12-26, photo info panel
 

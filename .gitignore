@@ -4,3 +4,4 @@ build/*
 !build/XPV.ico
 !build/XPV.provenance
 !build/XPV.sha256
+!build/icons/
