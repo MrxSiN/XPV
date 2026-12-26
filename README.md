@@ -45,7 +45,7 @@ At the top of the gallery you choose what it shows: the folder of the photo, or 
 
 **Photo details** (`Ctrl+I`) shows what the photo says about itself. Its text can be selected and copied, and **Copy all** copies the whole of it. **Edit details** changes the title, tags, rating, comment, author, copyright and date taken, in formats for which Windows can write them, among them JPEG, PNG and HEIC. XPV changes a copy and puts it in the photo's place only when that worked. The picture itself is not touched.
 
-When a photo knows its place, the details show the coordinates, **Show map** and **Open in browser**. XPV goes online only for these buttons and only when you press them: the map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright), whose server then learns the place of the photo and your internet address.
+When a photo knows its place, the details show the coordinates, **Show map** and **Google Maps**. XPV goes online only for these buttons and only when you press them: the map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright), whose server then learns the place of the photo and your internet address. **Google Maps** opens the place on Google's site in your browser.
 
 The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the order of the right-click menu and of the photo bar, colour matching, and whether XPV stays loaded. The bar, the menu, the gallery and the settings follow Windows' light or dark theme and accent colour.
 
@@ -61,7 +61,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the fifty-one transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the fifty-two transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -77,7 +77,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
-    'xpv-winui-library') {
+    'xpv-winui-library', 'xpv-winui-place') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

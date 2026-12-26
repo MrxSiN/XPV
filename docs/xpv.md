@@ -673,7 +673,7 @@ Each request has a number, and a list that is no longer wanted is dropped. When 
 
 `read_place` takes degrees, minutes and seconds as fractions of whole numbers and refuses a zero denominator, more than 90 or 180 degrees, and 0, 0. `far_north` is the Mercator projection in whole numbers with 30 bits after the point, within 0.4 pixels up to 85 degrees.
 
-**Show map** is the only thing in XPV that goes online by itself, and only after the click. `map_worker` asks `tile.openstreetmap.org` for the two to six pieces around the place through `MSXML2.XMLHTTP.6.0`, which keeps them in Windows' internet cache as their server allows. The request holds the piece's numbers and the `User-Agent` `photo-viewer/1.0`, not the photo or its name. A piece must be answered with 200, begin like a PNG and be 256 by 256 pixels before its pixels are read. **Open in browser** gives the place to the standard browser.
+**Show map** is the only thing in XPV that goes online by itself, and only after the click. `map_worker` asks `tile.openstreetmap.org` for the two to six pieces around the place through `MSXML2.XMLHTTP.6.0`, which keeps them in Windows' internet cache as their server allows. The request holds the piece's numbers and the `User-Agent` `XPV/1.0`, because OpenStreetMap asks programs to name themselves, and not the photo or its name. A piece must be answered with 200, begin like a PNG and be 256 by 256 pixels before its pixels are read. **Google Maps** gives the standard browser a `google.com/maps/search` address with the coordinates (`transactions/xpv-winui-place.batch`). The small map does not come from Google, because that needs a billed API key in the program.
 
 The dock hides the photo's name below 800 DIP, the slider below 940 and the zoom buttons below 570, so that no button is cut off.
 
@@ -1029,15 +1029,15 @@ Same PC as below, compiler XAX `8c1773c3`. The live tests ran on a build with th
 
 | Status | Result |
 | --- | --- |
-| `EXECUTED` | The seventeen check programs rooted at the graph exit 0, with `xpv-settings-checks` extended. The 51 transactions give the same graph again. |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0, with `xpv-settings-checks` extended. The 52 transactions give the same graph again. |
 | `MEASURED` | Share of the gallery that is blank while it moves, recorded at 72 to 82 frames a second. Before: 67 to 71 % while flicking, 99 % with `Page Down` held, 29 % on the way back. After, with built-in thumbnails and the folder filled: 3 % in all three, which is the space between tiles. With recording started right after opening: 6 to 8 % on average, up to 92 % in the first moments. |
 | `MEASURED` | Filling 5000 photos: about 2.2 s with built-in thumbnails and 17 s without. 184 to 227 MB. Photos without one can be blank until then. |
 | `MEASURED` | Opening a photo, medians of 8 through File Explorer, before and after: small BMP 146 and 146 ms cold, 51 and 52 from the spare; 12-megapixel JPEG 145 and 140, 80 and 81. |
 | `EXECUTED` | Photo bar: moved by keys, saved, made again after the settings close with its filmstrip filled, buttons work, restored, 560 pixels wide. |
 | `EXECUTED` | Gallery folders: Pictures there at first and removed, a folder added with Windows' picker, the same folder not added twice, all and single views, a subfolder, an empty folder, a name with `&`, `Esc` back to the photo's folder, a photo opened from all folders, delete, undo and rename there. |
 | `EXECUTED` | Details: seven fields changed, cleared and read back by another program; JPEG pixels the same; PNG and HEIC titles saved. A wrong date is explained on the page. A write-protected JPEG and a BMP are refused and stay as they were. Selected text, **Copy all** and a photo without a place. |
-| `EXECUTED` | Map of two known places, north-east and south-west: the marker is on them. At 89.5 degrees north the message appears. Dark and light theme, changed in Windows and put back. |
-| `NOT RUN` | **Open in browser** (its address is checked by the check program); a PC without internet; files that are only in the cloud; touch, pen and a screen reader. |
+| `EXECUTED` | Map of two known places, north-east and south-west: the marker is on them. A third place with the name `XPV/1.0` in the request. At 89.5 degrees north the message appears. Dark and light theme, changed in Windows and put back. |
+| `NOT RUN` | The **Google Maps** button in a browser (its address is checked by the check program); a PC without internet; files that are only in the cloud; touch, pen and a screen reader. |
 
 ## Evidence, 2026-12-26, gallery, 10-bit HEIC and changes of theme
 

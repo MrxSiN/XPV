@@ -865,3 +865,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 6,520,078 bytes, root `8d0b471f7a5cd11c8ef378cd9de4cab3169dbd9a0acd17d3ec2dca3f03147dd7`, SHA-256 `8688d69daa4cd176fd84c06d7c09e0dcdc945b4d69b64d8c696265053b78bea9` |
 | `build/XPV.exe` | 2,084,864 bytes, SHA-256 `62d3ae246f49be19b6af0b314f9eaeee4a88e53afc35466e462651cffb39015e` |
 | `build/XPV.provenance` | SHA-256 `6ddf842a196866f90e662ff7e131ddf7adc32bdf8e174210c4771731835967fd` |
+
+`transactions/xpv-winui-place.batch` opens a photo's place on Google Maps and names XPV to OpenStreetMap. [Design](xpv.md#details-and-places), [evidence](xpv.md#evidence-2026-12-26-smooth-gallery-gallery-folders-photo-bar-details-and-map)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 6,518,141 bytes, root `1013124b3c52114f3b775c4a16a0f1996c91117931c224536fdb4434632696b8`, SHA-256 `aa778e244c337fb7bb87019dea6a696cba8f2834d765d23474fe52254159c146` |
+| `build/XPV.exe` | 2,084,352 bytes, SHA-256 `4781ead4623aa203f3a0cdcd08467c80d79a735eb485805483f0b70121983b0a` |
+| `build/XPV.provenance` | SHA-256 `54666b14509f70b8a6f896d66708d791b38ee486a4cc4450a78502b8d50a95e3` |
