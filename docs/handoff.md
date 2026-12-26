@@ -905,3 +905,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 7,145,685 bytes, root `4aeafdce7c3da2be49924090a006b26cda6f40cde867edec62fad7b30417c736`, SHA-256 `6889cdecac09dc2d99f00db26732d85337f1b5106d2294310aa39b8c1c0a005b` |
 | `build/XPV.exe` | 2,237,952 bytes, SHA-256 `6506f53bcacc210b8be45f3ab253cf09ad96254b408f3b06d1e21bfe50bc36c8` |
 | `build/XPV.provenance` | SHA-256 `b0726d8d5642cabd8ea7b76d2cef5f0cf3c03fd89dcab40363f17ba12ad5d20e` |
+
+`transactions/xpv-winui-home.batch` opens the gallery when XPV starts without a photo, shows whole photos in rows, adds a navigation pane, makes small pictures faster and moves the details form when it closes. [Design](xpv.md#gallery), [evidence](xpv.md#evidence-2026-12-26-gallery-home-whole-photos-and-navigation-pane)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 7,382,743 bytes, root `3621bc0d408e57134f89cbc29976ebcd66e32641fe03e7e05d8aed0ca9241ad8`, SHA-256 `59521a562ec766ddb6520e8958957299c4df64557c9781c82d3e4c74613e4a30` |
+| `build/XPV.exe` | 2,306,560 bytes, SHA-256 `276040ac88476d015dda7072451a6b9a390c8b9900cddfb8a7605049dca40f2b` |
+| `build/XPV.provenance` | SHA-256 `ba84b15b3d114a2c9e606bca6fd17395822a369ea0c16f1f556527ad7377cf41` |

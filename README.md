@@ -12,7 +12,7 @@ The window is WinUI 3. XPV needs the Windows App Runtime 2.7 and Microsoft's `Mi
 
 You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Animated GIF, PNG and WebP files play. Of a multipage file only the first page is shown.
 
-**F11** or **Alt+Enter** toggles fullscreen. **Esc** closes the settings or the gallery, leaves fullscreen, or closes the window. Launching without a file exits with 0. Network paths are rejected.
+**F11** or **Alt+Enter** toggles fullscreen. **Esc** closes the settings or the gallery, leaves fullscreen, or closes the window. Opening `XPV.exe` without a photo shows the gallery. Network paths are rejected.
 
 | Input | Action |
 | --- | --- |
@@ -29,7 +29,8 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 | `Ctrl+E`, `Ctrl+P` | Edit or print with the app Windows uses for it |
 | `Ctrl+I` | Show or hide the photo details |
 | `Ctrl+Shift+E` | Show in File Explorer |
-| `G` | Open or close the gallery of the folder |
+| `G` | Open or close the gallery |
+| `Ctrl` + wheel in the gallery | Larger or smaller photos |
 | `Ctrl+,` | Open or close the settings |
 | `Ctrl+0` | Fit |
 | `Ctrl+1` | 100% of the source pixels |
@@ -39,9 +40,9 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 
 Move the mouse, tap or press `Tab` and a dock appears at the bottom with small pictures of the folder, the photo's name and place, a zoom slider, the most used buttons, and the photo's format, dimensions, megapixels and file size. The wheel over the dock changes photos. The dock fades away after 2.5 seconds, and the title bar has no buttons of its own. Every command is also in the right-click menu.
 
-The four squares in the dock, `G` or **Gallery** in the right-click menu show all photos of the folder as a grid. Scroll it with the wheel, a finger or the keys; a click, `Enter` or `Space` opens a photo, and `Esc` goes back to the one that was open.
+Open `XPV.exe` itself, press `G`, or choose **Gallery** in the dock or the right-click menu to see many photos at once. The gallery shows whole photos in rows, each in its own shape; the two buttons at the top right switch between that and squares, and the slider beside them sets the size. A click, `Enter` or `Space` opens a photo. `Esc` goes back to the photo that was open, or closes XPV when it was opened without one.
 
-At the top of the gallery you choose what it shows: the folder of the photo, or one or all of your gallery folders with their subfolders. **Add folder** adds one. To take one out, choose it and then **Remove from gallery**; its files stay where they are. At first the list holds Windows' Pictures folder, which can be removed too.
+The pane on the left goes to the folder of the photo, to all photos, or to one of your gallery folders and the folders inside it. **Add folder** adds one. To take one out, choose it and press the minus beside its name; its files stay where they are. At first the list holds Windows' Pictures folder, which can be removed too. In a narrow window the pane shrinks to icons.
 
 **Photo details** (`Ctrl+I`) is a panel of cards: a chart of the photo's light and its five main colours, size and shape, the day it was taken on a calendar leaf, camera and exposure, rating and words, file, and place. A card is there only when the photo has something for it. Click a value, such as the file size, the date, a colour or the coordinates, to copy just that one; **Copy all** copies everything. **Edit details** turns the panel into a form with the fields File Explorer can edit, such as title, tags, rating, authors and date taken; **More details** adds lens, flash and others. It works in formats for which Windows can write them, among them JPEG, PNG and HEIC. XPV changes a copy and puts it in the photo's place only when that worked. The picture itself is not touched.
 
@@ -65,7 +66,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the fifty-six transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the fifty-seven transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -81,7 +82,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
-    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys') {
+    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
