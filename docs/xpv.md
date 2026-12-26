@@ -957,6 +957,9 @@ Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *.
 | `EXECUTED` | 239 of 243 JPEG XL files * open and match `djxl`; the other 4 use refused features. At half size 25 of 239 files, nearly all noise or hard gradients, differ from the mean of the full picture by more than 1 on average or 24 at most; photos by about 0.3. |
 | `EXECUTED` | Damaged files * without a crash: 98,531 JPEG XL and 28,918 more for its colours, about 172,000 lossless WebP, 100,000 PCX, 102,000 QOI, 7200 for colour profiles. |
 | `EXECUTED` | Light and dark theme and the accent colour on the dock, details, menu and settings *. The light theme was asked for by a test build, not by changing Windows. |
+| `EXECUTED` | The 48 transactions give the same graph again. `xpv-checks` exits 0 without an argument and with the four fixtures. |
+| `EXECUTED` | Settings page, both colour switches, menu, details and dock by mouse and keyboard; every window closes with exit 0. |
+| `MEASURED` | Holding an arrow key for 5 s in the four folders: longest stay of one photo 250 to 288 ms, of which about 260 is the pause before a key repeats. 110 to 200 MB of memory at the end. |
 | `MEASURED` | Converting a 2560 by 1600 picture * 5.5 to 6.7 ms. |
 | `MEASURED` | JPEG XL, 12 megapixels *: lossy to half size 147 ms, lossless 251 ms (effort 1) and 713 ms (effort 7). |
 | `MEASURED` | Opening times in the [table](../README.md#formats): medians of 3, started through File Explorer, read from the screen. |

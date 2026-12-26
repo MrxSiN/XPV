@@ -817,3 +817,27 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 3,914,738 bytes, root `5274c1091d8bb87286918e9a68f55f14b2eface2fecaafaa4ffbe87e0a27f1c5`, SHA-256 `422ddeb95b5dfd96cf767151458337a53659def7772a79747c62919a9e4f367b` |
 | `build/XPV.exe` | 1,402,880 bytes, SHA-256 `e18b933b1c76bb732428b401388e916b8d8a20d7ab61bd0c9049cd9818502d4b` |
 | `build/XPV.provenance` | SHA-256 `1da1914aa74addb11a819047f2ce568cf77fc919ce9a519b479edd230eb70834` |
+
+`transactions/xpv-winui-lossless.batch` opens lossless and transparent WebP files with XPV's own decoder and makes PCX and QOI faster. [Design](xpv.md#formats), [evidence](xpv.md#evidence-2026-12-26-colour-lossless-webp-jpeg-xl-and-opening-times)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 4,109,553 bytes, root `bcacf4fc2df5c4dc9b057cb403a2afbf73ca5d668b06c46bf62c7d642cd5d967`, SHA-256 `c2b0d16a3631f0f3603eebd53f5e2d4bfd1aa6dc0a5cf9ede49629b87488b072` |
+| `build/XPV.exe` | 1,469,952 bytes, SHA-256 `cb2bbbbb874a130ded592ddabb836be31b495427e624ae990aed8ff14bb39855` |
+| `build/XPV.provenance` | SHA-256 `6267006702ab498d6974c4c7614e59fb9cec108a74acb1dd93d14270c436f7b5` |
+
+`transactions/xpv-winui-colour.batch` converts photos to the colours of the screen, fits bright ones to it, and makes the dock, menu and settings follow the Windows theme and accent colour. The switch **Keep XPV ready** is now called **Preload XPV**. [Design](xpv.md#colour), [evidence](xpv.md#evidence-2026-12-26-colour-lossless-webp-jpeg-xl-and-opening-times)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 4,443,325 bytes, root `e69ed978d45641f24840da31862ac8335e69ffc523e172dd99ed7e9a601d6002`, SHA-256 `09c5a6f741115b2e8a6e21633af57b80853e9d75a870a69f45141ab9d31951a3` |
+| `build/XPV.exe` | 1,625,600 bytes, SHA-256 `c249d0739a4156b48af6359cecba5036820c9a1919b218dd5e1ce755166f54e7` |
+| `build/XPV.provenance` | SHA-256 `bc297142f460a7a4994be00596419e22c930080c851c1914c17bb519496b32f6` |
+
+`transactions/xpv-winui-jxl.batch` opens JPEG XL files with XPV's own decoder. [Design](xpv.md#jpeg-xl), [evidence](xpv.md#evidence-2026-12-26-colour-lossless-webp-jpeg-xl-and-opening-times)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 6,010,360 bytes, root `a164a09f02d2a2fdc39078a44354dfaac306530c27a14da6a72e05ea487f3fd4`, SHA-256 `d3cec6cd1ece2c540806d7eb35a00672e10ad3e569aacbf841c2002aac660a9c` |
+| `build/XPV.exe` | 1,954,304 bytes, SHA-256 `80ca1e676e0d36e34d95b864a16675f29de6599a921581dca99fced4339c8bf4` |
+| `build/XPV.provenance` | SHA-256 `2ea58b241a87f285b7745817117fe7c1fad3ddec345833df0bac225338331034` |
