@@ -40,8 +40,8 @@ Owner decisions that still apply:
 Possible next steps, each needing the owner's go-ahead:
 
 1. The items still marked `NOT RUN`, which need other hardware or a change of the owner's settings: a second monitor, a real touch screen or pen, a real scaling or theme change, sleep and sign-out, Narrator.
-2. Decoders of XPV's own for formats that still miss the time target. In Windows' codecs: WebP, AVIF and some raw files. In XPV's own: HEIC by 10 ms, PNG, JPEG 2000, PCX and BC7, and run-length TGA and QOI by 1 ms. JPEG XL does not open.
-3. The remaining directives: gallery, editing.
+2. Formats that still miss the time target: JPEG XL, JPEG 2000 and lossless WebP, PNG and QOI by 2 ms, and in Windows' codecs AVIF and some raw files. HDR output is not built.
+3. The remaining directives: gallery (asked for by the owner as a later step), editing.
 
 XAX issues [519](https://github.com/MrxSiN/XAX/issues/519) and [520](https://github.com/MrxSiN/XAX/issues/520) are open and still occur with release 0061. Until 520 is fixed, keep functions that run often to four machine parameters. XAX has no SIMD; issue [551](https://github.com/MrxSiN/XAX/issues/551) asks for it and blocks nothing.
 

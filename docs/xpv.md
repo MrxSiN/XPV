@@ -53,7 +53,7 @@ EXIF orientations 2–8 map to WIC transforms 8, 2, 16, 11, 1, 9 and 3. Other li
 `xpv-winui-raster` adds eight older or simpler formats. Each is recognised by its first bytes, never by its name, and is decoded to the same 32-bit bitmap:
 
 - Photoshop PSD and PSB: the merged picture that Photoshop stores beside the layers, plain or run-length, 1, 8 and 16 bits; gray, indexed, RGB, CMYK (without its profile) and duotone (as gray). Its transparency is ignored. Lab, multichannel, 32-bit and zip-compressed files are refused. A file saved without the compatibility option has a white merged picture.
-- Radiance HDR and PFM: values up to 1.0 are shown with the sRGB curve and brighter ones are clipped to white. There is no tone mapping. The rows of a PFM file are shared between threads like those of a raw TGA file. XYZE files and turned Radiance pictures are refused.
+- Radiance HDR and PFM: values up to 1.0 are shown with the sRGB curve and brighter ones are fitted to white by the [tone curve](#colour), or clipped when it is off. The rows of a PFM file are shared between threads like those of a raw TGA file. XYZE files and turned Radiance pictures are refused.
 - SGI, Sun raster and Amiga IFF (ILBM and PBM; palette, half-brite, HAM6, HAM8 and 24 bit), WBMP and XBM. WBMP has no signature, so its size must fit the file exactly.
 - The Amiga planes are turned into pixels eight at a time with a table that takes the place of `TONE`. The three tables for the sRGB curve are at `TONE` 860160, `TLIM` 868352 and `TEXP` 868864 in the decoder's view.
 
@@ -187,6 +187,29 @@ For a page, `native_page` gets the size of the box and gives the pixels in the s
 | `J_LESS`, `J_SX`, `J_SY` | 552, 560, 568 | JPEG 2000: resolutions left out, first column and row of the picture made |
 | `NPAIR` | 9216 | Two pixels for each pair of bits |
 
+`xpv-winui-lossless` adds lossless and transparent WebP pictures and makes PCX and QOI faster. Animated and turned WebP files still go to Windows.
+
+- WebP lossless: one thread reads the codes and up to `VL_CREW` others undo the transforms, one row each. The codes are read from a copy of the file with the bits of each 4 bytes reversed, through a table of `VL_ROOT` bits and a second one for longer codes. A lossy file with an alpha plane uses the same code for that plane.
+- PCX: a picture with at least 2 megapixels, on 4 or more processors, is cut into parts that are counted first, so each thread knows which rows its bytes make.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `VL_GMAX` | 4096 | Most groups of codes; libwebp writes at most 2600 |
+| `VL_ROOT`, `VL_CREW` | 8, 3 | Bits of the first code table; most threads for the transforms |
+| `VL_TAB` | 1342177280 | Code tables, at most 512 MB |
+| 8192–9120, `VL_LENS` | 12288 | Lossless WebP: state; code lengths |
+| `VL_PAL`, `VL_CACHE` | 24576, 28672 | 256 colours; 2048 recent colours |
+| `VL_DONEP`, `VL_DONEF` | 36864, 37376 | Progress of the last 64 rows: predicted, written |
+| `VL_GRP`, `VL_CL` | 40960, 303104 | Table addresses of the groups; table of the code lengths |
+| 1048576–1572864 | | A worker's rows |
+| `VL_RAW`, `VL_IN` | 268435456, 805306368 | The file, and its reversed copy |
+| `VL_PRD`, `VL_CRS`, `VL_META` | 2147483648, 2214592512, 2281701376 | Predictor, colour and group pictures |
+| `VL_PIX`, `VL_A` | 3221225472, 4294967296 | Pixels before the transforms; alpha plane |
+| `VL_P`, `VL_F` | 5368709120, 5385486336 | Rings of 64 rows: predicted, finished |
+| `Q_MOST`, `Q_EDGE` | 536870912, 65536 | PCX: largest file, and lines together, for the parts; bytes behind a part searched for its end |
+| 1400–1504, `Q_COUNT`, `Q_PAL` | 2048, 16384 | PCX: header fields; bytes made by each part; colours |
+| `QSEEN`, `QFROM`, `V_ALPHA` | 7168, 7240, 1544 | QOI: colours seen, start; WebP: alpha present |
+
 | Name | Value | Meaning |
 | --- | --- | --- |
 | `HEIC_FEW` | 2097152 | Most pixels of a picture with fewer than 4 tiles |
@@ -278,7 +301,7 @@ The switches contain `?`, which a Windows path cannot contain.
 
 A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
 
-The [settings page](#settings-page) has the switch **Keep XPV ready**, on by default. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
+The [settings page](#settings-page) has the switch **Preload XPV**, on by default. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
 
 Other programs of the same user can send a waiting spare one thing: `WM_COPYDATA` to its message-only window of class `STATIC` titled `XPVres`, with data type `0x31767058`, 8 to 3400 bytes that hold exactly one NUL-terminated UTF-16 path, and in `wParam` an event handle duplicated into the spare, which the spare signals and closes. It is taken only while the spare waits, and only for an existing local file in drive-letter form (no network path, no stream name); the file is then opened with the same checks and limits as one from the command line. A program can also end the spare through the named event, or keep one from starting by creating that event first. Before it sends a path, the launcher checks that the window belongs to a process running the same exe file as the same user.
 
@@ -383,6 +406,71 @@ The preview is replaced in one step when Windows' animation effects are off, the
 | `fade_ms` | 150 | Length of the fade |
 | `preview_seen_ms` | 100 | Least time since the preview could first be painted; the first paint comes some frames after that point |
 | `fade_margin_ms` | 100 | From the fade's end to dropping the picture underneath |
+
+### JPEG XL
+
+`transactions/xpv-winui-jxl.batch` adds XPV's own decoder, because Windows has none here. It reads bare codestreams and the box format, both kinds of coding (VarDCT and modular), JPEGs repacked without loss, transparency, turned pictures and 8 to 16 bits a channel. The first frame is shown.
+
+- Refused, so Windows gives its error: patches, splines, noise, upsampling, low-frequency frames, layers that are blended, floating point, more than 16 bits, CMYK.
+- The sections of a frame are shared between up to 16 threads. A page at half size or less gets a VarDCT picture without transparency made from the low frequencies alone, without the edge filter. That differs a little from the mean of the full picture; zooming shows the full one.
+- A picture stored in XYB comes out as sRGB, so colours outside sRGB are cut. For other files `jxl_colour` reads the profile or the colour numbers from the headers, and the [colour step](#colour) converts them.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `JX_MOST` | 268435456 | Largest file |
+| `JX_PIXELS` | 201326592 | Most pixels |
+| Sections, profile | 1048576, 4194304 | Most sections of a frame; largest colour profile, coded or not |
+| `JC_HEAD` | 16777216 | Bytes `jxl_colour` reads |
+| 8192–9999, 33000–65535 | | Decoder view: reader, header, frame, thread state. `JF_LOW` 8344 is 1 at half size |
+| `JX_CONST` | 65536–786432 | Constant tables, `JX_SRGB` 131072 among them; `JV_COS` 224000, `JX_LENS` 240000, `JU_ENC` 280000–280351 |
+| `JX_ARENA` | 1048576–268435455 | Code tables, trees, orders and weights |
+| `JX_FILE`, `JX_CS`, `JX_WIN` | 268435456, 536870912, 805306368 | File or section; codestream out of its boxes; a thread's LZ77 window |
+| `JX_PLANES`–`JX_PEND` | 1073741824–8589869056 | Planes |
+
+`jxl_colour(path, out)` fills 24 bytes: a copy of the profile on the process heap or 0, its length, and primaries * 65536 + transfer as in H.273.
+
+### Colour
+
+`transactions/xpv-winui-colour.batch` converts every picture from its own colours to those of the screen: the photo, its preview, the filmstrip, animation frames and the parts decoded when zoomed. It runs on the decode threads, in place, after scaling and before the upload.
+
+The colours of a file come from, in this order where more than one exists:
+
+| File | Source |
+| --- | --- |
+| JPEG | ICC profile in APP2, in up to 255 parts; EXIF "R03" is Adobe RGB |
+| PNG | cICP, iCCP, sRGB, then cHRM with gAMA |
+| TIFF, raw | Tag 34675 |
+| WebP, PSD, JPEG 2000 | ICCP; resource 1039; `colr` |
+| JPEG XL | The profile or numbers in its header, unless stored in XYB |
+| HEIC, AVIF | `colr`: a profile or the H.273 numbers |
+| Anything else | sRGB |
+
+The screen's colours are the profile of the monitor that holds the window. When Windows manages the colours of that screen itself (HDR or automatic colour management) XPV gives it sRGB. The profile is read on a thread of its own at start, and again when the display changes or the window moves to another monitor. When both sides are equal the pixels are not touched.
+
+Three ways were measured for a 1920 by 1440 picture: WIC's `IWICColorTransform` 37–43 ms, Windows Color System (`mscms`) 7–11 ms at best and 35–49 on one thread, and a kernel of XPV's own that takes 5.5–6.7 ms for 2560 by 1600. Direct2D's effect was not measured, because the picture would have to go to the graphics card and back. So XPV converts matrix profiles itself and leaves profiles with lookup tables to `mscms`.
+
+- Files with more than 8 bits a channel are converted from 16 bits when Windows' codec decodes them. XPV's own decoders hand over 8 bits. The bitmap on screen has 8 bits.
+- Transparent pixels are divided by their alpha, converted and multiplied again.
+- Values brighter than white are fitted to the screen (`tone`): unchanged up to 0.8 of white, then an extended Reinhard curve that reaches white at 16 times white. PQ takes 203 nits as white; HLG is shown as on a 1000-nit screen. Nothing is sent to the screen as HDR.
+- **Match colours to this screen** (`Colour`) and **Keep detail in bright highlights** (`ToneMap`) in the [settings](#settings-page) turn these off, at once for the open photo.
+
+Not converted: profiles in ICO, BMP and GIF files, CMYK profiles, and transparent pictures with a table profile. An OpenEXR file with floats or alpha is still cut off at white. A profile that is replaced in Windows' settings is used after a restart.
+
+| Limit | Value |
+| --- | --- |
+| Profile | 4 MiB, 1024 tags, curves of 65536 entries |
+| JPEG | 1024 segments |
+| PNG chunks, WebP chunks, TIFF entries, boxes, PSD resources | 512, 64, 512, 512, 1024 |
+| Display paths and modes | 64, 256 |
+| Threads | 16 |
+
+| Place | Content |
+| --- | --- |
+| State 2024 | The colour block, 4096 bytes: 0 on, 8 tone mapping, 16 screen, 24 thread, 32 window, 40 sRGB, 48 next, 64 known, 512 scratch |
+| Window property `XPVc` | The same block, on the message window |
+| Animation job 3984 | The converted frame |
+| Decoder view 7056, 7072 | Tone mapping switch and its name `XPVtone`, an environment variable of the process |
+| Message 45058 | The screen's profile is ready, or must be read again |
 
 ### Zoom and pan
 
@@ -498,9 +586,12 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | `WheelBrowses` | `REG_DWORD` | 1 makes the wheel change photos; with `Ctrl` it always zooms |
 | `SlideSeconds` | `REG_DWORD` | 1 to 3600, seconds per photo in the slideshow |
 | `KeepReady` | `REG_DWORD` | The [ready spare](#ready-spare) |
+| `Colour`, `ToneMap` | `REG_DWORD` | 0 shows a file's numbers as they are; 0 cuts bright values off at white. [Colour](#colour) |
 | `Menu` | `REG_SZ` | Order of the right-click menu, at most 99 letters |
 
 The menu is one text with a letter per command. `|` ends the top row, `/` begins the hidden commands and `-` is a line. `menu_put` drops unknown and repeated letters and more than five lines, and `menu_fill` adds commands that are missing, so any text gives a complete menu. On the page the lines are moved by dragging or with `Alt+Shift+Up` and `Down`, next to a preview.
+
+`transactions/xpv-winui-colour.batch` takes the colours of the dock, the details, the menu and the page from WinUI's theme resources, so they follow Windows' light or dark theme and its accent colour. The background behind the photo stays the one chosen on the page.
 
 The slider is logarithmic: 0 is the fitted size and 1000 is 800%. While `SLIDING` is set, a change made by the program is not taken for one by the user.
 
@@ -789,6 +880,8 @@ For `xpv-format-more-checks`:
 | 0, 1 | Pixels; files that must be refused |
 | 2, 3 | 6000 mutations; leaks |
 
+`tests/xpv-jxl-checks.batch` does the same for JPEG XL: 24 files in full size and 5 in the size of a box, 5 refused, 1200 damaged files. Its file is `xpv-jxl-check.tmp`. The expected pixels were compared with those of libjxl's `djxl`. Bits: as for HEIC.
+
 `tests/xpv-png-checks.batch` calls the PNG decoder directly, so that its files can be smaller than `PNG_LEAST`, with 16 accepted and 26 refused files. Its file is `xpv-png-check.tmp`.
 
 | Exit bit | Failure |
@@ -832,6 +925,17 @@ For `xpv-format-more-checks`:
 | 2, 3 | Zoom slider; its numbers |
 | 4 | Generated XAML too long or with an unbalanced `<` |
 
+`tests/xpv-colour-checks.batch` is rooted at `graph/XPV.xax` and converts made-up PNG, JPEG and TIFF headers with 64 bytes of pixels. Its file is `xpv-colour-check.tmp`.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0 | A picture without a profile changes on an sRGB screen |
+| 1, 2, 3 | Adobe RGB; Display P3 from a profile and from cICP |
+| 4 | One of nine damaged profiles is used |
+| 5, 6 | 16 bits a channel; floats |
+| 7 | Tone curve |
+| 8, 9 | sRGB and Adobe RGB on a P3 screen |
+
 `tests/xpv-animation-checks.batch` is rooted at `graph/XPV.xax`, writes a small APNG and GIF to `xpv-animation-check.tmp` and decodes every frame twice.
 
 | Exit bit | Failure |
@@ -840,6 +944,24 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, colour, lossless WebP, JPEG XL and opening times
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All seventeen check programs rooted at the graph exit 0. `xpv-colour-checks` and `xpv-jxl-checks` are new. |
+| `EXECUTED` | Colours on screen * against computed values for this panel, which is close to P3, not sRGB: JPEG, PNG, TIFF, WebP and AVIF in sRGB, Adobe RGB and P3 are within 2 of 255, a P3 JPEG within 6. A PQ ramp from 0 to 10000 nits is within 1 and neutral. |
+| `EXECUTED` | JPEG XL on screen: JPEGs in Adobe RGB and P3 repacked as JPEG XL, and a lossless P3 file, show the same colours as the originals. |
+| `EXECUTED` | 239 of 243 JPEG XL files * open and match `djxl`; the other 4 use refused features. At half size 25 of 239 files, nearly all noise or hard gradients, differ from the mean of the full picture by more than 1 on average or 24 at most; photos by about 0.3. |
+| `EXECUTED` | Damaged files * without a crash: 98,531 JPEG XL and 28,918 more for its colours, about 172,000 lossless WebP, 100,000 PCX, 102,000 QOI, 7200 for colour profiles. |
+| `EXECUTED` | Light and dark theme and the accent colour on the dock, details, menu and settings *. The light theme was asked for by a test build, not by changing Windows. |
+| `MEASURED` | Converting a 2560 by 1600 picture * 5.5 to 6.7 ms. |
+| `MEASURED` | JPEG XL, 12 megapixels *: lossy to half size 147 ms, lossless 251 ms (effort 1) and 713 ms (effort 7). |
+| `MEASURED` | Opening times in the [table](../README.md#formats): medians of 3, started through File Explorer, read from the screen. |
+| `MEASURED` | A program started from the development app opened XPV 100 ms later than File Explorer did, and in some ways of starting the photo stayed black for 4 to 6 seconds. A debugger showed the AMD graphics driver reading the registry while WinUI made its device. The build before this work does the same, and nothing of it shows when File Explorer starts XPV. That the development app's own registry layer is the cause is likely but not proven. |
+| `NOT RUN` | A second monitor, HDR switched on, a display change, 10-bit HEIC, CMYK and table profiles on screen, a gray profile in JPEG XL, a change of theme or accent while XPV runs. |
 
 ## Evidence, 2026-12-26, settings, menu, photo bar and fast scrolling
 
@@ -852,8 +974,8 @@ Same PC as below, compiler XAX `8c1773c3`, installed executable. The folders hol
 | `EXECUTED` | An earlier build ended with an access violation after the page was opened a few times. A debugger watch showed that a delegate's reference count overwrote the address of the state. Fixed by giving each delegate its own place. |
 | `EXECUTED` | Slider by dragging and at its end, **More**, the "Set as" submenu, **Rotate right** and **Settings** from the menu, wheel that changes photos, background after a start from the spare, icon in the title bar cold and from the spare. |
 | `MEASURED` | Holding an arrow key for 5 s, longest stay of one photo, before and after: Landscape 621 and 260 ms, its Triple Monitor folder 611 and 260–283, Portrait up to 867 and 259–341, its Triple Monitor folder not measured and 322. About 260 ms is the pause before a key repeats. |
-| `MEASURED` | First picture of a 12-megapixel JPEG before and after, 5 times each in turn: 273 and 277 ms without the spare, 237 and 241 with it. Both are far slower than in the tables below, so the PC was slowed by something else; the step itself adds nothing measurable. |
-| `NOT RUN` | Light theme, other DPI, screen reader on the new page, high contrast, memory of the page over a long time. |
+| `MEASURED` | First picture of a 12-megapixel JPEG before and after, 5 times each in turn: 273 and 277 ms without the spare, 237 and 241 with it. Both are far slower than when File Explorer starts XPV; see [opening times](#evidence-2026-12-26-colour-lossless-webp-jpeg-xl-and-opening-times). The step itself adds nothing measurable. |
+| `NOT RUN` | Other DPI, screen reader on the new page, high contrast, memory of the page over a long time. |
 
 ## Evidence, 2026-12-26, WebP, JPEG 2000 and row formats
 

@@ -6,7 +6,7 @@
     "spare": 100,
     "cold": 150
   },
-  "timing": "firstPictureMs is the median of 5 to 7 runs from launch to the picture on screen, on one 2560x1440 PC with warm file cache. All samples but the icons, HEIC and camera raw are the same noisy 12-megapixel picture. Camera raw was timed on 2026-12-25. Other sizes give other times.",
+  "timing": "firstPictureMs is the median of 3 to 9 runs from launch through File Explorer to the picture on screen, on one 2560x1440 PC with warm file cache. All samples but the icons, HEIC and camera raw are the same noisy 12-megapixel picture. Camera raw was timed on 2026-12-25. Other sizes give other times.",
   "optionalCodecPackages": {
     "AV1": "2.0.35",
     "HEIF": "1.2.70",
@@ -15,8 +15,8 @@
     "WebP": "1.2.47"
   },
   "general": [
-    "Embedded colour profiles are ignored.",
-    "Pictures are shown with 8 bits per channel; HDR is not supported.",
+    "Embedded colour profiles are converted to the screen's, but not those in ICO, BMP and GIF files and CMYK profiles.",
+    "Pictures are shown with 8 bits per channel; HDR is fitted to the screen's normal brightness.",
     "Only the first frame or page is shown.",
     "At most 536870912 pixels and 65535 pixels a side."
   ],
@@ -35,17 +35,17 @@
       "firstPictureMs": [
         {
           "sample": "baseline",
-          "spare": 81,
+          "spare": 76,
           "cold": 140,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "progressive",
-          "spare": 52,
-          "cold": 156,
+          "spare": 35,
+          "cold": 148,
           "meetsSpareTarget": true,
-          "meetsColdTarget": false
+          "meetsColdTarget": true
         }
       ]
     },
@@ -60,7 +60,7 @@
       "firstPictureMs": [
         {
           "spare": 102,
-          "cold": 157,
+          "cold": 164,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }
@@ -77,8 +77,8 @@
       "notes": "1, 8, 24 and 32 bit with alpha.",
       "firstPictureMs": [
         {
-          "spare": 76,
-          "cold": 141,
+          "spare": 72,
+          "cold": 140,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
@@ -94,10 +94,10 @@
       "notes": "Animation plays, up to 16 megapixels. Files that XPV does not split go to Windows.",
       "firstPictureMs": [
         {
-          "spare": 81,
-          "cold": 153,
+          "spare": 75,
+          "cold": 140,
           "meetsSpareTarget": true,
-          "meetsColdTarget": false
+          "meetsColdTarget": true
         }
       ]
     },
@@ -116,29 +116,29 @@
       "firstPictureMs": [
         {
           "sample": "uncompressed",
-          "spare": 65,
-          "cold": 141,
+          "spare": 57,
+          "cold": 140,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "LZW",
-          "spare": 93,
-          "cold": 149,
+          "spare": 88,
+          "cold": 144,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "Deflate",
-          "spare": 88,
+          "spare": 80,
           "cold": 147,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "BigTIFF",
-          "spare": 95,
-          "cold": 159,
+          "spare": 88,
+          "cold": 152,
           "meetsSpareTarget": true,
           "meetsColdTarget": false
         }
@@ -151,19 +151,19 @@
       ],
       "status": "supported",
       "decoder": "xpv",
-      "notes": "XPV decodes lossy pictures itself; Windows' codec opens lossless, transparent, animated and turned ones. Animation plays, up to 16 megapixels.",
+      "notes": "XPV decodes lossy, lossless and transparent pictures itself; Windows' codec opens animated and turned ones. Animation plays, up to 16 megapixels.",
       "firstPictureMs": [
         {
           "sample": "lossy",
-          "spare": 116,
-          "cold": 154,
-          "meetsSpareTarget": false,
-          "meetsColdTarget": false
+          "spare": 94,
+          "cold": 146,
+          "meetsSpareTarget": true,
+          "meetsColdTarget": true
         },
         {
           "sample": "lossless",
-          "spare": 378,
-          "cold": 393,
+          "spare": 251,
+          "cold": 250,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }
@@ -181,15 +181,15 @@
       "firstPictureMs": [
         {
           "sample": "ICO",
-          "spare": 37,
-          "cold": 142,
+          "spare": 29,
+          "cold": 121,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "CUR",
-          "spare": 35,
-          "cold": 140,
+          "spare": 31,
+          "cold": 121,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
@@ -205,10 +205,10 @@
       "notes": "Up to 201 megapixels. A file cut short is refused.",
       "firstPictureMs": [
         {
-          "spare": 117,
-          "cold": 152,
+          "spare": 102,
+          "cold": 140,
           "meetsSpareTarget": false,
-          "meetsColdTarget": false
+          "meetsColdTarget": true
         }
       ]
     },
@@ -223,15 +223,15 @@
       "firstPictureMs": [
         {
           "sample": "raw",
-          "spare": 68,
-          "cold": 155,
+          "spare": 62,
+          "cold": 145,
           "meetsSpareTarget": true,
-          "meetsColdTarget": false
+          "meetsColdTarget": true
         },
         {
           "sample": "run-length",
-          "spare": 78,
-          "cold": 145,
+          "spare": 74,
+          "cold": 134,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
@@ -247,9 +247,9 @@
       "notes": "1, 2, 4 and 8 bits, planes and 24 bit.",
       "firstPictureMs": [
         {
-          "spare": 134,
-          "cold": 149,
-          "meetsSpareTarget": false,
+          "spare": 78,
+          "cold": 146,
+          "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
       ]
@@ -268,9 +268,8 @@
       "notes": "P1 to P7, up to 16 bits a sample.",
       "firstPictureMs": [
         {
-          "sample": "PPM",
-          "spare": 67,
-          "cold": 149,
+          "spare": 64,
+          "cold": 140,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
@@ -288,17 +287,17 @@
       "firstPictureMs": [
         {
           "sample": "raw",
-          "spare": 96,
+          "spare": 90,
           "cold": 146,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "run-length",
-          "spare": 99,
-          "cold": 153,
+          "spare": 92,
+          "cold": 139,
           "meetsSpareTarget": true,
-          "meetsColdTarget": false
+          "meetsColdTarget": true
         }
       ]
     },
@@ -310,11 +309,11 @@
       ],
       "status": "partial",
       "decoder": "xpv",
-      "notes": "Brighter than white is clipped; no tone mapping. No XYZE or turned files.",
+      "notes": "Brighter than white is fitted to the screen. No XYZE or turned files.",
       "firstPictureMs": [
         {
-          "spare": 93,
-          "cold": 145,
+          "spare": 92,
+          "cold": 141,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
@@ -327,20 +326,20 @@
       ],
       "status": "partial",
       "decoder": "xpv",
-      "notes": "Uncompressed, RLE, ZIPS, ZIP, PIZ, PXR24, B44 and B44A; lines, tiles and the first part; colour, gray and alpha. No DWAA, DWAB, HTJ2K or Zstandard, no subsampled or deep data. The data window is shown. Brighter than white is clipped; no tone mapping.",
+      "notes": "Uncompressed, RLE, ZIPS, ZIP, PIZ, PXR24, B44 and B44A; lines, tiles and the first part; colour, gray and alpha. No DWAA, DWAB, HTJ2K or Zstandard, no subsampled or deep data. The data window is shown. Brighter than white is fitted to the screen, but cut off in float and transparent files.",
       "firstPictureMs": [
         {
           "sample": "ZIP",
-          "spare": 101,
-          "cold": 161,
-          "meetsSpareTarget": false,
+          "spare": 97,
+          "cold": 158,
+          "meetsSpareTarget": true,
           "meetsColdTarget": false
         },
         {
           "sample": "PIZ",
-          "spare": 101,
-          "cold": 164,
-          "meetsSpareTarget": false,
+          "spare": 96,
+          "cold": 152,
+          "meetsSpareTarget": true,
           "meetsColdTarget": false
         }
       ]
@@ -352,11 +351,11 @@
       ],
       "status": "supported",
       "decoder": "xpv",
-      "notes": "Brighter than white is clipped; no tone mapping.",
+      "notes": "Brighter than white is fitted to the screen.",
       "firstPictureMs": [
         {
-          "spare": 96,
-          "cold": 159,
+          "spare": 94,
+          "cold": 158,
           "meetsSpareTarget": true,
           "meetsColdTarget": false
         }
@@ -375,8 +374,8 @@
       "notes": "8 and 16 bits, plain and run-length. No colour maps.",
       "firstPictureMs": [
         {
-          "spare": 99,
-          "cold": 148,
+          "spare": 93,
+          "cold": 138,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
@@ -394,10 +393,10 @@
       "notes": "1, 8, 24 and 32 bits, plain and run-length.",
       "firstPictureMs": [
         {
-          "spare": 92,
-          "cold": 152,
+          "spare": 85,
+          "cold": 138,
           "meetsSpareTarget": true,
-          "meetsColdTarget": false
+          "meetsColdTarget": true
         }
       ]
     },
@@ -413,10 +412,10 @@
       "notes": "ILBM and PBM: palette, half-brite, HAM6, HAM8 and 24 bit. The mask is ignored.",
       "firstPictureMs": [
         {
-          "spare": 88,
-          "cold": 153,
+          "spare": 83,
+          "cold": 144,
           "meetsSpareTarget": true,
-          "meetsColdTarget": false
+          "meetsColdTarget": true
         }
       ]
     },
@@ -431,10 +430,10 @@
       "notes": "Black and white, type 0.",
       "firstPictureMs": [
         {
-          "spare": 68,
-          "cold": 148,
+          "spare": 79,
+          "cold": 158,
           "meetsSpareTarget": true,
-          "meetsColdTarget": true
+          "meetsColdTarget": false
         }
       ]
     },
@@ -448,8 +447,8 @@
       "notes": "Black and white.",
       "firstPictureMs": [
         {
-          "spare": 83,
-          "cold": 140,
+          "spare": 78,
+          "cold": 146,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
@@ -465,9 +464,8 @@
       "notes": "The largest PNG, JPEG 2000 or run-length entry. 1, 4 and 8 bit ones are skipped.",
       "firstPictureMs": [
         {
-          "sample": "PNG entry, 1 megapixel",
-          "spare": 50,
-          "cold": 138,
+          "spare": 48,
+          "cold": 127,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         }
@@ -484,22 +482,22 @@
       "firstPictureMs": [
         {
           "sample": "RGBA",
-          "spare": 82,
-          "cold": 144,
+          "spare": 63,
+          "cold": 146,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "BC1",
-          "spare": 82,
-          "cold": 150,
+          "spare": 59,
+          "cold": 140,
           "meetsSpareTarget": true,
           "meetsColdTarget": true
         },
         {
           "sample": "BC7",
-          "spare": 76,
-          "cold": 160,
+          "spare": 71,
+          "cold": 152,
           "meetsSpareTarget": true,
           "meetsColdTarget": false
         }
@@ -515,8 +513,8 @@
       "notes": "Transparency is lost. Windows' codec decodes a BT.601 file as BT.709, which shifts strong colours. Animation was not tested.",
       "firstPictureMs": [
         {
-          "spare": 175,
-          "cold": 188,
+          "spare": 180,
+          "cold": 202,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }
@@ -533,10 +531,10 @@
       "notes": "8-bit 4:2:0 still pictures, single or in a grid. 10-bit files, several slices for each tile, scaling lists, alpha and sequences go to Windows' optional HEVC codec.",
       "firstPictureMs": [
         {
-          "spare": 92,
-          "cold": 153,
+          "spare": 87,
+          "cold": 145,
           "meetsSpareTarget": true,
-          "meetsColdTarget": false
+          "meetsColdTarget": true
         }
       ]
     },
@@ -628,9 +626,25 @@
       "extensions": [
         "jxl"
       ],
-      "status": "unsupported",
-      "decoder": "windows-optional",
-      "notes": "The codec is registered but fails without Microsoft's extension. Not tested with it."
+      "status": "partial",
+      "decoder": "xpv",
+      "notes": "No patches, splines, noise, layers, upsampling, CMYK or floating point. 8 to 16 bits a channel. Up to 201 megapixels.",
+      "firstPictureMs": [
+        {
+          "sample": "lossless",
+          "spare": 728,
+          "cold": 880,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        },
+        {
+          "sample": "lossy",
+          "spare": 189,
+          "cold": 218,
+          "meetsSpareTarget": false,
+          "meetsColdTarget": false
+        }
+      ]
     },
     {
       "name": "JPEG 2000",
@@ -646,22 +660,22 @@
       "firstPictureMs": [
         {
           "sample": "lossless",
-          "spare": 220,
-          "cold": 265,
+          "spare": 207,
+          "cold": 292,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         },
         {
           "sample": "lossy",
-          "spare": 181,
-          "cold": 228,
+          "spare": 200,
+          "cold": 231,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         },
         {
           "sample": "lossy in tiles",
-          "spare": 176,
-          "cold": 206,
+          "spare": 156,
+          "cold": 213,
           "meetsSpareTarget": false,
           "meetsColdTarget": false
         }
