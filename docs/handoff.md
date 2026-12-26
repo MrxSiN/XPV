@@ -881,3 +881,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 6,566,224 bytes, root `9f3e2cb19a2602912807a7c6427093ca1144a897da5e1fac6f84c3cf352e8807`, SHA-256 `1afd9ce4b2ecacc6fd7435852bc9ae11cdc8123ec38159728d36e14638e6f77c` |
 | `build/XPV.exe` | 2,105,856 bytes, SHA-256 `c7eb42f313b64fe5a17772dd69a94ca728588818e82231d70a28d51cda556853` |
 | `build/XPV.provenance` | SHA-256 `1a88001d35591a8d0375616be8f4f00c7d37e7391f24bf7067aa7cac0115a4fe` |
+
+`transactions/xpv-winui-sheet.batch` turns the details card into the photo info panel with a chart of light and the photo's colours. [Design](xpv.md#details-and-places), [evidence](xpv.md#evidence-2026-12-26-photo-info-panel)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 6,712,573 bytes, root `62f582d7f890455f33a85ff661ec267a1edcc965102eef7e0401af78106f2884`, SHA-256 `971f2208151cced46af302125566f250dd0d8a2aa82018d5ab7b2dc78c1caccb` |
+| `build/XPV.exe` | 2,135,552 bytes, SHA-256 `4d7712f5562b03f0af9c7fe34c3b249520d5f33ff1015a50255e4ff69a41b7c7` |
+| `build/XPV.provenance` | SHA-256 `1579d4fe5e293468e5e55a5e5eb34f832d53205c6d1253a5e13b00f4619efde8` |

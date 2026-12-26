@@ -677,7 +677,11 @@ Each request has a number, and a list that is no longer wanted is dropped. When 
 
 `transactions/xpv-winui-copy.batch` makes the map follow the theme and each detail a button that copies it. OpenStreetMap has no dark pieces, so `map_dark` makes them: it adds 255 - brightest - darkest to the three colours of a pixel, which swaps light and dark and keeps the hue, and then fits them between 28 and 227. Both maps are in the card, one over the other, and WinUI's theme resources decide whether the dark one shows. A change of theme needs no new request.
 
-The worker ends a value with letter 10 (new line) or 11 (same line), and a label such as Taken with letter 9. `cells_xaml` makes a button for each value, at most `CELLS_MOST` (32). The values themselves are set as text and never read as XAML. `plain_letters` turns control letters into spaces, leaves out the invisible marks of direction that Windows puts into dates, and ends a value of more than 255 letters with an ellipsis. A click copies the value without its label. The folder is copied whole from the photo's path.
+`transactions/xpv-winui-sheet.batch` replaces the card's lines with a panel that scrolls. `info_worker` writes records: letter 10, a letter for the kind, the value. `cells_xaml` makes a card for each side of the photo from the kinds that are there, and each value is a button named `CELL_NAME` + kind - 64. The values themselves are set as text and never read as XAML. `plain_letters` turns control letters into spaces, leaves out the invisible marks of direction that Windows puts into dates, and ends a value of more than 255 letters with an ellipsis. A click copies the value without its label. `shape_of` names the shape (3:2, 16:9) when it is exact with numbers up to 21 or within a hundredth of a usual one.
+
+`look_worker` makes the photo's small picture once more, at most 320 pixels wide and high, on a thread of low priority. `look_count` counts its three colours and sorts the pixels into 4096 boxes of like colour; pixels more than half clear are left out. `look_draw` draws the chart, `look_colours` picks up to five colours: the box with the most pixels, vivid ones counting more, then without all boxes near it the next. It runs only while the panel is open, and only for the photo on screen. A picture without any pixels to count has no chart.
+
+The folder is copied whole from the photo's path.
 
 The dock hides the photo's name below 800 DIP, the slider below 940 and the zoom buttons below 570, so that no button is cut off.
 
@@ -761,7 +765,7 @@ All of it follows the Windows setting for animations.
 | --- | --- |
 | Single step to a new photo | Slides in 72 DIP from the side of travel, 220 ms. Not while a key is held |
 | Zoom by key, button or double click | 140 ms. Not for wheel, pinch or drag, which must follow the hand |
-| Dock, message, details card | Fade and rise 17 DIP, 160 and 200 ms |
+| Dock, message, photo info panel | Fade and rise 17 DIP, 160 and 200 ms |
 | Buttons | Background changes over 120 ms |
 
 ### Animation
@@ -1026,6 +1030,21 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, photo info panel
+
+Same PC as below, compiler XAX `8c1773c3`, on a build with the same bytes as the installed one or on one a few steps before it. Photos and places are made up.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0, with `xpv-settings-checks` extended by records, shapes, ages, colours and the chart. The 54 transactions give the same graph again. |
+| `EXECUTED` | All 31 values of one photo clicked one after another and compared with the clipboard, five colours among them; **Copy all**; the close button. |
+| `EXECUTED` | Dark, light and dark again with the panel and map open. The wheel scrolls the panel and does not change the photo. A window of 760 by 620 pixels. |
+| `EXECUTED` | JPEG, BMP, GIF, PNG, WebP, a PNG that is clear all over and a broken JPEG. |
+| `MEASURED` | Private memory with the panel open: 100 MB at first, 113 after 80 changes of photo, 115 after 160. |
+| `NOT RUN` | **Show in folder** from the panel (the menu's command, tested before), high contrast themes, touch, pen, Narrator itself. |
+
+An earlier test build wrote a copied colour past the end of the window's memory and ended with code 0xC0000374. The installed one does not, and ends with 0. Another replaced the settings page's `row_xaml` by a new function of the same name; `xpv-settings-checks` found it, and the installed build opens the settings and the gallery.
 
 ## Evidence, 2026-12-26, dark map and copying one detail
 
