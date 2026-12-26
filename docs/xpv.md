@@ -539,9 +539,9 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 
 **Copy** puts the file and the picture on the clipboard. A worker decodes the whole photo with the full-detail decoder, upright and with any turn, as a bottom-up `CF_DIB`. Above `COPY_MOST` pixels, or when that decode fails, only the file is copied.
 
-**Photo details** (`transactions/xpv-winui-details.batch`) shows a card at the top right until it is chosen again. A worker reads the folder, size, dates, camera, lens and exposure from the Windows property system; a line without a value is left out.
+**Photo details** (`transactions/xpv-winui-details.batch`) shows a card at the top right until it is chosen again. A worker reads the folder, size, dates, camera, lens and exposure from the Windows property system; a line without a value is left out. Since `xpv-winui-library` it also shows title, tags, author, comment, rating and place, and has buttons; see [Details and places](#details-and-places).
 
-**Rename** uses Windows' save dialog, limited to the photo's folder. `good_name` refuses names Windows cannot use. An existing file is never replaced, and the photo keeps its place in the list. The save dialog is used because a WinUI `TextBox` ended the program in tests, also with its own template. The likely reason, not proven, is that XPV starts without application resources.
+**Rename** uses Windows' save dialog, limited to the photo's folder. `good_name` refuses names Windows cannot use. An existing file is never replaced, and the photo keeps its place in the list. The save dialog was chosen because a WinUI `TextBox` ended the program in tests, when XPV had no application resources. Since `resources` adds them, text boxes work, and [Edit details](#details-and-places) uses them.
 
 **Set as lock screen** calls `LockScreen.SetImageFileAsync` on a worker and asks up to 3000 times, 10 ms apart, whether each of its two steps is done.
 
@@ -592,6 +592,8 @@ Commands that may open a window of Windows (all but browsing, zoom, copying, tur
 | `KeepReady` | `REG_DWORD` | The [ready spare](#ready-spare) |
 | `Colour`, `ToneMap` | `REG_DWORD` | 0 shows a file's numbers as they are; 0 cuts bright values off at white. [Colour](#colour) |
 | `Menu` | `REG_SZ` | Order of the right-click menu, at most 99 letters |
+| `Bar` | `REG_SZ` | Order of the photo bar, the same way |
+| `Folders` | `REG_SZ` | Gallery folders with a vertical bar between them; without the value it is Windows' Pictures folder |
 
 The menu is one text with a letter per command. `|` ends the top row, `/` begins the hidden commands and `-` is a line. `menu_put` drops unknown and repeated letters and more than five lines, and `menu_fill` adds commands that are missing, so any text gives a complete menu. On the page the lines are moved by dragging or with `Alt+Shift+Up` and `Down`, next to a preview.
 
@@ -610,6 +612,15 @@ The slider is logarithmic: 0 is the fitted size and 1000 is 800%. While `SLIDING
 | 136, 160 | Click handler, count for delegates |
 | 512, 1024, 1088 | Menu letters, 8 bytes each, at most 48; registry key; value name |
 | 1152, 1160, 2048 | Value, its size, text |
+| 400, 408, 416, 456 | Tiny pictures, next one of the folder to make, its start, last filmstrip number |
+| 424, 432 | Which list the page edits; the photo bar has to be made again |
+| 464–504 | Gallery folders, number of the last request, view wanted, view listed, view to go back to, photo not in the list |
+| 896, 912, 920, 928, 944 | Delegate and choice of a gallery folder; details shown; details being edited; delegate of that page |
+| 4096 | The photo bar's list, laid out like the menu's from the start of the block |
+
+#### Photo bar order
+
+`transactions/xpv-winui-library.batch` lets the page edit the photo bar with the same list, keys and preview as the menu. The bar's text also knows `P`, `N`, `A`, `B` and `M` for previous, next, name, zoom and **More**; submenus are not offered. When the page closes with a changed bar, `bar_away` drops the dock and the usual start path makes a new one. `bar_fit` hides the slider, the name, the zoom buttons and then the last buttons as the window gets narrower.
 
 ### Gallery
 
@@ -633,6 +644,36 @@ Small pictures come from the filmstrip's cache and threads. While the gallery is
 | 256, 272 | Counts of the two delegates |
 
 The gallery has no selection of several photos and no delete.
+
+#### Fast scrolling
+
+Tiles used to stay blank until a sharp small picture was made. `transactions/xpv-winui-library.batch` adds a table of tiny pictures, `TINY_SIDE` pixels at most in 5-6-5 bits, which outlive the sharp ones. A tile shows the tiny picture at once and the sharp one when it is there. After the tiles on screen and the rows around them, `gather_far` makes tiny pictures of the whole folder, nearest first. For a tiny picture `inner_thumb` takes the thumbnail inside a camera's JPEG if there is one, turned and without its black bars, and otherwise the file is decoded small.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `TINY_PLACES` | 8192 | Places in the table, 8 KB each, committed on first use; photo number modulo this |
+| `FAR_MOST` | 4000 | Photos before and after the shown one that get a tiny picture |
+| `INNER_MOST` | 1024 | Largest side of a built-in thumbnail |
+
+#### Gallery folders
+
+A view is the photo's folder, all gallery folders, or one of them. `tree_lister` walks folders and subfolders on a thread. It leaves out hidden and system entries and does not follow junctions or symbolic links. Its list holds whole paths and has `\\?\` as its folder, so everything that joins folder and name works with it. The same limits hold as for a folder (131,072 photos); a path has at most 1690 characters, and `ROADS_END` bounds the folder names to 64 MB. A photo within two gallery folders is listed once.
+
+Each request has a number, and a list that is no longer wanted is dropped. When a list replaces another, `thumbs_away` empties both picture caches first, because they are kept by the address of the name. Closing the gallery without choosing a photo brings back the list from which the open photo came. The folder picker is Windows' own; paths on the network are refused. At most `FOLDERS_MOST` (16) folders fit. A file that is only in the cloud gets its small picture from Windows and is not downloaded.
+
+### Details and places
+
+**Edit details** reads the fields on a worker with the file's own property handler, and opens the page only when Windows can open them for change. `save_worker` copies the photo beside itself, changes only the fields that differ, and swaps the files with `ReplaceFileW`. If any step fails the copy is deleted and the photo stays as it was; a message says why. Dates are written as year-month-day and hours:minutes[:seconds] in local time, in every language of Windows.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `LETTERS_MOST` | 8000 | Letters in one field; a photo with more is not edited |
+| `MAP_W`, `MAP_H` | 426, 240 | Pixels of the map, shown as 284 by 160 |
+| `ZOOM` | 15 | OpenStreetMap's zoom level |
+
+`read_place` takes degrees, minutes and seconds as fractions of whole numbers and refuses a zero denominator, more than 90 or 180 degrees, and 0, 0. `far_north` is the Mercator projection in whole numbers with 30 bits after the point, within 0.4 pixels up to 85 degrees.
+
+**Show map** is the only thing in XPV that goes online by itself, and only after the click. `map_worker` asks `tile.openstreetmap.org` for the two to six pieces around the place through `MSXML2.XMLHTTP.6.0`, which keeps them in Windows' internet cache as their server allows. The request holds the piece's numbers and the `User-Agent` `photo-viewer/1.0`, not the photo or its name. A piece must be answered with 200, begin like a PNG and be 256 by 256 pixels before its pixels are read. **Open in browser** gives the place to the standard browser.
 
 The dock hides the photo's name below 800 DIP, the slider below 940 and the zoom buttons below 570, so that no button is cut off.
 
@@ -958,6 +999,7 @@ For `xpv-format-more-checks`:
 | 4 | Generated XAML too long or with an unbalanced `<` |
 | 5 | A tile too narrow, a row too wide or too many tiles on screen, for windows up to 8000 by 5000 |
 | 6 | The list of the gallery: a number, its place, its end, its interfaces or its count of references |
+| 7 | Place on the map, coordinates, map addresses, dates, list of gallery folders, names in XAML, line ends, the bar's default list or a tiny picture |
 
 `tests/xpv-colour-checks.batch` is rooted at `graph/XPV.xax` and converts made-up PNG, JPEG and TIFF headers with 64 bytes of pixels. Its file is `xpv-colour-check.tmp`.
 
@@ -980,6 +1022,22 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, smooth gallery, gallery folders, photo bar, details and map
+
+Same PC as below, compiler XAX `8c1773c3`. The live tests ran on a build with the same bytes as the installed one, or on one a few steps before it. All photos and places are made up. Test folders: 5000 12-megapixel JPEGs with a built-in thumbnail and 5000 without.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0, with `xpv-settings-checks` extended. The 51 transactions give the same graph again. |
+| `MEASURED` | Share of the gallery that is blank while it moves, recorded at 72 to 82 frames a second. Before: 67 to 71 % while flicking, 99 % with `Page Down` held, 29 % on the way back. After, with built-in thumbnails and the folder filled: 3 % in all three, which is the space between tiles. With recording started right after opening: 6 to 8 % on average, up to 92 % in the first moments. |
+| `MEASURED` | Filling 5000 photos: about 2.2 s with built-in thumbnails and 17 s without. 184 to 227 MB. Photos without one can be blank until then. |
+| `MEASURED` | Opening a photo, medians of 8 through File Explorer, before and after: small BMP 146 and 146 ms cold, 51 and 52 from the spare; 12-megapixel JPEG 145 and 140, 80 and 81. |
+| `EXECUTED` | Photo bar: moved by keys, saved, made again after the settings close with its filmstrip filled, buttons work, restored, 560 pixels wide. |
+| `EXECUTED` | Gallery folders: Pictures there at first and removed, a folder added with Windows' picker, the same folder not added twice, all and single views, a subfolder, an empty folder, a name with `&`, `Esc` back to the photo's folder, a photo opened from all folders, delete, undo and rename there. |
+| `EXECUTED` | Details: seven fields changed, cleared and read back by another program; JPEG pixels the same; PNG and HEIC titles saved. A wrong date is explained on the page. A write-protected JPEG and a BMP are refused and stay as they were. Selected text, **Copy all** and a photo without a place. |
+| `EXECUTED` | Map of two known places, north-east and south-west: the marker is on them. At 89.5 degrees north the message appears. Dark and light theme, changed in Windows and put back. |
+| `NOT RUN` | **Open in browser** (its address is checked by the check program); a PC without internet; files that are only in the cloud; touch, pen and a screen reader. |
 
 ## Evidence, 2026-12-26, gallery, 10-bit HEIC and changes of theme
 

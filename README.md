@@ -1,6 +1,6 @@
 # XPV
 
-XPV (X Photo Viewer) is a Windows 11 x64 viewer for a single local photo. Its application code is an XAX semantic graph compiled directly to a PE executable. Image decoding uses the codecs installed with Windows (WIC); QOI files are decoded by XPV itself. It browses the folder of the photo. There is no gallery or editing.
+XPV (X Photo Viewer) is a Windows 11 x64 viewer for a single local photo. Its application code is an XAX semantic graph compiled directly to a PE executable. Image decoding uses the codecs installed with Windows (WIC); QOI files are decoded by XPV itself. It browses the folder of the photo, shows a gallery of folders you choose, and edits the details stored in a photo. It does not edit pictures.
 
 The window is WinUI 3. XPV needs the Windows App Runtime 2.7 and Microsoft's `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64, from the NuGet package `Microsoft.WindowsAppSDK.Foundation`) beside `XPV.exe`. The DLL is not in this repository.
 
@@ -41,7 +41,13 @@ Move the mouse, tap or press `Tab` and a dock appears at the bottom with small p
 
 The four squares in the dock, `G` or **Gallery** in the right-click menu show all photos of the folder as a grid. Scroll it with the wheel, a finger or the keys; a click, `Enter` or `Space` opens a photo, and `Esc` goes back to the one that was open.
 
-The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the order of the right-click menu, colour matching, and whether XPV stays loaded. The bar, the menu, the gallery and the settings follow Windows' light or dark theme and accent colour.
+At the top of the gallery you choose what it shows: the folder of the photo, or one or all of your gallery folders with their subfolders. **Add folder** adds one. To take one out, choose it and then **Remove from gallery**; its files stay where they are. At first the list holds Windows' Pictures folder, which can be removed too.
+
+**Photo details** (`Ctrl+I`) shows what the photo says about itself. Its text can be selected and copied, and **Copy all** copies the whole of it. **Edit details** changes the title, tags, rating, comment, author, copyright and date taken, in formats for which Windows can write them, among them JPEG, PNG and HEIC. XPV changes a copy and puts it in the photo's place only when that worked. The picture itself is not touched.
+
+When a photo knows its place, the details show the coordinates, **Show map** and **Open in browser**. XPV goes online only for these buttons and only when you press them: the map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright), whose server then learns the place of the photo and your internet address.
+
+The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the order of the right-click menu and of the photo bar, colour matching, and whether XPV stays loaded. The bar, the menu, the gallery and the settings follow Windows' light or dark theme and accent colour.
 
 Photos follow File Explorer's name order. Hidden files are left out. On a drive without a Recycle Bin, such as a network drive, Windows asks before it deletes.
 
@@ -55,7 +61,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the fifty transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the fifty-one transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -70,7 +76,8 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation', 'xpv-winui-sharp', 'xpv-winui-bigtiff',
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
-    'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif') {
+    'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
+    'xpv-winui-library') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

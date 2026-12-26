@@ -857,3 +857,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 6,128,701 bytes, root `e90878092c31c2449efe8660ed3999d778e5a1800695a78557a6753d2e84ce60`, SHA-256 `42caa894007daa371582e0a7215544a2d76fbb1e466d0888c3876af7ac1bddd6` |
 | `build/XPV.exe` | 1,983,488 bytes, SHA-256 `6c6ff87a64c25ba24f03edace909d1b6157ffb7d65a98a659b7f6df73f8add8c` |
 | `build/XPV.provenance` | SHA-256 `130030f08cf8d2630d59236e1fd091194d74909558cdc3d04cbcbc34ba04ec0c` |
+
+`transactions/xpv-winui-library.batch` keeps the gallery filled while it scrolls fast, and adds gallery folders, the order of the photo bar, editing and copying of photo details, and a map. [Design](xpv.md#details-and-places), [evidence](xpv.md#evidence-2026-12-26-smooth-gallery-gallery-folders-photo-bar-details-and-map)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 6,520,078 bytes, root `8d0b471f7a5cd11c8ef378cd9de4cab3169dbd9a0acd17d3ec2dca3f03147dd7`, SHA-256 `8688d69daa4cd176fd84c06d7c09e0dcdc945b4d69b64d8c696265053b78bea9` |
+| `build/XPV.exe` | 2,084,864 bytes, SHA-256 `62d3ae246f49be19b6af0b314f9eaeee4a88e53afc35466e462651cffb39015e` |
+| `build/XPV.provenance` | SHA-256 `6ddf842a196866f90e662ff7e131ddf7adc32bdf8e174210c4771731835967fd` |
