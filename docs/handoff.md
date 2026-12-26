@@ -849,3 +849,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 6,115,649 bytes, root `c5e924f2a97cc7a58574a9510aa72c37904d9ee6b638ad7a10a9e3606fbb32f7`, SHA-256 `ba7ec5f6b6a253746ee43f63857be119aada8ab36421b12512a70d8fef152417` |
 | `build/XPV.exe` | 1,976,832 bytes, SHA-256 `9ae9c990fcaf934aedf32424d58c112b4fda350e28b603b2d9fe8697a967d4fd` |
 | `build/XPV.provenance` | SHA-256 `b595744c9112f3ec8f1dad0ab94a245588d0b7a1402c2d9420d1236aa6b45f16` |
+
+`transactions/xpv-winui-heif.batch` shows HEIC and AVIF files that Windows' codec opens in their right colours, among them 10-bit, PQ and HLG ones. [Design](xpv.md#colour), [evidence](xpv.md#evidence-2026-12-26-gallery-10-bit-heic-and-changes-of-theme)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 6,128,701 bytes, root `e90878092c31c2449efe8660ed3999d778e5a1800695a78557a6753d2e84ce60`, SHA-256 `42caa894007daa371582e0a7215544a2d76fbb1e466d0888c3876af7ac1bddd6` |
+| `build/XPV.exe` | 1,983,488 bytes, SHA-256 `6c6ff87a64c25ba24f03edace909d1b6157ffb7d65a98a659b7f6df73f8add8c` |
+| `build/XPV.provenance` | SHA-256 `130030f08cf8d2630d59236e1fd091194d74909558cdc3d04cbcbc34ba04ec0c` |

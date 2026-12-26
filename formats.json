@@ -510,7 +510,7 @@
       ],
       "status": "partial",
       "decoder": "windows-optional",
-      "notes": "Transparency is lost. Windows' codec decodes a BT.601 file as BT.709, which shifts strong colours. Animation was not tested.",
+      "notes": "Transparency is lost. 10-bit files stored as RGB (matrix 0) have wrong colours in Windows' codec. Animation was not tested.",
       "firstPictureMs": [
         {
           "spare": 180,
@@ -528,7 +528,7 @@
       ],
       "status": "partial",
       "decoder": "xpv",
-      "notes": "8-bit 4:2:0 still pictures, single or in a grid. 10-bit files, several slices for each tile, scaling lists, alpha and sequences go to Windows' optional HEVC codec.",
+      "notes": "8-bit 4:2:0 still pictures, single or in a grid. 10-bit files, several slices for each tile, scaling lists, alpha and sequences go to Windows' optional HEVC codec. A 12-megapixel 10-bit file takes about 0.43 s there, and 1.1 s with a PQ curve. 12-bit files do not open.",
       "firstPictureMs": [
         {
           "spare": 87,

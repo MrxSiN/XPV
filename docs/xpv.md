@@ -452,6 +452,8 @@ Three ways were measured for a 1920 by 1440 picture: WIC's `IWICColorTransform` 
 - Files with more than 8 bits a channel are converted from 16 bits when Windows' codec decodes them. XPV's own decoders hand over 8 bits. The bitmap on screen has 8 bits.
 - Transparent pixels are divided by their alpha, converted and multiplied again.
 - Values brighter than white are fitted to the screen (`tone`): unchanged up to 0.8 of white, then an extended Reinhard curve that reaches white at 16 times white. PQ takes 203 nits as white; HLG is shown as on a 1000-nit screen. Nothing is sent to the screen as HDR.
+- `transactions/xpv-winui-heif.batch`: Windows' HEIC and AVIF codec converts a file with H.273 numbers to sRGB itself, cuts off what lies outside, and still names the file's own numbers, so XPV converted twice. `h_stream` now gives the codec a copy of the file in memory whose numbers say sRGB (at most `RETOLD_MOST`), and the codec leaves the values alone. The matrix stays as it is. An 8-bit AVIF with a BT.601 matrix gets primaries 6 instead of 1, because the codec otherwise decodes it as BT.709.
+- PQ keeps its curve and changes only its primaries: the codec then gives linear floats per channel, where 1.0 is 80 nits (`c_halves`). `c_float` decodes such a file a second time, because the first decode ends in 8 bits cut off at 80 nits.
 - **Match colours to this screen** (`Colour`) and **Keep detail in bright highlights** (`ToneMap`) in the [settings](#settings-page) turn these off, at once for the open photo.
 
 Not converted: profiles in ICO, BMP and GIF files, CMYK profiles, and transparent pictures with a table profile. An OpenEXR file with floats or alpha is still cut off at white. A profile that is replaced in Windows' settings is used after a restart.
@@ -463,9 +465,11 @@ Not converted: profiles in ICO, BMP and GIF files, CMYK profiles, and transparen
 | PNG chunks, WebP chunks, TIFF entries, boxes, PSD resources | 512, 64, 512, 512, 1024 |
 | Display paths and modes | 64, 256 |
 | Threads | 16 |
+| `RETOLD_MOST` | 512 MB, the largest HEIC or AVIF file copied |
 
 | Place | Content |
 | --- | --- |
+| Colour source 2048, 2056 | H.273 numbers: transfer, matrix from bit 16, primaries from bit 32; their place in the file |
 | State 2024 | The colour block, 4096 bytes: 0 on, 8 tone mapping, 16 screen, 24 thread, 32 window, 40 sRGB, 48 next, 64 known, 512 scratch |
 | Window property `XPVc` | The same block, on the message window |
 | Animation job 3984 | The converted frame |
@@ -965,6 +969,8 @@ For `xpv-format-more-checks`:
 | 5, 6 | 16 bits a channel; floats |
 | 7 | Tone curve |
 | 8, 9 | sRGB and Adobe RGB on a P3 screen |
+| 11 | The numbers in the copy of a HEIC or AVIF file, or a changed byte beside them |
+| 12 | Floats of a PQ file |
 
 `tests/xpv-animation-checks.batch` is rooted at `graph/XPV.xax`, writes a small APNG and GIF to `xpv-animation-check.tmp` and decodes every frame twice.
 
@@ -981,12 +987,18 @@ Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *.
 
 | Status | Result |
 | --- | --- |
-| `EXECUTED` | The seventeen check programs rooted at the graph exit 0. `xpv-settings-checks` is extended for the gallery. The 49 transactions give the same graph again. |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0. `xpv-settings-checks` is extended for the gallery and `xpv-colour-checks` for HEIC and AVIF. The 50 transactions give the same graph again. |
+| `EXECUTED` | Ten HEIC files made with x265 (10 bits in 4:2:0, 4:2:2 and 4:4:4; 8 bits in 4:4:4; sRGB, BT.709, P3 by numbers and by profile, PQ, HLG; full and limited range) on screen against 16-bit PNGs of the same colours: within 6 of 255, 11 for 8 bits, away from the edges between colours. PQ is within 3. Before, a PQ gray of 180 came out as 252 and an HLG gray of 136 as 75, and P3 was off by up to 23. Zoomed parts and copied pictures agree too. |
+| `EXECUTED` | Seven AVIF files in 8 and 10 bits, sRGB, P3, PQ and HLG, the same way: within 9. Two 10-bit files stored as RGB are wrong, because Windows' codec mixes up their channels with or without XPV. |
+| `EXECUTED` | Theme and accent changed in Windows while XPV was open, with the dock, the gallery and the settings page showing, and while a spare was waiting: all of them and the title bar follow at once. The owner allowed it, and the old values were put back. |
+| `EXECUTED` | A test build that is told the screen is in HDR mode * gives sRGB values: within 2 of the computed ones for sRGB and P3; within 3 for PQ, 8 in one of eight colours. |
+| `MEASURED` | 12-megapixel 10-bit HEIC, medians of 3, before and after: P3 504 and 456 ms cold, 445 and 428 from the spare. PQ 1178 and 1101 after; before it had the wrong colours. 8-bit HEIC and AVIF have not changed. |
+| `BLOCKED` | HDR switched on: Windows reports that this screen does not support it. |
 | `EXECUTED` | The gallery opens from the dock, the menu and `G`, in a window and in full screen, and closes with `Esc`, `G` and the back button. A click, `Enter` and `Space` open the right photo. All 41 files get a picture. Dark, and light with a test build *. Every window closed with exit 0. |
 | `EXECUTED` | Widths of 480, 600, 700, 820, 960 and 1200 pixels: columns laid out again, no dock button cut off. |
 | `MEASURED` | 6000 photos: opens in 88 to 107 ms. After 400 wheel steps 152 to 157 MB, highest 215; after opening and closing it 25 times 152 to 155 MB, 837 to 840 handles. No processor time at rest. |
 | `MEASURED` | Opening a photo, medians of 5 through File Explorer, before and after this step: small BMP 145 and 145 ms cold, 53 and 52 from the spare; 12-megapixel JPEG 145 and 145, 81 and 81. |
-| `NOT RUN` | Touch and pen, because this PC has none; a second monitor; a screen reader. |
+| `NOT RUN` | Touch and pen, because this PC has none; a second monitor; a screen reader; HEIC files straight from a camera. |
 
 ## Evidence, 2026-12-26, colour, lossless WebP, JPEG XL and opening times
 

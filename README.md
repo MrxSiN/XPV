@@ -55,7 +55,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the forty-nine transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the fifty transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -70,7 +70,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation', 'xpv-winui-sharp', 'xpv-winui-bigtiff',
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
-    'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery') {
+    'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
@@ -113,8 +113,8 @@ XPV opens JPEG, PNG, BMP, GIF, TIFF, WebP, ICO, CUR, QOI, TGA, PCX, PNM, ICNS, D
 | XBM | ✓ | ✓ 78 ms | ✓ 146 ms | Black and white |
 | ICNS | partly | ✓ 48 ms | ✓ 127 ms | Largest PNG, JPEG 2000 or run-length entry |
 | DDS | partly | ✓ RGBA 63 ms, ✓ BC1 59 ms, ✓ BC7 71 ms | ✓ RGBA 146 ms, ✓ BC1 140 ms, ✗ BC7 152 ms | No BC6H, signed or floating-point formats |
-| AVIF | partly | ✗ 180 ms | ✗ 202 ms | Needs Windows' AV1 codec. No transparency, strong colours can shift |
-| HEIC | partly | ✓ 87 ms | ✓ 145 ms | 10-bit and unusual files need Windows' HEVC codec |
+| AVIF | partly | ✗ 180 ms | ✗ 202 ms | Needs Windows' AV1 codec. No transparency |
+| HEIC | partly | ✓ 87 ms | ✓ 145 ms | 10-bit and unusual files need Windows' HEVC codec and take 0.4 to 1.2 s |
 | Camera raw with a large JPEG inside | ✓ | ✓ NEF 83 and 94 ms, ✓ RAF 97 ms, ✓ ORF 95 ms, ✗ CR3 103 ms, ✗ PEF and DNG 116 ms, ✗ CR2 127 ms | ✓ 132 to 140 ms | Shows the camera's own JPEG |
 | Other camera raw | partly | ✗ 578 ms | ✗ 589 ms | Needs Windows' raw codec. The first ARW and RW2 samples and one RAF are of this kind. A Leica M8 and a DJI DNG show only a small picture |
 | JPEG 2000 | partly | ✗ lossless 207 ms, ✗ lossy 200 ms, ✗ lossy in tiles 156 ms | ✗ lossless 292 ms, ✗ lossy 231 ms, ✗ lossy in tiles 213 ms | No high-throughput (HTJ2K) files, regions of interest or more than 4 components |
