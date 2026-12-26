@@ -873,3 +873,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 6,518,141 bytes, root `1013124b3c52114f3b775c4a16a0f1996c91117931c224536fdb4434632696b8`, SHA-256 `aa778e244c337fb7bb87019dea6a696cba8f2834d765d23474fe52254159c146` |
 | `build/XPV.exe` | 2,084,352 bytes, SHA-256 `4781ead4623aa203f3a0cdcd08467c80d79a735eb485805483f0b70121983b0a` |
 | `build/XPV.provenance` | SHA-256 `54666b14509f70b8a6f896d66708d791b38ee486a4cc4450a78502b8d50a95e3` |
+
+`transactions/xpv-winui-copy.batch` makes the small map follow the theme and lets each photo detail be copied alone. [Design](xpv.md#details-and-places), [evidence](xpv.md#evidence-2026-12-26-dark-map-and-copying-one-detail)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 6,566,224 bytes, root `9f3e2cb19a2602912807a7c6427093ca1144a897da5e1fac6f84c3cf352e8807`, SHA-256 `1afd9ce4b2ecacc6fd7435852bc9ae11cdc8123ec38159728d36e14638e6f77c` |
+| `build/XPV.exe` | 2,105,856 bytes, SHA-256 `c7eb42f313b64fe5a17772dd69a94ca728588818e82231d70a28d51cda556853` |
+| `build/XPV.provenance` | SHA-256 `1a88001d35591a8d0375616be8f4f00c7d37e7391f24bf7067aa7cac0115a4fe` |

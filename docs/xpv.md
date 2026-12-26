@@ -675,6 +675,10 @@ Each request has a number, and a list that is no longer wanted is dropped. When 
 
 **Show map** is the only thing in XPV that goes online by itself, and only after the click. `map_worker` asks `tile.openstreetmap.org` for the two to six pieces around the place through `MSXML2.XMLHTTP.6.0`, which keeps them in Windows' internet cache as their server allows. The request holds the piece's numbers and the `User-Agent` `XPV/1.0`, because OpenStreetMap asks programs to name themselves, and not the photo or its name. A piece must be answered with 200, begin like a PNG and be 256 by 256 pixels before its pixels are read. **Google Maps** gives the standard browser a `google.com/maps/search` address with the coordinates (`transactions/xpv-winui-place.batch`). The small map does not come from Google, because that needs a billed API key in the program.
 
+`transactions/xpv-winui-copy.batch` makes the map follow the theme and each detail a button that copies it. OpenStreetMap has no dark pieces, so `map_dark` makes them: it adds 255 - brightest - darkest to the three colours of a pixel, which swaps light and dark and keeps the hue, and then fits them between 28 and 227. Both maps are in the card, one over the other, and WinUI's theme resources decide whether the dark one shows. A change of theme needs no new request.
+
+The worker ends a value with letter 10 (new line) or 11 (same line), and a label such as Taken with letter 9. `cells_xaml` makes a button for each value, at most `CELLS_MOST` (32). The values themselves are set as text and never read as XAML. `plain_letters` turns control letters into spaces, leaves out the invisible marks of direction that Windows puts into dates, and ends a value of more than 255 letters with an ellipsis. A click copies the value without its label. The folder is copied whole from the photo's path.
+
 The dock hides the photo's name below 800 DIP, the slider below 940 and the zoom buttons below 570, so that no button is cut off.
 
 ### Filmstrip
@@ -1022,6 +1026,17 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, dark map and copying one detail
+
+Same PC as below, compiler XAX `8c1773c3`, on a build with the same bytes as the installed one or on one a few steps before it. Photos and places are made up.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0, with `xpv-settings-checks` extended by the dark colours and the values of the card. The 53 transactions give the same graph again. |
+| `EXECUTED` | Map: dark, light after a change of theme in Windows with the card open, and dark again after it was put back. |
+| `EXECUTED` | Copying: 20 values of two photos clicked one after another and compared with the clipboard, among them a title with `<Button/>` and `{Binding}`, a name with `&` and Japanese letters, and a comment of more than 255 letters. **Copy all**. Going to a photo with fewer details and back, 20 times fast. |
+| `NOT RUN` | High contrast themes, touch, pen, Narrator itself (the buttons have their values as names). |
 
 ## Evidence, 2026-12-26, smooth gallery, gallery folders, photo bar, details and map
 
