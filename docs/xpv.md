@@ -607,19 +607,47 @@ The slider is logarithmic: 0 is the fitted size and 1000 is 800%. While `SLIDING
 | 512, 1024, 1088 | Menu letters, 8 bytes each, at most 48; registry key; value name |
 | 1152, 1160, 2048 | Value, its size, text |
 
+### Gallery
+
+`transactions/xpv-winui-gallery.batch` adds a page with a grid of the folder's photos. It takes the place of the settings page (`PAGE`), so wheel, drag, `Esc` and the resting state treat it the same way. It is made when it opens and dropped when it closes, so nothing is added before the first photo.
+
+The grid is WinUI's own `GridView` over an `ItemsWrapGrid`, which makes only the tiles on screen and brings the keys, touch, focus and screen reader support. Its items are the numbers of the photos: `new_vector` is a small COM object that answers `IBindableVector` with a boxed number when asked, so 6000 photos cost no list of 6000 objects. `tile_new` fills a tile when WinUI shows it, and `tile_arrived` when its small picture is ready.
+
+Small pictures come from the filmstrip's cache and threads. While the gallery is open `gather` wants the tiles on screen first and then the rows around them. `tile_width` makes tiles of 4 by 3 as wide as the columns allow, and wider when more than `TILES` would fit, so that the ones on screen always fit into the cache.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `TILES` | 120 | Most tiles on screen |
+| `TILES_AT_ONCE` | 150 | Most small pictures wanted at once; less than `KEPT` |
+| | 200 DIP | Narrowest tile |
+
+| Block offset | Content |
+| --- | --- |
+| 200, 208 | Panel of the grid, map from photo to tile |
+| 216, 224, 232 | Factories for boxed numbers, tooltips and accessible names |
+| 240, 248 | A look for new tiles is on its way; the photo chosen |
+| 256, 272 | Counts of the two delegates |
+
+The gallery has no selection of several photos and no delete.
+
+The dock hides the photo's name below 800 DIP, the slider below 940 and the zoom buttons below 570, so that no button is cut off.
+
 ### Filmstrip
 
 `transactions/xpv-winui-filmstrip.batch` adds a row of up to 11 thumbnails above the dock buttons, with a ring around the photo shown. It needs more than one photo and a window of at least 640 by 420 DIP. Clicking a thumbnail opens that photo.
 
 `transactions/xpv-winui-swift.batch` replaces how the row is filled and moved. The photo shown stays in the middle, 96 by 72 DIP; the others are half that size. The row has 13 reused buttons, photo `j` always in button `j mod 13`; the outer two are invisible, so one can jump to the other end unseen. Buttons glide by `Translation` and `Scale`.
 
-Small pictures (longest side `THUMB`) are made by up to `CREW` low-priority threads, one file each: half the processors, at most 8. A progressive JPEG goes through the preview decoder and is shrunk and turned by EXIF. Any other file asks Windows for a thumbnail, and for its size from the property store. A file without a thumbnail shows its icon, which is never used as a quick picture.
+Small pictures (longest side `THUMB`) are made by up to `CREW` low-priority threads, one file each: half the processors, at most 8. A progressive JPEG goes through the preview decoder and is shrunk and turned by EXIF. For any other file Windows is asked for a thumbnail it already has, and the property store for the size.
+
+`xpv-winui-gallery` changes that: Windows is asked only for thumbnails in its cache. If there is none, or it is smaller than `THUMB_LEAST` and the photo is not, XPV decodes the file itself in the size of the small picture (`own_thumb`). Windows' thumbnail service can hang for good, and one missing thumbnail then held a thread and an empty place for as long as XPV ran. There is one thread for every `THUMB_COST` of free memory, at most half the processors and at most 8. A file that cannot be decoded shows its icon, which is never used as a quick picture.
 
 Photos nearest in the direction of travel come first: 8 ahead and 6 behind after opening, then up to 48 ahead and 19 behind.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
 | `THUMB` | 320 pixels | Longest side of a small picture |
+| `THUMB_LEAST`, `THUMB_COST` | 200 pixels, 512 MB | Smallest thumbnail taken from Windows; free memory for each thread |
 | `KEPT`, `ENTRY` | 160, 32 bytes | Small pictures kept; one entry: name, picture, photo size, picture size |
 | `PITCH`, `GAP` | 52, 24 DIP | Distance between thumbnails; extra space beside the large one |
 
@@ -924,6 +952,8 @@ For `xpv-format-more-checks`:
 | 0, 1 | The default menu; a menu from a damaged text |
 | 2, 3 | Zoom slider; its numbers |
 | 4 | Generated XAML too long or with an unbalanced `<` |
+| 5 | A tile too narrow, a row too wide or too many tiles on screen, for windows up to 8000 by 5000 |
+| 6 | The list of the gallery: a number, its place, its end, its interfaces or its count of references |
 
 `tests/xpv-colour-checks.batch` is rooted at `graph/XPV.xax` and converts made-up PNG, JPEG and TIFF headers with 64 bytes of pixels. Its file is `xpv-colour-check.tmp`.
 
@@ -944,6 +974,19 @@ For `xpv-format-more-checks`:
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-26, gallery, 10-bit HEIC and changes of theme
+
+Same PC as below, compiler XAX `8c1773c3`, installed executable unless marked *. Test folders: 6000 small JPEGs, and 41 files of all formats.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The seventeen check programs rooted at the graph exit 0. `xpv-settings-checks` is extended for the gallery. The 49 transactions give the same graph again. |
+| `EXECUTED` | The gallery opens from the dock, the menu and `G`, in a window and in full screen, and closes with `Esc`, `G` and the back button. A click, `Enter` and `Space` open the right photo. All 41 files get a picture. Dark, and light with a test build *. Every window closed with exit 0. |
+| `EXECUTED` | Widths of 480, 600, 700, 820, 960 and 1200 pixels: columns laid out again, no dock button cut off. |
+| `MEASURED` | 6000 photos: opens in 88 to 107 ms. After 400 wheel steps 152 to 157 MB, highest 215; after opening and closing it 25 times 152 to 155 MB, 837 to 840 handles. No processor time at rest. |
+| `MEASURED` | Opening a photo, medians of 5 through File Explorer, before and after this step: small BMP 145 and 145 ms cold, 53 and 52 from the spare; 12-megapixel JPEG 145 and 145, 81 and 81. |
+| `NOT RUN` | Touch and pen, because this PC has none; a second monitor; a screen reader. |
 
 ## Evidence, 2026-12-26, colour, lossless WebP, JPEG XL and opening times
 

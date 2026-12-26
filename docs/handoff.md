@@ -841,3 +841,11 @@ The other check programs changed only in their root and in the number of the fun
 | `graph/XPV.xax` | 6,010,360 bytes, root `a164a09f02d2a2fdc39078a44354dfaac306530c27a14da6a72e05ea487f3fd4`, SHA-256 `d3cec6cd1ece2c540806d7eb35a00672e10ad3e569aacbf841c2002aac660a9c` |
 | `build/XPV.exe` | 1,954,304 bytes, SHA-256 `80ca1e676e0d36e34d95b864a16675f29de6599a921581dca99fced4339c8bf4` |
 | `build/XPV.provenance` | SHA-256 `2ea58b241a87f285b7745817117fe7c1fad3ddec345833df0bac225338331034` |
+
+`transactions/xpv-winui-gallery.batch` adds the gallery and makes small pictures without waiting for Windows. [Design](xpv.md#gallery), [evidence](xpv.md#evidence-2026-12-26-gallery-10-bit-heic-and-changes-of-theme)
+
+| Item | Value |
+| --- | --- |
+| `graph/XPV.xax` | 6,115,649 bytes, root `c5e924f2a97cc7a58574a9510aa72c37904d9ee6b638ad7a10a9e3606fbb32f7`, SHA-256 `ba7ec5f6b6a253746ee43f63857be119aada8ab36421b12512a70d8fef152417` |
+| `build/XPV.exe` | 1,976,832 bytes, SHA-256 `9ae9c990fcaf934aedf32424d58c112b4fda350e28b603b2d9fe8697a967d4fd` |
+| `build/XPV.provenance` | SHA-256 `b595744c9112f3ec8f1dad0ab94a245588d0b7a1402c2d9420d1236aa6b45f16` |

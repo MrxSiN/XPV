@@ -12,7 +12,7 @@ The window is WinUI 3. XPV needs the Windows App Runtime 2.7 and Microsoft's `Mi
 
 You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Animated GIF, PNG and WebP files play. Of a multipage file only the first page is shown.
 
-**F11** or **Alt+Enter** toggles fullscreen. **Esc** closes the settings, leaves fullscreen, or closes the window. Launching without a file exits with 0. Network paths are rejected.
+**F11** or **Alt+Enter** toggles fullscreen. **Esc** closes the settings or the gallery, leaves fullscreen, or closes the window. Launching without a file exits with 0. Network paths are rejected.
 
 | Input | Action |
 | --- | --- |
@@ -29,6 +29,7 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 | `Ctrl+E`, `Ctrl+P` | Edit or print with the app Windows uses for it |
 | `Ctrl+I` | Show or hide the photo details |
 | `Ctrl+Shift+E` | Show in File Explorer |
+| `G` | Open or close the gallery of the folder |
 | `Ctrl+,` | Open or close the settings |
 | `Ctrl+0` | Fit |
 | `Ctrl+1` | 100% of the source pixels |
@@ -38,7 +39,9 @@ You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted 
 
 Move the mouse, tap or press `Tab` and a dock appears at the bottom with small pictures of the folder, the photo's name and place, a zoom slider, the most used buttons, and the photo's format, dimensions, megapixels and file size. The wheel over the dock changes photos. The dock fades away after 2.5 seconds, and the title bar has no buttons of its own. Every command is also in the right-click menu.
 
-The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the order of the right-click menu, colour matching, and whether XPV stays loaded. The bar, the menu and the settings follow Windows' light or dark theme and accent colour.
+The four squares in the dock, `G` or **Gallery** in the right-click menu show all photos of the folder as a grid. Scroll it with the wheel, a finger or the keys; a click, `Enter` or `Space` opens a photo, and `Esc` goes back to the one that was open.
+
+The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the order of the right-click menu, colour matching, and whether XPV stays loaded. The bar, the menu, the gallery and the settings follow Windows' light or dark theme and accent colour.
 
 Photos follow File Explorer's name order. Hidden files are left out. On a drive without a Recycle Bin, such as a network drive, Windows asks before it deletes.
 
@@ -52,7 +55,7 @@ After you close a photo, XPV keeps one hidden copy of itself ready so that the n
 
 ## Build
 
-The canonical graph is `graph/XPV.xax`, the result of the forty-eight transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the forty-nine transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -67,7 +70,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-raster', 'xpv-winui-swift', 'xpv-winui-animation', 'xpv-winui-sharp', 'xpv-winui-bigtiff',
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
-    'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl') {
+    'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
