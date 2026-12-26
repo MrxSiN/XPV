@@ -1,5 +1,5 @@
-R bcacf4fc2df5c4dc9b057cb403a2afbf73ca5d668b06c46bf62c7d642cd5d967
-F742
+R e69ed978d45641f24840da31862ac8335e69ffc523e172dd99ed7e9a601d6002
+F1131
 define @same_menu
 (T0,T1,T1)->(T0,T1)
 B0(P0:T0,P1:T1,P2:T1)
@@ -645,7 +645,7 @@ define @pages
 (T0,T1,T1)->(T0,T1)
 B0(P0:T0,P1:T1,P2:T1)
 N0 call.direct entity=a2ab8d25a30badf30dec2ef4d803e13abd848a487c482a77762cd3c854622732 P0 P1 -> T0
-N1 call.direct entity=cd3571685421d8d5a2d68b38e958ea226bbf26a971369fb57d0d129f69d83b90 N0 P1 P2 -> T0,T1
+N1 call.direct entity=01ce582624fc08fa5f5282320f52e238543a4e22f5a1f9c01e960bb5b686a831 N0 P1 P2 -> T0,T1
 N2 constant 0 -> T1
 N3 sub.wrap N1.R1 P2 -> T1
 N4 constant 65536 -> T1
@@ -665,7 +665,7 @@ br B3(P3,P4,P5,P6,N14)
 B2(P8:T0,P9:T1,P10:T1,P11:T1,P12:T1)
 br B3(P8,P9,P10,P11,P12)
 B3(P13:T0,P14:T1,P15:T1,P16:T1,P17:T1)
-N15 call.direct entity=ba27bbce360fa0a9787d9d34c9213cef2c84a7edd43ce24c85eedfe1c6b4f630 P13 P14 P15 -> T0,T1
+N15 call.direct entity=9218f69253c7da021920d4467d3e3984cae585b72dc9aac6c20090709e0132f6 P13 P14 P15 -> T0,T1
 N16 sub.wrap N15.R1 P15 -> T1
 N17 constant 200000 -> T1
 N18 int.compare N16 N17 -> T2 [5]
@@ -756,25 +756,41 @@ ret P1 N19
 B2(P4:T0,P5:T1,P6:T1)
 br B3(P4,P5,P6)
 B3(P7:T0,P8:T1,P9:T1)
-N20 call.direct entity=@menus P7 P8 P9 -> T0,T1
-N21 constant 16777216 -> T1
-N22 call.direct entity=@slider N20 N21 -> T0,T1
-N23 bit.or N20.R1 N22.R1 -> T1
-N24 constant 1300000 -> T1
-N25 call.direct entity=@slider N22 N24 -> T0,T1
-N26 bit.or N23 N25.R1 -> T1
-N27 constant 65536 -> T1
-N28 call.direct entity=@slider N25 N27 -> T0,T1
-N29 bit.or N26 N28.R1 -> T1
-N30 constant 100000000 -> T1
-N31 call.direct entity=@slider N28 N30 -> T0,T1
-N32 bit.or N29 N31.R1 -> T1
-N33 constant 0 -> T1
-N34 call.direct entity=@numbers N31 N33 -> T0,T1
-N35 bit.or N32 N34.R1 -> T1
-N36 call.direct entity=@pages N34 P8 P9 -> T0,T1
-N37 bit.or N35 N36.R1 -> T1
-ret N36 N37
+N20 constant 0 -> T1
+N21 constant 4096 -> T1
+N22 constant 12288 -> T1
+N23 constant 4 -> T1
+N24 call.foreign entity=82454a62bba028195283b0c63ee0928fa3a761b1f7e3df67317ddeca10109ee0 N20 N21 N22 N23 P7 -> T1,T0
+N25 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N24.R1 P8 N24 -> T0
+N26 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 N25 P8 -> T0,T1
+N27 constant 0 -> T1
+N28 int.compare N26.R1 N27 -> T2 [1]
+cbr N28 B4(N26,P8,P9) B5(N26,P8,P9)
+B4(P10:T0,P11:T1,P12:T1)
+N29 constant 255 -> T1
+ret P10 N29
+B5(P13:T0,P14:T1,P15:T1)
+br B6(P13,P14,P15)
+B6(P16:T0,P17:T1,P18:T1)
+N30 call.direct entity=@menus P16 P17 P18 -> T0,T1
+N31 constant 16777216 -> T1
+N32 call.direct entity=@slider N30 N31 -> T0,T1
+N33 bit.or N30.R1 N32.R1 -> T1
+N34 constant 1300000 -> T1
+N35 call.direct entity=@slider N32 N34 -> T0,T1
+N36 bit.or N33 N35.R1 -> T1
+N37 constant 65536 -> T1
+N38 call.direct entity=@slider N35 N37 -> T0,T1
+N39 bit.or N36 N38.R1 -> T1
+N40 constant 100000000 -> T1
+N41 call.direct entity=@slider N38 N40 -> T0,T1
+N42 bit.or N39 N41.R1 -> T1
+N43 constant 0 -> T1
+N44 call.direct entity=@numbers N41 N43 -> T0,T1
+N45 bit.or N42 N44.R1 -> T1
+N46 call.direct entity=@pages N44 P17 P18 -> T0,T1
+N47 bit.or N45 N46.R1 -> T1
+ret N46 N47
 T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
 T1 bits64
 T2 bits1
@@ -792,4 +808,4 @@ T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 T3 bits32
 T4 bits64
 end
-replace F742 @browse_entry
+replace F1131 @browse_entry
