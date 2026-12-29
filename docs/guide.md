@@ -64,15 +64,17 @@ The gear in the dock opens the settings: the background, the photo bar, the film
 
 Under **Menu and photo bar** you can move, remove and add buttons; many useful ones are left out at first, such as **Copy to folder**, **Zoom in** or **Set as desktop background**. **Keyboard shortcuts** shows every shortcut on a drawn keyboard and lets you change, clear or restore them.
 
+**Window for a new photo** opens XPV fitted to the photo or where you left the last window, also maximized or in full screen. **Zoomed-in photos** sets how a photo looks above 100%: smooth, as sharp pixels, or **Automatic**, which is smooth at first and shows sharp pixels from 300%. **Memory** sets how much XPV may use for photos it decodes before you ask for them; **Custom** uses **Memory limit**. The whole program needs more than this limit for a moment while it decodes.
+
 ## File types
 
-**Open photos with XPV** adds XPV to **Open with** and gives each photo format an icon with its name, for folders shown without thumbnails. An icon appears when XPV is the default app for the format, or when no app is. Choose default apps with **Open Windows settings**. Keep the `icons` folder beside `XPV.exe`. [File types](xpv.md#file-types)
+**Open photos with XPV** adds XPV to **Open with** and gives each photo format an icon with its name, for folders shown without thumbnails. An icon appears when XPV is the default app for the format, or when no app is. Choose default apps with **Open Windows settings**. Keep `XPV.Icons.dll` beside `XPV.exe`. [File types](xpv.md#file-types)
 
 ## Large photos
 
 A large progressive JPEG first appears as a coarse 1/8-resolution picture and sharpens when the picture is complete. For large 4:2:0 ones, whose 1/4- or 1/8-resolution picture still covers the screen, XPV makes the complete picture itself, sooner than Windows and with the same result. The sharper picture fades in over 150 ms, also after zooming; with Windows animation effects turned off it appears at once.
 
-When zoomed past the screen-sized bitmap, it decodes only the visible part of the file. For a large progressive JPEG the Windows codec then needs much memory for a moment, about 1.4 GB at 476 megapixels.
+When you first zoom in, XPV decodes the whole photo and keeps it until you open another, so that further zooming is sharp sooner. If the photo does not fit in the memory limit, it decodes only the visible part of the file. For a large progressive JPEG the Windows codec then needs much memory for a moment, about 1.4 GB at 476 megapixels.
 
 ## Speed, memory and disk
 

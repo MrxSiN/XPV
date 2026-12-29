@@ -1,7 +1,6 @@
 # Build intermediates, and a Microsoft runtime file
 build/*
 !build/XPV.exe
-!build/XPV.ico
+!build/XPV.Icons.dll
 !build/XPV.provenance
 !build/XPV.sha256
-!build/icons/

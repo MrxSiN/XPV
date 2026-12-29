@@ -1,5 +1,5 @@
-R 492cf691ee4f225e39d538704506578f275423203e800c3668a77ca87c6ac0a7
-F460
+R ab23b1dbc003b1308201513d91d48265597710f42c0ac531a8ff5bf473a2c2ca
+F1380
 define @same_menu
 (T0,T1,T1)->(T0,T1)
 B0(P0:T0,P1:T1,P2:T1)
@@ -689,7 +689,7 @@ br B3(P3,P4,P5,P6,N14)
 B2(P8:T0,P9:T1,P10:T1,P11:T1,P12:T1)
 br B3(P8,P9,P10,P11,P12)
 B3(P13:T0,P14:T1,P15:T1,P16:T1,P17:T1)
-N15 call.direct entity=b3c1adf948ece2dcac322de8c6bdb502d1e1e145dcd450731ee73867368a6a96 P13 P14 P15 -> T0,T1
+N15 call.direct entity=123b27ce2bb7ef87e316ca71bd70096a703ef9def9d62bdb52298058ff97b446 P13 P14 P15 -> T0,T1
 N16 sub.wrap N15.R1 P15 -> T1
 N17 constant 200000 -> T1
 N18 int.compare N16 N17 -> T2 [5]
@@ -3868,4 +3868,4 @@ T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 T3 bits32
 T4 bits64
 end
-replace F460 @browse_entry
+replace F1380 @browse_entry
