@@ -303,7 +303,7 @@ The switches contain `?`, which a Windows path cannot contain.
 
 A spare ends on `WM_QUERYENDSESSION` followed by `WM_ENDSESSION` (sign-out, shutdown, Restart Manager) and on `WM_CLOSE`. While it waits it keeps `XPV.exe` and the bootstrap DLL open, so they cannot be replaced or deleted: run `XPV.exe /?endspare` first, or update with an installer that uses the Restart Manager, which ends it. A window that shows a photo keeps the files open as before.
 
-The [settings page](#settings-page) has the switch **Keep XPV ready**, on by default. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only the number 0 means off; a missing value, another number or another type means on. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
+The [settings page](#settings-page) has the switch **Keep XPV ready**, off by default since `xpv-winui-regions`. Turning it off ends a waiting spare at once. The setting is the per-user `REG_DWORD` value `KeepReady` under `HKCU\Software\XPV`, written only when the user changes it. Only a number other than 0 means on; a missing value or another type means off. A write that fails shows "XPV could not save this setting.", and the switch keeps showing the stored setting.
 
 Other programs of the same user can send a waiting spare one thing: `WM_COPYDATA` to its message-only window of class `STATIC` titled `XPVres`, with data type `0x31767058`, 8 to 3400 bytes that hold exactly one NUL-terminated UTF-16 path, and in `wParam` an event handle duplicated into the spare, which the spare signals and closes. It is taken only while the spare waits, and only for an existing local file in drive-letter form (no network path, no stream name); the file is then opened with the same checks and limits as one from the command line. A program can also end the spare through the named event, or keep one from starting by creating that event first. Before it sends a path, the launcher checks that the window belongs to a process running the same exe file as the same user.
 
@@ -1008,6 +1008,51 @@ The window is cloaked from before it is activated until one frame after its phot
 | State 1704, 1712, 1720 | Tries of `refit`; window unseen (1 waits, 2 drawn, 3 gallery); window restored |
 | Detail job 8000–8119 | May keep the whole photo, its pixels, they were there before, WIC objects |
 
+### Regions of huge photos, and no process left behind
+
+`transactions/xpv-winui-regions.batch` changes the parts below. Where an earlier section says otherwise, this one holds.
+
+#### Progressive JPEG
+
+The scans are read row by row through an index of where each row starts, so no more than a few rows of coefficients are in memory. `photo_index` keeps a compact form of that index, and `jy_region` decodes any rectangle from it at 1/1, 1/2, 1/4 or 1/8, for baseline files too. Every read of scan data may pass its end by at most `JY_PAST` bytes, which are there and zero.
+
+#### HEIC grids
+
+Grids up to `HX_BIG` pixels are accepted, before 201326592. For a page the tiles are decoded one at a time and halved up to three times (`hx_halvings`, `hx_reduced`). `hx_region` decodes any rectangle at the same four sizes. Both need more than 3 tiles, 8 bits, and tile sides that the reduction divides; other files take the old path.
+
+A page without its own full picture gets a stream of 1080 bytes, a run-length bitmap that holds only the size (`image_hollow`, `hx_shell`). Windows' bitmap codec refuses the other kinds without pixels.
+
+#### How small a picture may be read
+
+A picture read at a reduced size is scaled once more for the screen. It has at least twice the shown size on both sides, or the shown size where twice would be more than `HX_DENSE` or `PART_DENSE` pixels. With 1.5 times, a test file differed from the area average by 2.29 on average, with 3 times by 0.65.
+
+#### Zoom
+
+Photos of `INDEX_LEAST` pixels or more are not decoded whole. The window keeps their index (`whole_other`, `photo_gone` free it with the photo), made at the first zoom or `PREP_MS` after the photo was shown, but not ahead of time with the memory setting Saver. `index_part` decodes what the window shows; a move or a zoom with the same scale does not cancel the part under way. A block that a worker still reads is freed by that worker. When the index cannot be made, the old path is used.
+
+`decode_worker_page` no longer decodes a photo a second time after a fast preview that has all its pixels (`page_frame`). `weight` and `gate_set` follow the smaller need of the decoders, and `allocate` refuses bitmaps above 268435456 bytes.
+
+Above 300% the colours of large photos were not converted for the screen. They are now, in both paths.
+
+#### Spare
+
+It is off by default, so closing the last window leaves no process. When it is on, it starts only while battery saver is off and less than `SPARE_FULL` of the memory is in use, and `spare_rest` asks both again every minute. A spare that waited `SPARE_MOST` ends.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `JY_PAST` | 4096 | Bytes behind the scan data that a decoder may read |
+| `HX_BIG` | 536870912 | Most pixels of a HEIC grid |
+| `HX_DENSE`, `PART_DENSE` | 33554432 | Most pixels of a picture that is read at twice the shown size |
+| `INDEX_LEAST` | 32000000 | Pixels from which a photo is zoomed from its index |
+| `PREP_T`, `PREP_MS` | 20, 400 ms | Timer that makes the index ahead of the first zoom |
+| `SPARE_T` | 21, 60 s | Timer of a waiting spare |
+| `SPARE_MOST`, `SPARE_FULL` | 30 minutes, 90% | Longest wait; memory in use from which no spare waits |
+
+| Offset | Content |
+| --- | --- |
+| State 1664 | Clock when the spare began to wait |
+| State 1680 | Block of the open photo: path at 0, kind at 4072 (0 pixels, 1 nothing, 2 JPEG index, 3 HEIC grid), index at 4080, pixels at 4088 |
+
 ## Checks
 
 `tests/xpv-checks.batch` is rooted at the graph after `xpv-safe-decode` (`build/xpv-safe-decode.xax` in the build commands), and replaces its entry point with a check program for the decoder. That graph still has the 2^28 source limit. Without an argument it tests the fit, orientation and source-limit functions. With an image path it also decodes 600 deterministic mutations of that file (300 per pass, seed 2463534242) and looks for leaks. Exit code 0 is a pass.
@@ -1177,6 +1222,33 @@ Bit 0 is also set for bits 8 and up, because a shell keeps only the low byte.
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-30, regions of huge photos and no process left behind
+
+XAX `8c1773c3` (the pin; newer commits were not looked for, by the owner's decision), Windows 11 build 26300, 3440x1440 at 100% scaling. `xpv-winui-regions` is rooted at the graph of `xpv-winui-steady`, which is "Before". The photos are the owner's, read only, compared by numbers.
+
+- EXECUTED: all 17 check programs, exit 0. Two JPEG XL photos that `xpv-jxl-checks` expected to be refused are now pixel cases; they equal libjxl's within 1 of 255. The case of a missing `KeepReady` in `xpv-winui-zoom-checks` follows the new default.
+- EXECUTED: the installed `XPV.exe` is the one that was tested, and replaying the 65 transactions gives `graph/XPV.xax`, byte for byte.
+- EXECUTED: 977 progressive JPEGs and 59 PNGs equal the reference decoders' pixels; 3 AVIFs differ by at most 1.
+- EXECUTED: 540 random JPEG regions equal libjpeg's; HEIC regions and pages equal libavcodec's planes, reduced.
+- EXECUTED: damaged files, 3,900 JPEG and 13,000 HEIC, with the decoders alone: no crash after 11 found on the way were fixed. The HEIC runs were made before the change of the size rule, and 600 more after it.
+- EXECUTED: about 400 random steps, zooms, turns and moves in three folders with photos of up to 463 megapixels, with the build before the size rule: no crash, no hang, handles stable.
+- EXECUTED: closed 60 to 1300 ms after the window came, with a 463 megapixel photo opening: gone after 44 to 69 ms, exit 0, nothing left.
+- EXECUTED: without a choice in the settings no process is left. Switched on, one waits, shows the next photo, and ends after its time (tested with 4 s in place of 30 minutes). Battery saver and short memory were NOT RUN.
+
+| MEASURED | Before | Now |
+| --- | --- | --- |
+| 304 MP progressive, first zoom to 100%, until sharp | 1691 ms | 97–137 ms |
+| The same photo, peak commit when opened; in the whole session | 1985; 2090 MB | 353; 769 MB |
+| 463 MP; 495 MP JPEG, zoom to 100% | | 79–93; 65 ms |
+| HEIC 205 and 261 MP, decoder alone | refused; Windows 3.6–11.6 s | 0.67; 0.70 s |
+| HEIC 169–261 MP, zoom to 100% | 1063 ms (190 MP) | 63–96 ms |
+| Arrow key held, two folders with huge photos, peak commit | 5200; 2241 MB | 559; 376 MB |
+| The same, longest wait for an answer | 269; 23 ms | 32; 4 ms |
+| Just above the fitted size, until sharp | | 0.25–0.7 s |
+| 24 MP progressive JPEG, cold: pixels ready; WinUI ready; photo on screen | | 154; 360; 390 ms |
+
+- Limits: the cold start is WinUI's; the targets of 50 ms warm and 100 ms cold are not met. Large PNG and TIFF files still decode whole for a zoom. One folder of large HEIC photos peaked at 1.2 GB when opened.
 
 ## Evidence, 2026-12-29, steady browsing, memory, detail and start
 

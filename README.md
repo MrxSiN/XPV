@@ -103,7 +103,8 @@ To open photos with a double-click, turn on **Open photos with XPV** in the sett
 
 - XPV views photos and edits their details. It does not edit pictures.
 - Windows 11, x64. There is no installer yet.
-- To open photos this fast, XPV waits in the background with about 60 MB of memory. It also keeps small copies of your photos for the gallery. Each has an off switch.
+- Closing XPV ends it: nothing stays in the background. **Keep XPV ready** in the settings changes that, for faster opening and about 60 MB of memory.
+- XPV keeps small copies of your photos for the gallery. A switch in the settings turns that off and deletes them.
 
 ## For developers
 
@@ -114,7 +115,7 @@ XPV is a native WinUI 3 app written in [XAX](https://github.com/MrxSiN/XAX). Its
 <details>
 <summary><b>Build from source</b></summary>
 
-The canonical graph is `graph/XPV.xax`, the result of the sixty-two transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the sixty-five transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -130,7 +131,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
-    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady') {
+    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

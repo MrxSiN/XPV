@@ -12,7 +12,7 @@ XPV against Microsoft Photos, 26 December 2026. All results are `MEASURED`: medi
 | 50 MP JPEG | 192 ms (191–211) | 200 ms (195–225) | 602 ms (584–707) |
 | 100 MP progressive JPEG | 80 ms (70–80) | 140 ms (134–146) | 597 ms (583–705) |
 
-*Kept ready* is the normal state after you have closed one photo: a hidden copy of XPV waits for the next. *First open* starts without it.
+*First open* is the normal state. *Kept ready* needs the switch **Keep XPV ready**, which is off by default since 30 December 2026: a hidden copy of XPV then waits for the next photo.
 
 ## Memory with the photo open
 
@@ -51,7 +51,7 @@ XPV also needs the shared Windows App Runtime, which is not counted. The optiona
 
 - One PC, three JPEG photos. Your times will differ.
 - For the 100 MP photo, XPV's time is that of its first picture, at 1/8 of the size. It then sharpens.
-- While it waits, the hidden copy uses about 60 MB of memory. You can turn it off in the settings.
+- While it waits, the hidden copy uses about 60 MB of memory.
 - Microsoft Photos was started without a waiting process of its own.
 - XPV is not faster with every format. AVIF, JPEG XL, JPEG 2000 and some others miss our 100 ms target: [times by format](formats.md#support-and-speed).
 - `NOT RUN`: other viewers in this round, a slow disk, a battery-powered PC. An [older comparison](handoff.md#no-opening-animation-and-a-second-comparison) includes ImageGlass.

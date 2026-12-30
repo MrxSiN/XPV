@@ -78,7 +78,7 @@ When you first zoom in, XPV decodes the whole photo and keeps it until you open 
 
 ## Speed, memory and disk
 
-After you close a photo, XPV keeps one hidden copy of itself ready so that the next photo opens faster. It uses about 60 MB of memory and no CPU while it waits, and it is gone after sign-out. To turn it off, open the settings and switch off **Keep XPV ready**. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](xpv.md#ready-spare).
+When you close XPV, nothing stays in the background. If you want the next photo to open faster, open the settings and switch on **Keep XPV ready**: one hidden copy then waits, with about 60 MB of memory and no CPU. It ends by itself after 30 minutes without use, in battery saver, when memory is short, and when you sign out. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](xpv.md#ready-spare).
 
 XPV keeps the small pictures of the gallery and the dock on this PC, in `%LOCALAPPDATA%\XPV\Pictures`, so that a folder you have opened before fills faster. They are small copies of your photos and stay when you delete a photo, until the folder reaches 500 MB and a random quarter goes. Copies of photos that Windows encrypts and of those that are only in the cloud are not kept. To delete them all and keep none, switch off **Keep small pictures** in the settings.
 
