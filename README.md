@@ -115,7 +115,7 @@ XPV is a native WinUI 3 app written in [XAX](https://github.com/MrxSiN/XAX). Its
 <details>
 <summary><b>Build from source</b></summary>
 
-The canonical graph is `graph/XPV.xax`, the result of the sixty-five transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the sixty-six transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -131,7 +131,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
-    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions') {
+    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions', 'xpv-winui-tiles') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

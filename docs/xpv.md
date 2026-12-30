@@ -1053,6 +1053,50 @@ It is off by default, so closing the last window leaves no process. When it is o
 | State 1664 | Clock when the spare began to wait |
 | State 1680 | Block of the open photo: path at 0, kind at 4072 (0 pixels, 1 nothing, 2 JPEG index, 3 HEIC grid), index at 4080, pixels at 4088 |
 
+### Tiles, colour card and kept pages
+
+`transactions/xpv-winui-tiles.batch` changes the parts below. Where an earlier section says otherwise, this one holds.
+
+#### Tiles of a huge photo
+
+`index_part` keeps what it decoded, so moving back or zooming again needs no file. For each reduction (1/8, 1/4, 1/2, 1/1) the photo is a grid of tiles of `TILE` pixels in reserved address space (`tiles_open`). Memory is committed for a tile when it is stored (`tiles_store`, `tile_keep`). `tiles_missing` finds the smallest box around the tiles that are not there, one region job decodes it, and `tiles_join` puts the window's part together. When the limit is reached the tile that was used longest ago goes (`tile_oldest`). The limit is the memory setting's, half of it while the block below exists.
+
+`index_ahead` also decodes the whole photo at the size just above the fitted one, 1.25 times, as one block (`mid_part`). So the first zoom steps need no decoding. With the memory setting Saver it is not made ahead of time.
+
+Graphics memory holds one bitmap for the fitted photo and one for the visible part, each at most the window's size and its margin. The tiles are in main memory, so graphics memory needs no budget of its own.
+
+#### TIFF and PNG
+
+`rx_region` decodes a rectangle of a TIFF at the four sizes and is tried when `hx_region` refuses the file. Files that it does not read take the old path.
+
+PNG cannot be read from the middle, so it is still decoded whole. Up to `P_MOST_FREE` bytes it is now decoded on several threads (`p_most`), but only for a photo that the person waits for and with `P_FREE` bytes of memory free. Otherwise the limit stays `P_MOST`.
+
+#### Colour card
+
+The photo info panel has a card with three records: 93 `Profile`, 94 `Screen` and 95 `Converted` (`profile_card`, `profile_records`). The readers of the colour code note what the file said (`P_SAID`), and `c_screen` whether the screen's own profile is used (`D_OWN`). Names from a file are at most 40 letters and only ever the text of a `TextBlock`. `Converted` is one of: Yes; Yes, except with transparency (a profile with tables); No, it matches the screen; No, turned off in settings; Unknown.
+
+#### Kept pages
+
+A photo that the person waited `PAGE_SLOW` or longer for is kept on disk at the size of the screen, without loss. `decode_worker_page` looks there first (`page_read`), also for photos that are decoded ahead, but only `decode_now` leads to a new file (`page_kept`, `page_write`), so browsing does not write.
+
+- **Name:** SHA-256 over the photo's size and time of change, `XPVpage1`, the size it is made for, the turn, and the path. A changed photo gets a new file.
+- **Content:** 64 bytes (`XPVpage1`, width and height, result, full size, orientation), then the pixels with the photo's own colours. The match to the screen comes after, so another screen can use the same file.
+- **Not trusted:** the width and height must fit the size that was asked for, and the file must have exactly their length. Otherwise the photo is decoded and the file replaced.
+- **The same rules** as for [small pictures](#small-pictures-on-disk): folder, switch, `SMALL_ALL` for both together, writing through a `.new` file, and nothing from the cloud or from files that Windows encrypts. In a clean-up kept pages go before small pictures.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `TILE` | 512 | Side of a tile; 256 and 1024 were not better on two photos |
+| `P_MOST_FREE`, `P_FREE` | 402653184, 6442450944 | Most bytes of unpacked PNG data on several threads; free memory that it needs |
+| `PAGE_SLOW` | 100 ms | Shortest wait after which a page is kept |
+| `PAGE_MOST` | 64 MB | Most bytes of pixels in one kept page |
+
+| Offset | Content |
+| --- | --- |
+| Page 4016 (`SINCE`) | Clock when the person began to wait, or 0 |
+| Block of the open photo | Block just above fit at 4016 and 4024, clock 4032, bytes in use 4040, tile count 4048, tile map 4056, tiles 4064 |
+| Detail job 8128 (`J_MOST`) | Most bytes of tiles |
+
 ## Checks
 
 `tests/xpv-checks.batch` is rooted at the graph after `xpv-safe-decode` (`build/xpv-safe-decode.xax` in the build commands), and replaces its entry point with a check program for the decoder. That graph still has the 2^28 source limit. Without an argument it tests the fit, orientation and source-limit functions. With an image path it also decodes 600 deterministic mutations of that file (300 per pass, seed 2463534242) and looks for leaks. Exit code 0 is a pass.
@@ -1222,6 +1266,35 @@ Bit 0 is also set for bits 8 and up, because a shell keeps only the low byte.
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+## Evidence, 2026-12-30, tiles, colour card and kept pages
+
+XAX `8c1773c3` (the pin; newer commits were not looked for, by the owner's decision), Windows 11 build 26300. `xpv-winui-tiles` is rooted at the graph of `xpv-winui-regions`, which is "Before". The photos are the owner's, read only, compared by numbers; the large PNG and TIFF files are made up.
+
+- EXECUTED: all 17 check programs, exit 0. The PNG check now names the changed function.
+- EXECUTED: the installed `XPV.exe` is the one that was tested, and replaying the 66 transactions gives `graph/XPV.xax`, byte for byte.
+- EXECUTED: PNGs of 32, 64, 90 and 120 megapixels equal Pillow's pixels. 120 damaged copies of the 64 megapixel one: refused or decoded, no crash.
+- EXECUTED: 1,232 TIFF regions equal the whole decode, reduced; 3,000 damaged TIFFs were refused or decoded.
+- EXECUTED: colour card: 28 made-up files, 1,000 damaged profiles, and the texts of 8 photos in the window. HDR screens, managed colour and a second monitor were NOT RUN.
+- EXECUTED: a kept page gives the same picture as the decoder in the middle 256 × 256 pixels of the window, for 6 photos, one of them turned by EXIF. Six kinds of damaged kept pages (cut, wrong size, zero, longer) were not shown.
+- EXECUTED: with the switch off no file is written. With a limit of 40 MB, 6 of 20 kept pages were left and no small picture was removed.
+- EXECUTED: 275 random steps, zooms, turns and moves in a folder of huge photos: no crash, no hang, handles stable.
+
+| MEASURED | Before | Now |
+| --- | --- | --- |
+| Opened again, start to final picture, 304 and 463 MP JPEG | 1118; 1128 ms | 694; 684 ms |
+| The same, the largest PNG | 1760 ms | 705 ms |
+| Three zoom steps above the fitted size, until sharp, 304 and 463 MP | 230–331 ms | 84–125 ms |
+| 120 MP PNG, zoom to 100% | 2323 ms | 934 ms |
+| The same, peak commit | 2379 MB | 1800 MB |
+| PNG decoder alone, 64; 90; 120 MP | 1116; 1978; 2158 ms | 376; 629; 777 ms |
+| The same, private memory | 606; 950; 1069 MB | 902; 1495; 1628 MB |
+| 100 MP TIFF, zoom to 100% | 585 ms | 205–240 ms |
+| Five folders with large HEIC photos, peak commit when opened | | 287–392 MB; one 789 MB |
+| Arrow key held, two folders, peak commit | 351; 559 MB | 406; 626 MB |
+
+- Not done: a GPU surface of XPV's own. Zoom to 100% is sharp after 65–140 ms and most of that is decoding, so it would gain little. SIMD needs XAX issue 551 (BLOCKED); the pixel cases of the checks are the reference for it. There is no single scheduler: read-ahead shares one memory gate, and one detail job runs at a time.
+- Limits: PNG still decodes whole.
 
 ## Evidence, 2026-12-30, regions of huge photos and no process left behind
 
