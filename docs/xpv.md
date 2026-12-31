@@ -1277,7 +1277,7 @@ Opened by hand, the setup first makes sure of the runtime: it runs the probe in 
 3. Ends a waiting spare with `XPV.exe /?endspare`. When a window is open it stops with 3; the setup's window then says so and tries again until XPV is closed.
 4. Puts all files in place, or none: the old ones are kept as `.old` until all are there.
 5. Writes the same **Open with** values as the [settings](#file-types), never a default app. An update leaves them off when they are off.
-6. Adds the Start menu entry and the entry in Windows' installed apps. `RuntimeAdded` there names the packages of the runtime of which the user had none before: bit 0 main, 1 singleton, 2 framework.
+6. Adds the Start menu entry and the entry in Windows' installed apps. `RuntimeAdded` there names the packages of the runtime of which the user had none before: bit 0 main, 1 singleton, 2 and 3 the lifetime managers (DDLM) for x64 and x86, 4 framework.
 
 `Uninstall.exe` puts Windows back to how it was before XPV. It removes:
 
@@ -1510,7 +1510,7 @@ Bit 0 is also set for bits 8 and up.
 
 ## Evidence, 2026-12-31, setup
 
-Windows 11 Pro 26300, 96 dpi, dark theme. `XPV.exe` and its graph are unchanged. XAX `8c1773c3a58044fc9983ddf8b97d9d372159f319`. Setup `88af7e2c96a73240f353bed4dcd31557efc2254580bd513afc6d7402c6689f05`, `xpv-setup.exe` `6a2d97ac1a37ba656fcb4515f6143d029d60894417fe49865164d2274e54bdc9`, `xpv-setup-ui.exe` `6cb82d42db2c72afd9697f6d04811ddb9d6781954bd3ef0d0d1ab4e783eaaded`.
+Windows 11 Pro 26300, 96 dpi, dark theme. `XPV.exe` and its graph are unchanged. XAX `8c1773c3a58044fc9983ddf8b97d9d372159f319`. Setup `5f0133b317bef3babba9c3338b8e494e0c68ef4e6c61ff4db6e5b8e2e8baab87`, `xpv-setup.exe` `235f40f0eb4d705682c1340c289421b85c5ad347b1e24e7d88f76302298044c4`, `xpv-setup-ui.exe` `6cb82d42db2c72afd9697f6d04811ddb9d6781954bd3ef0d0d1ab4e783eaaded`.
 
 | Check | Result |
 | --- | --- |
