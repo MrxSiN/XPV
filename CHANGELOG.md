@@ -8,6 +8,7 @@
 - Sorting, grouping, filters, view and size are in a bar at the bottom, with their current choice written on them.
 - **This folder only** or **With folders inside**, beside the number of photos, takes the place of the **Subfolders** button. It is there only when the folder has folders inside.
 - The gallery keeps that choice when it opens; the first list showed the folders inside anyway.
+- The menus **Sort**, **Group**, **Filter** and **More** of the gallery take the first click each time. After an earlier pick they needed two.
 
 ## v1.0.0
 

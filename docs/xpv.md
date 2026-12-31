@@ -1296,7 +1296,10 @@ Windows prepares every file of a delete before it refuses the first one, about 4
 
 - Beside the number of photos are two radio buttons, commands 12 and 13: **This folder only** (**Gallery folders only** in all photos) and **With folders inside**. `nav_chips` shows them (letter 23071) only when there are folders inside. `list_marks` sets them and their words. A list less than 720 pixels wide has the choice under **More** instead (`list_fit`).
 - `list_spawn` makes the list's block when there is none yet (`list_of`), so the first list too heeds `GalleryFlat`. It showed the folders inside whatever was kept.
-- They are no menu, because in WinUI's menus here the first click is lost whenever a menu opens again after a click on one of its items; see the evidence.
+
+### A fresh flyout for each menu
+
+`transactions/xpv-winui-menus.batch` follows `xpv-winui-scope`. In a `MenuFlyout` of WinUI 2.7.2 that was closed by a click on an item, the first click is lost each time it opens again. So the four buttons of the gallery's bar call `on_menu_fresh` (cell `LS_C_FRESH`, 464) on their click, which comes before the button opens its menu: it moves the items into a new flyout with the same placement and gives that to the button. The items keep their names, handlers and marks. The viewer's own menu is a `CommandBarFlyout` and does not have the fault.
 
 ## Setup
 
@@ -1575,6 +1578,17 @@ Bit 0 is also set for bits 8 and up.
 | 512 | `types_number` no longer gives its fixed test values |
 | 1024 | `types_icon` does not name the icon as `XPV.Icons.dll,-ID` |
 
+## Evidence, 2027-01-01, the gallery's menus
+
+The same screen and compiler, `XPV.exe` SHA-256 `f77a7c00…` built from graph `6818da00…`. Clicks sent with 110 ms between down and up.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All 18 check programs and the icon check exit 0. The icon file is packed again byte for byte. The replay of all 76 transactions gives the same graph. |
+| `EXECUTED` | 5 picks one after another in **Sort**: each taken by the first click; before, 4 of 5 needed a second. The same for a plain item in **Filter** and for **More** in a window 700 pixels wide, 3 picks. |
+| `EXECUTED` | The viewer's menu, 4 picks: each taken by the first click. |
+| `NOT RUN` | A touch screen, a pen. |
+
 ## Evidence, 2027-01-01, photos of the folders inside
 
 One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061), `XPV.exe` SHA-256 `73ec5358…` built from graph `a1cde609…`. Made-up photos.
@@ -1584,7 +1598,7 @@ One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061), `X
 | `EXECUTED` | All 18 check programs and the icon check exit 0. The icon file is packed again byte for byte. The replay of all 75 transactions gives the same graph. |
 | `EXECUTED` | Both choices in all photos, in a gallery folder, in folders below it and from a photo: the number of photos is right each time, also for the first list. A folder without folders inside does not show them. |
 | `EXECUTED` | Windows 700, 820, 950 and 1,360 pixels wide, the choice under **More**; dark and light theme. |
-| `FAILED` | After a click on an item of a menu of the gallery, that menu loses the first click each time it opens again; the second click works. The keyboard is not affected, and Esc does not cause it. It is the same in the build before `xpv-winui-return`, without XPV's click handlers and without the menu's animations. Not repaired in this step. |
+| `FAILED` | After a click on an item of a menu of the gallery, that menu loses the first click each time it opens again; the second click works. The keyboard is not affected, and Esc does not cause it. It is the same in the build before `xpv-winui-return`, without XPV's click handlers and without the menu's animations. Repaired by the next step, `xpv-winui-menus`. |
 | `NOT RUN` | A screen reader in use, a touch screen, another display scaling. |
 
 ## Evidence, 2026-12-31, address bar, Esc and the window's animations

@@ -1,6 +1,6 @@
 {
  "comment": "The pins of the portable copy: XPV.exe built with tools/xpv-portable.batch, and the Microsoft package its runtime files come from. See docs/xpv.md, Portable copy.",
- "xpvSha256": "aedb33dd234aacf0d97de19f40848f6426293581aa72322432c7c919de1113b2",
+ "xpvSha256": "7bac3c7c3d716b89f5fd87c2028fba22a21d5baf6b0557b45454b9292edaffd8",
  "runtimeUrl": "https://api.nuget.org/v3-flatcontainer/microsoft.windowsappsdk.runtime/2.7.2/microsoft.windowsappsdk.runtime.2.7.2.nupkg",
  "runtimeSha256": "635593bfb285050f72806e50fe2d0d29a2a4371bc89348c446df49dde91ad4a2"
 }
