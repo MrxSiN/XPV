@@ -35,6 +35,7 @@ XPV against Microsoft Photos, 26 December 2026. All results are `MEASURED`: medi
 | App | Size |
 | --- | ---: |
 | XPV (graph root `3f5273ee`) | 3.6 MB, and 0.4 MB for Microsoft's bootstrap DLL |
+| XPV, 31 December 2026 (graph root `56833b60`) | 5.4 MB, and 0.4 MB for the same DLL |
 | Microsoft Photos | 527 MB installed |
 
 XPV also needs the shared Windows App Runtime, which is not counted. The optional file type icons, `XPV.Icons.dll`, add 2.7 MB.

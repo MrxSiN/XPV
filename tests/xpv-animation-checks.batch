@@ -1,5 +1,5 @@
-R 61386b47deb0ffa2315182790e4d4b0bedd71ff497b909fad610fbf6014ccd5d
-F842
+R 56833b60d3e9fc6c637cfe7c54e6484d8692c7174bd264f20851456808d7fbdc
+F4953
 define @png_bytes
 (T0,T1)->(T0,T1)
 B0(P0:T0,P1:T1)
@@ -717,7 +717,7 @@ define @play_check
 B0(P0:T0,P1:T1,P2:T1,P3:T1,P4:T1)
 N0 call.direct entity=@save P0 P1 P2 -> T0,T1
 N1 call.direct entity=@new_job N0 P1 -> T0,T1
-N2 call.direct entity=917ed96ac5391e16659733dabf860ceb28734ae1cae8d877ee769f3271f08409 N1 N1.R1 -> T0,T1
+N2 call.direct entity=316e74725b8343e79fc063dd9430b4ca1e6d476cdc2833c32ab9614a1f5329be N1 N1.R1 -> T0,T1
 N3 constant 0 -> T1
 N4 int.compare N2.R1 N3 -> T2 [1]
 cbr N4 B1(N2,P1,P2,P3,P4,N1.R1) B2(N2,P1,P2,P3,P4,N1.R1)
@@ -785,7 +785,7 @@ B11(P85:T0,P86:T1,P87:T1,P88:T1,P89:T1,P90:T1,P91:T1,P92:T1,P93:T1,P94:T1)
 N45 constant 40 -> T1
 N46 add.wrap P90 N45 -> T1
 N47 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P85 N46 -> T0,T1
-N48 call.direct entity=d2a4ac04cc570a57acf2e95a9da125bf6329493c8c22982858d370fc01030824 N47 P91 N47.R1 -> T0,T1
+N48 call.direct entity=7c450f8e899518affdb85838b6c638d82f0cf379d00e80efc09b2b9d8efd0704 N47 P91 N47.R1 -> T0,T1
 N49 constant 0 -> T1
 N50 int.compare N48.R1 N49 -> T2 [1]
 cbr N50 B12(N48,P86,P87,P88,P89,P90,P91,P92,P93,P94) B13(N48,P86,P87,P88,P89,P90,P91,P92,P93,P94)
@@ -855,7 +855,7 @@ B2(P7:T0,P8:T1,P9:T1,P10:T1)
 N2 call.direct entity=@save P7 P8 P10 -> T0,T1
 N3 call.direct entity=@new_job N2 P8 -> T0,T1
 N4 constant 0 -> T1
-N5 call.direct entity=917ed96ac5391e16659733dabf860ceb28734ae1cae8d877ee769f3271f08409 N3 N3.R1 -> T0,T1
+N5 call.direct entity=316e74725b8343e79fc063dd9430b4ca1e6d476cdc2833c32ab9614a1f5329be N3 N3.R1 -> T0,T1
 N6 constant 0 -> T1
 N7 int.compare N5.R1 N6 -> T2 [2]
 cbr N7 B3(N5,P8,P9,P10,N3.R1,N4) B16(N5,P8,P9,P10,N3.R1,N4)
@@ -898,7 +898,7 @@ B11(P66:T0,P67:T1,P68:T1,P69:T1,P70:T1,P71:T1,P72:T1)
 N27 constant 40 -> T1
 N28 add.wrap P70 N27 -> T1
 N29 call.direct entity=370151592743ca91a153cc21a4c82d6d1803ec49838847978f2a16cb752b8666 P66 N28 -> T0,T1
-N30 call.direct entity=d2a4ac04cc570a57acf2e95a9da125bf6329493c8c22982858d370fc01030824 N29 P72 N29.R1 -> T0,T1
+N30 call.direct entity=7c450f8e899518affdb85838b6c638d82f0cf379d00e80efc09b2b9d8efd0704 N29 P72 N29.R1 -> T0,T1
 N31 constant 0 -> T1
 N32 int.compare N30.R1 N31 -> T2 [1]
 cbr N32 B12(N30,P67,P68,P69,P70,P71,P72) B13(N30,P67,P68,P69,P70,P71,P72)
@@ -1068,4 +1068,4 @@ T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 T3 bits32
 T4 bits64
 end
-replace F842 @browse_entry
+replace F4953 @browse_entry

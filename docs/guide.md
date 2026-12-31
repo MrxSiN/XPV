@@ -34,6 +34,7 @@ These are the original shortcuts. **Keyboard shortcuts** in the settings changes
 | `Ctrl+I` | Show or hide the photo details |
 | `Ctrl+Shift+E` | Show in File Explorer |
 | `G` | Open or close the gallery |
+| `F` | Add the photo to your favourites or take it out |
 | `Ctrl` + wheel in the gallery | Larger or smaller photos |
 | `Ctrl+,` | Open or close the settings |
 | `Ctrl+0` | Fit |
@@ -48,9 +49,36 @@ Move the mouse, tap or press `Tab` and a dock appears at the bottom with small p
 
 ## Gallery
 
-Open `XPV.exe` itself, press `G`, or choose **Gallery** in the dock or the right-click menu to see many photos at once. The gallery shows whole photos in rows, each in its own shape; the two buttons at the top right switch between that and squares, and the slider beside them sets the size. A click, `Enter` or `Space` opens a photo. `Esc` goes back to the photo that was open, or closes XPV when it was opened without one.
+Open `XPV.exe` itself, press `G`, or choose **Gallery** in the dock or the right-click menu to see many photos at once. The gallery shows whole photos in rows, each in its own shape, or squares. A click, `Enter` or `Space` opens a photo, which grows out of its place; going back shrinks it into its place again. With Windows' animation effects switched off nothing moves. `Esc` goes back to the photo that was open, or closes XPV when it was opened without one. Quick photos appear first, very large ones follow.
 
-The pane on the left goes to the folder of the photo, to all photos, or to one of your gallery folders and the folders inside it. **Add folder** adds one. To take one out, choose it and press the minus beside its name; its files stay where they are. At first the list holds Windows' Pictures folder, which can be removed too. In a narrow window the pane shrinks to icons.
+The header shows the folder's path (click a part to go there), **Back**, **Forward** and **Up**, the number of photos, search, **Sort**, **Group**, **Filter**, the view and size, and **More**. In a narrow window some of them move under **More**.
+
+- **Sort** by name, date taken (date changed when a photo has none), date modified, size, type, dimensions or rating.
+- **Group** by folder, date (by month, or by day within one month), type or rating.
+- `Ctrl+F` searches file names, ignoring capitals and accents. **Filter** by format, favourites or stars. `Esc` clears.
+- `Alt+Left`, `Alt+Right`, `Alt+Up` and the mouse's side buttons move between folders.
+- **More** shows subfolders, pins the folder to the pane, and finds identical files. It deletes nothing by itself.
+
+The viewer's next and previous photo follow what the gallery shows. Changes in the folder appear by themselves.
+
+The pane on the left goes to the folder of the photo, to all photos, to pinned folders, or to one of your gallery folders and the folders inside it. **Add folder** adds one. To take one out, choose it and press the minus beside its name; its files stay where they are. At first the list holds Windows' Pictures folder, which can be removed too. Drag the pane's edge to make it wider, or focus the edge and use the arrow keys. In a narrow window the pane shrinks to icons.
+
+### Select several photos
+
+Hold `Ctrl` and click photos, or click the circle in a photo's corner. `Shift`+click selects a run, `Ctrl+A` everything, `Esc` clears. On a touch screen press and hold. While something is selected a click selects and `Enter` opens.
+
+The bar at the bottom copies, moves, renames, favourites, rates and deletes the selection, and can be cancelled while it works. The right-click menu has the same commands. These gallery keys are fixed; **Keyboard shortcuts** does not change them:
+
+| Input | Action on the selected photos, or on the focused one |
+| --- | --- |
+| `Space` | Select, once something is selected |
+| `Ctrl+C`, `Ctrl+X` | Copy or cut the files, to paste in File Explorer |
+| `Delete` | Move to the Recycle Bin, after a question. Where there is none, XPV asks again before it deletes for good |
+| `F2` | Rename with a pattern: `{name}`, `{n}`, `{n:3}`, `{date}`. The ending stays. `Ctrl+Z` undoes the last rename |
+| `F` | Favourite. Favourites are XPV's own list on this PC |
+| `0` to `5` | Stars, written into the photo so that other programs see them. JPEG and PNG can hold them; XPV says so when a photo cannot |
+
+If a name is taken where you copy or move to, XPV asks once: keep both, skip, or replace. With thousands of photos the first file can take some seconds.
 
 ## Photo details
 
@@ -60,9 +88,13 @@ When a photo knows its place, the details show the coordinates, **Show map** and
 
 ## Settings
 
-The gear in the dock opens the settings: the background, the photo bar, the filmstrip, what the wheel does, the slideshow time, the buttons of the right-click menu and of the photo bar, the keyboard shortcuts, file types, colour matching, and whether XPV stays loaded. The bar, the menu, the gallery and the settings follow Windows' light or dark theme and accent colour.
+The gear in the dock or `Ctrl+,` opens the settings. A list at the left has Appearance, Browsing, Filmstrip, Menu and photo bar, Keyboard shortcuts, Colour, Performance and storage, File types and About; in a narrow window it shrinks to icons, then moves to the top. **Search** (`Ctrl+F`) shows matching settings of every category. **Reset** puts one category back, with **Undo**. **About** can save the settings to a file and take them from one; gallery folders are included only when you tick the box, and a file XPV cannot read changes nothing. The bar, the menu, the gallery and the settings follow Windows' light or dark theme and accent colour.
 
-Under **Menu and photo bar** you can move, remove and add buttons; many useful ones are left out at first, such as **Copy to folder**, **Zoom in** or **Set as desktop background**. **Keyboard shortcuts** shows every shortcut on a drawn keyboard and lets you change, clear or restore them.
+**Menu and photo bar:** the preview is the editor. Drag items in it, from **Available** into it, or out of it to remove them; or `Tab` to an item, press `Space`, move it with the arrows and press `Space` again. `Delete` removes, `T` shows or hides the name, `Ctrl+Z` undoes the last change. The photo bar can have separators and flexible spaces, the menu separators and one **More** submenu.
+
+**Filmstrip:** the small pictures can sit at the bottom, top, left or right. Choose their size and spacing, how much of the window they may take, when they hide, and whether they cover the photo or get their own space. At a side, `Up` and `Down` move along them. A slideshow hides them.
+
+**Keyboard shortcuts** shows every shortcut on a drawn keyboard and lets you change, clear or restore them. When a key is taken, XPV asks before it moves it.
 
 **Window for a new photo** opens XPV fitted to the photo or where you left the last window, also maximized or in full screen. **Zoomed-in photos** sets how a photo looks above 100%: smooth, as sharp pixels, or **Automatic**, which is smooth at first and shows sharp pixels from 300%. **Memory** sets how much XPV may use for photos it decodes before you ask for them; **Custom** uses **Memory limit**. The whole program needs more than this limit for a moment while it decodes.
 
@@ -80,6 +112,6 @@ For a huge JPEG, HEIC or TIFF, XPV decodes only the part you look at and keeps t
 
 When you close XPV, nothing stays in the background. If you want the next photo to open faster, open the settings and switch on **Keep XPV ready**: one hidden copy then waits, with about 60 MB of memory and no CPU. It ends by itself after 30 minutes without use, in battery saver, when memory is short, and when you sign out. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](xpv.md#ready-spare).
 
-XPV keeps the small pictures of the gallery and the dock on this PC, in `%LOCALAPPDATA%\XPV\Pictures`, so that a folder you have opened before fills faster. A photo that was slow to open is kept there too, at the size of your screen, so that it opens faster the next time. These are copies of your photos and stay when you delete a photo, until the folder reaches 500 MB and a random quarter goes. Copies of photos that Windows encrypts and of those that are only in the cloud are not kept. To delete them all and keep none, switch off **Keep small pictures** in the settings.
+XPV keeps the small pictures of the gallery and the dock on this PC, in `%LOCALAPPDATA%\XPV\Pictures`, so that a folder you have opened before fills faster. A photo that was slow to open is kept there too, at the size of your screen, so that it opens faster the next time. Their size, date taken and rating are kept as well. These are copies of your photos and stay when you delete a photo. You choose how much space they may use, 500 MB at first; the longest unused go first. Nothing is kept of photos that Windows encrypts or that are only in the cloud. To delete everything and keep none, switch off **Keep small pictures** in the settings; **Clear now** only empties it.
 
 [How it works](xpv.md#winui-3-window)

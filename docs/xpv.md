@@ -660,6 +660,39 @@ It never writes the default value of an ending or `UserChoice`: which app opens 
 
 `build/XPV.Icons.dll` holds one icon for each of the 299 single endings in the format directive, in nine sizes from 16 to 256 pixels, with the ending in full on a coloured tag at the bottom right. It is a resource file without code: icon groups and a version, nothing to run. The pictures are PNGs, nearly all with a palette, packed with Zopfli; flat areas may differ from the drawn icon by about 3 of 255 and the soft shadow by about 6, single edge pixels by at most 34. That makes the file 2.7 MB instead of 6.5 MB. An icon's number follows from its ending, so it stays the same when formats are added: from 0, for each lower-case letter, number = (number × 31 + letter) mod 32749 + 1 (`types_number`). `XPV.Icons.dll` must lie beside `XPV.exe`; without it the file types get no icon. A PC registered with the older single `.ico` files gets the new ones when the settings are opened. At 16 to 32 pixels 15 long endings, such as `bigtiff` and `procreate`, have a tag without text where the name does not fit. Having an icon does not mean that XPV opens a format; [Formats](#formats) says which it opens. `.nii.gz`, `.ome.tif` and `.ome.tiff` have none, because Windows sees only the last ending. Endings that other kinds of files use often, such as `.bin`, `.cal` and `.art`, have an icon but are not registered.
 
+### Icons
+
+`icons.json` is the registry: each ending and its ID, which is the icon group number in `XPV.Icons.dll` and, negated, the icon index in `DefaultIcon`. An ID never changes. A new ending gets `types_number(ending)`: from 0, for each lower-case letter or digit, number = (number × 31 + letter) mod 32749 + 1. Reserved are 0 (not a resource ID), 1 (`,-1` asks Windows for the number of icons) and 32512–32518 (Windows' own icons, as a precaution). If the number is taken or reserved, the check fails; then `types_number` needs a special case for that one ending. `XPV.exe`'s own icon (group 1) is in another file and does not clash.
+
+`assets/icons/<ending>.ico` is the source picture of each ending: PNG entries of 16, 20, 24, 32, 40, 48, 64, 96 and 256 pixels. The generator copies their bytes unchanged.
+
+To rebuild after adding an ending or changing a picture:
+
+1. For a new ending, add it to `names_of` or `types_other` if XPV is to register it, add `assets/icons/<ending>.ico`, and add its line to `icons.json` in ascending order.
+2. From the repository root, build and run the generator. It writes `build\XPV.Icons.dll`.
+
+```powershell
+$xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
+foreach ($n in 'tools\xpv-icons-pack', 'tests\xpv-icons-checks') {
+    $o = 'build\' + (Split-Path $n -Leaf)
+    & $xax edit graph\XPV.xax "$n.batch" "$o.xax"
+    & $xax verify "$o.xax" "$o.v"
+    & $xax resolve "$o.xax" "$o.s"
+    & $xax build "$o.s" "$o.exe" "$o.p"
+}
+(Start-Process build\xpv-icons-pack.exe -Wait -PassThru -WorkingDirectory $PWD).ExitCode
+(Get-FileHash build\XPV.Icons.dll).Hash.ToLower()
+```
+
+3. If the DLL changed on purpose, put the printed hash in `icons.json` as `sha256`.
+4. Run the check from the repository root; 0 is a pass. Read the exit code in PowerShell, as some shells keep only its low 8 bits.
+
+```powershell
+(Start-Process build\xpv-icons-checks.exe -Wait -PassThru -WorkingDirectory $PWD).ExitCode
+```
+
+The generator exits 1 for a damaged `icons.json`, 2 for a missing or damaged icon file, 3 for one ID used twice and 4 when it cannot write. The same inputs give the same bytes.
+
 ### Gallery
 
 `transactions/xpv-winui-gallery.batch` added the gallery and `transactions/xpv-winui-home.batch` rebuilt its page. The page takes the place of the settings page (`PAGE`), so wheel, drag, `Esc` and the resting state treat it the same way. It is made when it opens and dropped when it closes, so nothing is added before the first photo.
@@ -727,12 +760,15 @@ Tiles used to stay blank until a sharp small picture was made. `transactions/xpv
 - **Content:** `XPVsmall`, the photo's width and height, then a JPEG from Windows' encoder with its default quality. The pixels already have the screen's colours. The file is not trusted: too long, damaged, or larger than `THUMB`, and the photo is decoded as before and the file replaced.
 - **Writing** (`small_write`): after the window has the picture, on the same thread, from a copy. It goes to a file that ends in `.new` and is then renamed, so a torn file is never read.
 - **Not kept:** pictures with transparent pixels, those read from the small picture inside a photo while scrolling fast, photos that are only in the cloud, and photos that Windows encrypts (EFS). A photo on a drive that is locked later, such as BitLocker, is kept like any other.
-- **Limit:** one picture in 256 that is written adds up the folder. Above `SMALL_ALL` files go in the order of their names, which is random, until three quarters of it are left (`small_sweep`).
-- **Switch:** **Keep small pictures** in the settings, on by default. Off deletes the files and the folder. Every thread reads the value before it reads or writes, so other windows and the spare obey too.
+- **Last use:** a kept file's time of last write is when it was last read or written; reading renews it at most once a day.
+- **Limit:** `CacheLimit` in MB (128, 256, 500, 1000, 2000 or 5000; 500 when absent). `small_sweep` runs after each kept page, after one small
+  picture in 256 and when the limit is chosen. Above the limit the longest unused go until three quarters of it are left; pages keep at most
+  half of that, or what the small pictures leave free. Half-written `.new` files older than an hour go. A damaged file goes when it is read.
+- **Switch:** off removes every file XPV made there and the folder. Writers hold `Local\XPV.cache` and ask the switch again under it, so
+  nothing is left behind by one that was writing. Only XPV's own names are removed, and a folder that is a link is not used.
 
 | Limit | Value |
 | --- | --- |
-| `SMALL_ALL` | 500 MB |
 | `SMALL_MOST` | 256 KB, one file |
 
 #### Gallery folders
@@ -1082,7 +1118,7 @@ A photo that the person waited `PAGE_SLOW` or longer for is kept on disk at the 
 - **Name:** SHA-256 over the photo's size and time of change, `XPVpage1`, the size it is made for, the turn, and the path. A changed photo gets a new file.
 - **Content:** 64 bytes (`XPVpage1`, width and height, result, full size, orientation), then the pixels with the photo's own colours. The match to the screen comes after, so another screen can use the same file.
 - **Not trusted:** the width and height must fit the size that was asked for, and the file must have exactly their length. Otherwise the photo is decoded and the file replaced.
-- **The same rules** as for [small pictures](#small-pictures-on-disk): folder, switch, `SMALL_ALL` for both together, writing through a `.new` file, and nothing from the cloud or from files that Windows encrypts. In a clean-up kept pages go before small pictures.
+- **The same rules** as for [small pictures](#small-pictures-on-disk): folder, switch, one limit for both together, writing through a `.new` file, and nothing from the cloud or from files that Windows encrypts.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -1096,6 +1132,96 @@ A photo that the person waited `PAGE_SLOW` or longer for is kept on disk at the 
 | Page 4016 (`SINCE`) | Clock when the person began to wait, or 0 |
 | Block of the open photo | Block just above fit at 4016 and 4024, clock 4032, bytes in use 4040, tile count 4048, tile map 4056, tiles 4064 |
 | Detail job 8128 (`J_MOST`) | Most bytes of tiles |
+
+### Gallery tools, selection, settings page, filmstrip and flight
+
+Five transactions, each rooted at the one before. Where an earlier section says otherwise, this one holds.
+
+| Transaction | Content |
+| --- | --- |
+| `xpv-winui-organize` | Gallery list, selection, batch actions, favourites, ratings, the cache's limit and photo details |
+| `xpv-winui-preferences` | Settings page, visual editors, settings file |
+| `xpv-winui-strip` | Filmstrip on four sides |
+| `xpv-winui-flight` | A photo grows out of its tile and shrinks back |
+| `xpv-winui-smooth` | Opening from the gallery, small pictures, zoom, and faults found in the four above |
+
+#### Gallery list
+
+The list in s+LIST is the shown list: sorting and grouping reorder its name pointers, filtered names are kept
+aside, so the viewer follows the gallery. Records (size, time, shape, rating) are read by 4 low-priority threads
+through meta_look only when the order or a filter needs them; readers are told to stop, never waited for, and each
+frees its job with its last message. Layout places each group with a 36 DIP header; 32 pooled TextBlocks serve the
+headers in view. A watcher thread waits on the view's folders (names only), gathers 300 ms, and the window relists
+and merges: kept photos keep their name address (pictures are cached by it). Duplicates: equal sizes only are
+hashed with SHA-256 on a lowest-priority thread; cloud-only files are skipped.
+
+Closing: the message window goes with the main window's `WM_DESTROY` (`colour_window`). Before, a timer could still lay out the gallery after XAML had let go of its tree, a crash on close that the earlier builds had too.
+
+#### Selection and batch actions
+
+Block of 64 KB at s+2152, made on first use. Selection and favourites are tables by full path (FNV-1a, ASCII case folded, compared
+with CompareStringOrdinal); records never move, so workers may read while the window adds. Commands are posted to timer 24 so that
+dialogs never open inside an event. Jobs: header + 32-byte items (path, new path, outcome, temporary path) + letters; one job at a time.
+Copy/move/delete use IFileOperation with a progress sink (cancel = refusal in Pre*; a delete without TSF_DELETE_RECYCLE_IF_POSSIBLE is
+refused and asked about again). Outcomes are checked on disk, not taken from the call. Rename: all checks, journal
+%LOCALAPPDATA%\XPV\rename.journal (share 0, 256 MB at most; lines temp, old, new; "B" after step 1, "A" before a rollback; rename.journal.N while a line is open), temporary names, new names, never MoveFile over a
+file. Sizes, dates and stars are read on workers.
+
+Cancel takes effect at once: `pick_click` sets the job's flag, `pick_operation` stops filling the queue, and the progress sink returns `E_ABORT`. A photo that another program holds open for a moment is tried again before it counts as failed (`pick_rate_one`, `pick_move`), and XPV's own temporary files are always taken away (`pick_gone`). The gallery's keys (`F`, `Delete`, `F2`, `0` to `5`, `Ctrl+A`, `Ctrl+C`, `Ctrl+X`, `Ctrl+Z`, `Esc`) are fixed; the viewer's `F` is in the key table.
+
+#### Settings page and settings file
+
+The main XAML holds the simple cards (sections of other categories collapsed); the filmstrip, editor
+and shortcut parts are made when first shown. Events only queue work; timer 25 does it (so nothing is taken apart inside
+its own event). Cards move between up to three columns by the width. State: one block at s+2160 (16 KB).
+Settings file: JSON {"format":"XPV settings","version":1,"settings":{name:number|string}}, at most 64 KB, names and
+ranges from one table; anything unknown, repeated or out of range refuses the whole file. Folders: at most
+16 "X:\\..." paths, only exported when ticked.
+Photo bar order: `Menu` and `Bar` letters as before, plus '*' after a command (other look: name shown in the bar, name hidden
+in the menu's top row), '_' flexible space (bar, at most 4), '>' start of the More submenu (menu, once). Older versions
+drop unknown marks. bar_hidden decides what does not fit, for the real bar and the preview alike.
+
+#### Filmstrip on four sides
+
+`HKCU\Software\XPV` (DWORD): `FilmSide` 0 bottom, 1 top, 2 left, 3 right; `FilmSize` 32–160 (72); `FilmGap` 0–24 (4); `FilmMost` 10–40 % (25); `FilmHide` 0–10000 ms (2500); `FilmStay` (as the photo bar); `FilmRoom` (0).
+
+`film_layout` picks a mode: 1 joined (bottom, not reserved, default delay and visibility: inside the
+photo bar's grid), 2 own panel, 3 reserved band. In mode 3 `film_area` shrinks the client that `apply` fits and decodes for,
+and `film_zplace`, `film_preview`, `film_zoom_at` shift by the left or top band. Block at state+2168 (VirtualAlloc, 4096).
+Timer 26 hides a mode 2 panel. Changing the side makes new buttons (`film_unbutton`): moving the live ones made WinUI lose its whole accessibility tree.
+
+#### Flight
+
+`fly_run` moves only the composition visual of the `Canvas` that holds the picture elements (offset, scale and an inset clip) for 230 ms, block at state+2184, timer 28. It never waits for a decode, takes no pointer input, and any key, wheel turn, press or new photo ends it in its final state (`fly_end`). There is no flight when Windows' animation effects are off, in the list view, when less than half of the tile is in view, or when no picture of that very photo is there yet; the page then only fades.
+
+#### Opening from the gallery
+
+A photo picked in the gallery is decoded from the moment the pointer is pressed. The gallery stays up to 150 ms so
+the viewer opens sharp; after that it opens with what there is and the sharp picture fades in. A decode nobody wants
+any more stops (JPEG only), frees its memory and keeps no partial picture.
+
+A decode that is stopped before it begins reports `OP_ABORT` as well (`ahead_worker`); reported as done, it would have no bitmap and `show_now` would end the program with 54. A JPEG decode that is stopped later must not fall back to Windows' codec: `decode_worker_page` tests the cancel word before it calls `page_frame`. Block at state+2176, timer 29.
+
+#### Small pictures
+
+A file of `HEAVY_BYTES` or more in view, for which neither the thumbnail inside it nor the DC-only decode works, is
+given back to the window before it is decoded (`heavy_wait`, `heavy_back`) and noted (`G_HEAVY`). `gather_tiles` starts
+the other tiles in view first, and such long ones only while at most half the threads are busy. So progressive JPEGs do
+not wait for large baseline ones. The rest of the folder gets a quarter of the threads.
+
+#### Photo details kept on disk
+
+`meta_look` gives the file size, time of change, size in pixels, EXIF orientation, date taken (camera's local time) and rating of a photo.
+It keeps them in `XPVmeta1` in the same folder: 65,536 records of 64 bytes, each with a checksum, found by a SHA-256 of the path; no names.
+A record counts only while size and time of change are the same. JPEG and plain TIFF are read directly (XMP's rating before EXIF's, as
+Windows does; XMP's `CreateDate` when EXIF has no date); other formats through Windows' property system. Nothing is kept for photos that are
+only in the cloud or encrypted by Windows, or with the switch off.
+
+#### JPEG with restart markers
+
+A part of the scan that ended inside a restart interval took the wrong end for its data: `end // ri` was rounded down in both forms of `jf_decode_part` and in `jy_index_part`, so only 64 KB of the last interval were there and a longer one was read past its end (0xC0000005). All three now round up. Earlier builds have the fault.
+
+`gate_out` does nothing when the window's gate is gone, so closing during a decode no longer ends with 0xC0000005.
 
 ## Checks
 
@@ -1231,7 +1357,7 @@ For `xpv-format-more-checks`:
 | 16 | Number of decodes outside its limits, or not lowered for a huge photo |
 | 17 | A quick step or a coarse picture for a huge photo decided wrongly |
 
-`tests/xpv-settings-checks.batch` is rooted at `graph/XPV.xax` and checks the settings step without opening a window or touching the registry.
+`tests/xpv-settings-checks.batch` is rooted at `graph/XPV.xax` and checks the settings step without opening a window. Its registry is a hive file and its `LOCALAPPDATA` a folder, both in the working folder (exit 255 when that fails).
 
 | Exit bit | Failure |
 | --- | --- |
@@ -1266,6 +1392,79 @@ Bit 0 is also set for bits 8 and up, because a shell keeps only the low byte.
 | 4–7 | The same for GIF |
 | 8 | An APNG cut before its last frame plays on |
 | 9, 10 | PNG checksum; a frame that sticks out of the picture |
+
+`tests/xpv-organize-checks.batch` is rooted at graph/XPV.xax and works on made-up files in its working folder, with its own registry hive and
+`LOCALAPPDATA` there.
+
+| Exit bit | Failure |
+| --- | --- |
+| 0 | Menu and bar letters (other look, flexible space, More), the saved list, what a narrow bar hides |
+| 1 | Settings file: every value written and read back, undo, a cut or wrong file refused, size and UTF-8 limits |
+| 2 | Disk cache: longest unused first, the limit, other files kept, link folders not used, switch off empties |
+| 3 | Photo details store: kept answer, damaged record, changed time, wrong or cut store, switched off, cut JPEG |
+| 4 | Sorting, grouping, filters, name search, favourites only |
+| 5 | Rename pattern, real renames of made-up files, all back on a failure, a free name |
+| 6 | Rename journal: each step, taken names, lines XPV did not write, a journal set aside |
+| 7 | Favourites file: changes, damaged lines, a newer version, not ours, too large |
+| 8 | Filmstrip layout over sides, sizes, windows; values out of range |
+| 9 | Default keys, moving a shortcut, the favourite's letter 314 |
+| 11 | The private folder or registry could not be had; nothing ran |
+
+Bit 0 is also set for bits 8 and up.
+
+`tests/xpv-icons-checks.batch` is rooted at `graph/XPV.xax`, calls its `types_number`, `names_of`, `types_other` and `types_icon`, and reads `icons.json`, `assets/icons` and `build/XPV.Icons.dll`. It takes no argument and writes nothing.
+
+| Exit bit (value) | Failure |
+| --- | --- |
+| 1 | `icons.json` is missing or damaged; nothing else is checked |
+| 2 | Two endings with one number |
+| 4 | A reserved number |
+| 8 | An ID in `icons.json` differs from `types_number` |
+| 16 | An ending that XPV registers is not in `icons.json` |
+| 32 | The DLL is missing or damaged, or its groups are not exactly the registry's IDs |
+| 64 | `assets/icons` differs from the registry or from the DLL |
+| 128 | A group without the nine sizes, a missing or unused image, or a PNG size that differs from its entry |
+| 256 | The DLL's SHA-256 is not the one in `icons.json` |
+| 512 | `types_number` no longer gives its fixed test values |
+| 1024 | `types_icon` does not name the icon as `XPV.Icons.dll,-ID` |
+
+## Evidence, 2026-12-31, gallery tools, settings page, filmstrip, flight and opening
+
+XAX `8c1773c3` (the pin; newer commits were not looked for, by the owner's decision), Windows 11 build 26300, 3440x1440 at 100% scaling, 165 Hz. `xpv-winui-organize`, `-preferences`, `-strip`, `-flight` and `-smooth` follow the graph of `xpv-winui-tiles`, which is "Before". File operations were tested on made-up photos only; the owner's photos were read only and compared by numbers.
+
+On the installed build:
+
+- EXECUTED: all 18 check programs of XPV and the icon check, exit 0; the icon generator gives the same `XPV.Icons.dll`.
+- EXECUTED: the installed `XPV.exe` is the one that was tested, and replaying the 71 transactions gives `graph/XPV.xax`, byte for byte.
+- EXECUTED: photos opened from the gallery, stepped, zoomed and closed at random: 1,314 rounds in 15 runs (mixed formats, damaged files, made-up and the owner's photos). No crash, every run ended with 0. A sixteenth run hit the test's time limit before its end was recorded; its seed passed when run again.
+- EXECUTED: closed 0 to 400 ms after a pick, 36 times: always 0.
+- EXECUTED: flight on opening, going back and leaving; only a fade when the tile is out of view.
+- EXECUTED: a part of the live tests: selection, stars, favourites, filters, filmstrip clicks and waking, two gallery list tests.
+
+On the build before the last fix (a stopped JPEG decode was decoded again by Windows' codec), not run again:
+
+- EXECUTED: the whole live suite: copy, move, rename, undo and delete, every settings category, `F` given to another command, sorting, grouping, search, all four sides of the filmstrip. Another 1,641 random rounds.
+- EXECUTED: with Windows' animation effects taken as off (a test build), nothing flies.
+- EXECUTED: 21 made-up JPEGs with restart markers, whose size is not a multiple of the marker spacing, open; "Before" crashed on such files. No automatic check covers this.
+
+| MEASURED | Before | Now |
+| --- | --- | --- |
+| Gallery click to sharp, made-up photos, first time; again, median (longest) | 101 (202); 108 (198) ms | 15 (18); 13 (23) ms |
+| The same, the owner's photos | 128 (392); 39 (115) ms | 30 (157); 17 (22) ms |
+| Time a coarse picture shows first, the owner's photos, first time | 121 (364) ms | 2 (25) ms |
+| Click until the gallery is gone, the owner's photos, first time | 11 (52) ms | 23 (155) ms |
+| Cold start, median of 24 | 277 ms | 275 ms |
+| Arrow key held, largest folder, 3 runs: processor time | 11.6–16.6 s | 11.0–12.2 s |
+| The same, peak commit | 442–456 MB | 435–453 MB |
+| Arrow key held, second folder: processor time; peak commit | 19.1–27.6 s; 603–721 MB | 17.5–18.0 s; 563–632 MB |
+| Zoom, 104 MP, 17 notches, until settled (build before the last fix) | 198–646 ms | 194–597 ms |
+| **Slower:** scrolling 4,000 made-up photos for 25 s, slowest 1% of answers, 2 runs | 4.9; 11.1 ms | 28.3; 23.4 ms |
+| The same, answers over 50 ms of about 650; longest | 0; 22 ms | 1–2; 55 ms |
+| The same, small pictures made in that time | 4000 | 3664–3718 |
+| `XPV.exe` | 4.5 MB | 5.4 MB |
+
+- Limits: the target of 100 ms for a small picture is met for progressive JPEGs below 100 MP only, and only for the decode; baseline JPEG, HEIC and large PNG take 0.1–2 s. Only JPEG decodes can be stopped early. Fast zooming still has pauses of 0.1–0.4 s at its start, as before. With 4,000 selected files the first one moves after about 11 s, and the question before deleting for good comes after about 40 s. One of the owner's photos was not sharp within 6 s, before and now.
+- NOT RUN: Windows' own animation switch, touch, a screen reader by ear, moves to a second disk, scales other than 100%, real cloud-only and encrypted files, low memory.
 
 ## Evidence, 2026-12-30, tiles, colour card and kept pages
 

@@ -16,7 +16,7 @@ The fast, beautiful photo viewer for Windows 11.
 <tr>
 <td align="center" width="230"><h2>87 ms</h2>to a 12 MP photo, kept ready</td>
 <td align="center" width="230"><h2>3–7×</h2>faster than Microsoft Photos</td>
-<td align="center" width="230"><h2>2.7 MB</h2>app size. Photos: 527 MB</td>
+<td align="center" width="230"><h2>5.8 MB</h2>app size. Photos: 527 MB</td>
 <td align="center" width="230"><h2>27</h2>format families</td>
 </tr>
 </table>
@@ -46,9 +46,9 @@ The fast, beautiful photo viewer for Windows 11.
 | Memory, 12 MP photo | **71 MB** | 154 MB |
 | Memory, 50 MP photo | **73 MB** | 229 MB |
 | Memory, 100 MP photo | **80 MB** | 524 MB |
-| App size | **2.7 MB** | 527 MB |
+| App size | **5.8 MB** | 527 MB |
 
-<sub>Medians of 5 runs on one Windows 11 PC, 26 December 2026. XPV memory is for a first open. The 100 MP photo starts as a preview, then sharpens. XPV also needs Microsoft's shared Windows App Runtime. <a href="docs/benchmarks.md">How we measured</a></sub>
+<sub>Medians of 5 runs on one Windows 11 PC, 26 December 2026; app size 31 December. XPV memory is for a first open. The 100 MP photo starts as a preview, then sharpens. XPV also needs Microsoft's shared Windows App Runtime. <a href="docs/benchmarks.md">How we measured</a></sub>
 
 ## See it
 
@@ -60,14 +60,14 @@ The controls appear when you need them, then get out of the way.
 
 ### A gallery that respects your photos
 
-No cropping. Folders on the left, size on a slider, and every photo glides into place.
+No cropping. Search, sort, group and filter, or select many photos to copy, move, rename, rate or delete them.
 
 <img src="docs/images/gallery.webp" width="960" alt="The gallery with folders on the left and landscapes in rows, each in its own shape">
 
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/images/details.webp" alt="The details panel over a photo"><br><b>The story behind it.</b> Light, colours, camera, date and place. Copy or edit in a click.</td>
-<td width="50%" valign="top"><img src="docs/images/settings.webp" alt="The settings, with an editor for the right-click menu"><br><b>Make it yours.</b> Your menu, your buttons, your shortcuts.</td>
+<td width="50%" valign="top"><img src="docs/images/settings.webp" alt="The settings, with an editor for the right-click menu"><br><b>Make it yours.</b> Your menu, your buttons, your shortcuts, your filmstrip.</td>
 </tr>
 </table>
 
@@ -101,7 +101,7 @@ To open photos with a double-click, turn on **Open photos with XPV** in the sett
 
 ## Good to know
 
-- XPV views photos and edits their details. It does not edit pictures.
+- XPV views and organizes photos and edits their details. It does not edit pictures.
 - Windows 11, x64. There is no installer yet.
 - Closing XPV ends it: nothing stays in the background. **Keep XPV ready** in the settings changes that, for faster opening and about 60 MB of memory.
 - XPV keeps small copies of your photos for the gallery. A switch in the settings turns that off and deletes them.
@@ -115,7 +115,7 @@ XPV is a native WinUI 3 app written in [XAX](https://github.com/MrxSiN/XAX). Its
 <details>
 <summary><b>Build from source</b></summary>
 
-The canonical graph is `graph/XPV.xax`, the result of the sixty-six transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the seventy-one transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -131,7 +131,8 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-hold', 'xpv-winui-half', 'xpv-winui-exr', 'xpv-winui-heic', 'xpv-winui-ready', 'xpv-winui-few',
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
-    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions', 'xpv-winui-tiles') {
+    'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions', 'xpv-winui-tiles',
+    'xpv-winui-organize', 'xpv-winui-preferences', 'xpv-winui-strip', 'xpv-winui-flight', 'xpv-winui-smooth') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
