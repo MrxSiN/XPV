@@ -1270,7 +1270,7 @@ Windows prepares every file of a delete before it refuses the first one, about 4
 
 Behind the program lie the `ITEMS` (7) files, then a table of `ENTRY` (256) bytes for each: name, offset at 160, size at 168, SHA-256 at 176. The last 96 bytes are the mark `XPVSETUP`, the table's offset, the number of files, the version at 32 and the table's SHA-256 at 64. Every offset, size and name is checked before use and every file against its hash before it is written.
 
-Opened by hand, the setup first makes sure of the runtime: it runs the probe in a folder of its own under `%TEMP%`, and only when that fails Microsoft's installer with `--quiet`. Then it opens the window, which starts the same setup again with `/quiet` for the work. When the window is closed without installing, a runtime that was added goes again. With `/quiet` there is no window, and the setup:
+Opened by hand, the setup first makes sure of the runtime: it runs the probe in a folder of its own under `%TEMP%`, and only when that fails Microsoft's installer with `--quiet`. Then it opens the window, which starts the same setup again with `/quiet` for the work. When the window is closed without installing, a runtime that was added goes again, as far as Windows allows (below). With `/quiet` there is no window, and the setup:
 
 1. Makes sure of the runtime in the same way.
 2. Writes the new files beside the old ones as `.new`.
@@ -1279,13 +1279,15 @@ Opened by hand, the setup first makes sure of the runtime: it runs the probe in 
 5. Writes the same **Open with** values as the [settings](#file-types), never a default app. An update leaves them off when they are off.
 6. Adds the Start menu entry and the entry in Windows' installed apps. `RuntimeAdded` there names the packages of the runtime of which the user had none before: bit 0 main, 1 singleton, 2 and 3 the lifetime managers (DDLM) for x64 and x86, 4 framework.
 
-`Uninstall.exe` puts Windows back to how it was before XPV. It removes:
+`Uninstall.exe` puts Windows back to how it was before XPV, but for one shared package of Microsoft. It removes:
 
 - XPV's files, Start menu entry and entry in the installed apps
 - settings, favourites, small pictures and kept photos (`HKCU\Software\XPV`, `%LOCALAPPDATA%\XPV`)
 - the **Open with** values, and for every file type the choice of XPV as default app, so that Windows' own default is back. An earlier choice of another app cannot be restored: Windows forgets it when XPV is chosen, and lets no program set one
 - what Windows itself noted about XPV: recently used apps, notices about default apps, its name and its compatibility entry
 - the packages in `RuntimeAdded`, version 2.7.2 only. Windows keeps them when an app from the Store needs them. It cannot tell this for other apps, which would ask for the runtime again
+
+One thing stays: the framework package `Microsoft.WindowsAppRuntime.2` (x64 and x86). `Uninstall.exe` asks for its removal, and Windows refuses with 0x80073D02, "in use", even when no process has it loaded. `Remove-AppxPackage` gets the same answer (EXECUTED on Windows Server 2025, 31 December 2026: as administrator and without, with the other packages gone and no longer provisioned, and for two minutes). It is shared, does not start anything and is used again by the next app that needs it.
 
 When another copy of XPV, such as the portable one, has registered itself for photos, the third and fourth stay. A running program cannot delete itself, so `Uninstall.exe` moves to `%LOCALAPPDATA%\Temp`, and a `RunOnce` value deletes it at the next sign-in.
 

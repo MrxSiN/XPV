@@ -52,13 +52,13 @@ Initial release. It covers the whole history of the repository, from 24 to 31 De
 
 ### Windows
 
-- A setup with everything inside, which works offline and updates XPV too. Removing XPV puts Windows back to how it was. There is a portable zip as well.
+- A setup with everything inside, which works offline and updates XPV too. Removing XPV also removes its settings, small pictures and default app choices. There is a portable zip as well.
 - **Open with** registration, an icon for each file type, sharing, and setting a photo as desktop background or lock screen.
 - Names for screen readers on photos, buttons and details.
 
 ### Known limits
 
-- Windows 11 x64 only. The portable zip needs the Windows App Runtime 2.7. The setup is not signed.
+- Windows 11 x64 only. The portable zip needs the Windows App Runtime 2.7. The setup is not signed. After XPV is removed, Windows keeps Microsoft's shared runtime framework.
 - The window can be dark for a moment before the first photo appears.
 - XPV does not edit pictures. Network paths are not accepted.
 - Not tested: a real touch screen or pen, a second monitor, a real HDR screen and Narrator itself.
