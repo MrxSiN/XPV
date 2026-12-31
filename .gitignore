@@ -4,3 +4,10 @@ build/*
 !build/XPV.Icons.dll
 !build/XPV.provenance
 !build/XPV.sha256
+
+# The owner's development directives
+/01 - Family*
+/02 - Performance*
+/1 - XPV*
+/2 - Mandatory*
+/3 - Universal*

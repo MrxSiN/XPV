@@ -1,5 +1,0 @@
-Menu passed: the real WinUI context menu opened with all requested commands.
-Copy passed: image, file and path payloads used the displayed photo.
-Delete confirmation passed: Cancel preserved the file and selection.
-Targeting passed: actions followed the latest displayed photo.
-Exports passed: Save as preserved the bytes, rotate and flip matched known pixels, and resize produced the requested dimensions.

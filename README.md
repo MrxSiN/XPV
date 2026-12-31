@@ -8,9 +8,9 @@
 
 The fast, beautiful photo viewer for Windows 11.
 
-[Why XPV](#why-xpv) · [Proof](#proof) · [Get started](#get-started) · [Guide](docs/guide.md)
+**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Proof](#proof) · [Get started](#get-started) · [Guide](docs/guide.md)
 
-<img src="docs/images/tour.webp" width="920" alt="XPV in use: the gallery scrolls, a photo opens, the next ones follow, and the details slide in">
+<img src="docs/images/tour.webp" width="920" alt="XPV in use: the gallery scrolls, a photo grows out of its place, the next ones follow, a zoom, and back to the gallery">
 
 <table>
 <tr>
@@ -30,7 +30,8 @@ The fast, beautiful photo viewer for Windows 11.
 | ⚡ **Instant** | Double-click, and the photo is there. |
 | 🖼️ **Whole photos** | A gallery that shows every photo in its true shape. |
 | 🎨 **True colour** | Matched to your screen, from sRGB to Display P3. |
-| 📷 **Opens more** | HEIC, camera raw, PSD, JPEG XL, OpenEXR and more. |
+| 📷 **Opens more** | HEIC, camera raw, PSD, JPEG XL, OpenEXR and more, mostly with its own decoders. |
+| 🔭 **Goes big** | Photos up to 536 megapixels. In huge JPEG, HEIC and TIFF files only the part you look at is decoded. |
 | 🪶 **Light** | About half the memory of Microsoft Photos, or less. |
 | 🔒 **Private** | No account. No ads. Online only when you ask for a map. |
 
@@ -48,7 +49,7 @@ The fast, beautiful photo viewer for Windows 11.
 | Memory, 100 MP photo | **80 MB** | 524 MB |
 | App size | **5.8 MB** | 527 MB |
 
-<sub>Medians of 5 runs on one Windows 11 PC, 26 December 2026; app size 31 December. XPV memory is for a first open. The 100 MP photo starts as a preview, then sharpens. XPV also needs Microsoft's shared Windows App Runtime. <a href="docs/benchmarks.md">How we measured</a></sub>
+<sub>Medians of 5 runs on one Windows 11 PC, 26 December 2026; app size 31 December. XPV memory is for a first open. The 100 MP photo starts as a preview, then sharpens. Microsoft's Windows App Runtime, which the setup adds and the portable copy brings along, is not counted. <a href="docs/benchmarks.md">How we measured</a></sub>
 
 ## See it
 
@@ -56,18 +57,22 @@ The fast, beautiful photo viewer for Windows 11.
 
 The controls appear when you need them, then get out of the way.
 
-<img src="docs/images/viewer.webp" width="960" alt="A mountain photo filling the window, with the photo bar and small pictures at the bottom">
+<img src="docs/images/viewer.webp" width="960" alt="A mountain photo filling the window, with the filmstrip and photo bar at the bottom">
 
 ### A gallery that respects your photos
 
-No cropping. Search, sort, group and filter, or select many photos to copy, move, rename, rate or delete them.
+No cropping. Search, sort, group and filter thousands of photos, and scroll them smoothly.
 
 <img src="docs/images/gallery.webp" width="960" alt="The gallery with folders on the left and landscapes in rows, each in its own shape">
 
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/images/details.webp" alt="The details panel over a photo"><br><b>The story behind it.</b> Light, colours, camera, date and place. Copy or edit in a click.</td>
-<td width="50%" valign="top"><img src="docs/images/settings.webp" alt="The settings, with an editor for the right-click menu"><br><b>Make it yours.</b> Your menu, your buttons, your shortcuts, your filmstrip.</td>
+<td width="50%" valign="top"><img src="docs/images/settings.webp" alt="The settings, with a live editor for the right-click menu"><br><b>Make it yours.</b> Drag the menu and the photo bar into the shape you like.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/images/select.webp" alt="Four photos selected in the gallery, with a bar of commands"><br><b>Tidy up in one go.</b> Select many to copy, move, rename, rate or delete. <code>Ctrl+Z</code> undoes a rename.</td>
+<td valign="top"><img src="docs/images/shortcuts.webp" alt="The keyboard shortcuts, shown on a drawn keyboard"><br><b>Your shortcuts.</b> See every key on a keyboard, and change any of them.</td>
 </tr>
 </table>
 
@@ -82,14 +87,14 @@ GIF, APNG and WebP animations play. Some formats have limits or need a free Wind
 
 ## Get started
 
-1. Download `XPV-…-setup-x64.exe` from [Releases](https://github.com/MrxSiN/XPV/releases) and open it. Everything XPV needs is inside, so it works offline and without administrator rights.
-2. Open XPV from the Start menu.
+Take one from [Releases](https://github.com/MrxSiN/XPV/releases/latest). Both work offline and without administrator rights.
 
-The setup is not signed, so Windows may warn before it opens. `SHA256SUMS.txt` beside it holds its hash.
+| | |
+| --- | --- |
+| **Setup** `XPV-…-setup-x64.exe` | Open it, then choose **Set as default** at the end to open photos with a double-click. |
+| **Portable** `XPV-…-portable-x64.zip` | Unpack it and open `XPV.exe`. Nothing is installed. |
 
-To open photos with a double-click, choose **Set as default** at the end of the setup. To remove XPV, use **Installed apps** in Windows' settings: its settings and favourites go too, your photos stay.
-
-The portable zip needs no setup and nothing installed: unpack it and open `XPV.exe`. Microsoft's Windows App Runtime is in its folder.
+They are not signed, so Windows may warn before they open. `SHA256SUMS.txt` holds their hashes. To remove XPV, use **Installed apps** in Windows' settings: its settings and favourites go too, your photos stay.
 
 | Press | To |
 | --- | --- |
@@ -110,9 +115,9 @@ The portable zip needs no setup and nothing installed: unpack it and open `XPV.e
 
 ## For developers
 
-XPV is a native WinUI 3 app written in [XAX](https://github.com/MrxSiN/XAX). Its check programs are in this repository.
+XPV is a native WinUI 3 app written entirely in [XAX](https://github.com/MrxSiN/XAX): the viewer, its decoders, the setup and the check programs. Each change is a small transaction, and GitHub replays all of them to the same bytes for every release.
 
-[Internals and test evidence](docs/xpv.md) · [Changes](CHANGELOG.md) · [History](docs/handoff.md) · [Rules for contributors](AGENTS.md)
+[Internals and test evidence](docs/xpv.md) · [Changes](CHANGELOG.md) · [Rules for contributors](AGENTS.md)
 
 <details>
 <summary><b>Build from source</b></summary>
