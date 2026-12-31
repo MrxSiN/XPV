@@ -5,7 +5,7 @@
 ## Open a photo
 
 ```powershell
-.\build\XPV.exe 'D:\Photos\photo.jpg'
+& "$env:LOCALAPPDATA\Programs\XPV\XPV.exe" 'D:\Photos\photo.jpg'
 ```
 
 You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Animated GIF, PNG and WebP files play. Of a multipage file only the first page is shown.

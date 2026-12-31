@@ -82,12 +82,14 @@ GIF, APNG and WebP animations play. Some formats have limits or need a free Wind
 
 ## Get started
 
-1. Install the [Windows App Runtime 2.7](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads) (x64).
-2. Download this repository. The app is in `build`.
-3. Get Microsoft's [Foundation package 2.7.2](https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Foundation/2.7.2). Rename it to `.zip` and copy `runtimes\win-x64\native\Microsoft.WindowsAppRuntime.Bootstrap.dll` beside `XPV.exe`.
-4. Open `XPV.exe`, or drop a photo on it.
+1. Download `XPV-…-setup-x64.exe` from [Releases](https://github.com/MrxSiN/XPV/releases) and open it. Everything XPV needs is inside, so it works offline and without administrator rights.
+2. Open XPV from the Start menu.
 
-To open photos with a double-click, turn on **Open photos with XPV** in the settings.
+The setup is not signed, so Windows may warn before it opens. `SHA256SUMS.txt` beside it holds its hash.
+
+To open photos with a double-click, choose **Set as default** at the end of the setup. To remove XPV, use **Installed apps** in Windows' settings: its settings and favourites go too, your photos stay.
+
+The portable zip needs no setup, but Microsoft's [Windows App Runtime 2.7](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads) (x64) must be installed.
 
 | Press | To |
 | --- | --- |
@@ -102,7 +104,7 @@ To open photos with a double-click, turn on **Open photos with XPV** in the sett
 ## Good to know
 
 - XPV views and organizes photos and edits their details. It does not edit pictures.
-- Windows 11, x64. There is no installer yet.
+- Windows 11, x64.
 - Closing XPV ends it: nothing stays in the background. **Keep XPV ready** in the settings changes that, for faster opening and about 60 MB of memory.
 - XPV keeps small copies of your photos for the gallery. A switch in the settings turns that off and deletes them.
 
@@ -143,7 +145,7 @@ Copy-Item $graph graph\XPV.xax
 & $xax build build\XPV.snapshot.xax build\XPV.exe build\XPV.provenance
 ```
 
-Each command must exit 0. The expected hashes are in `build/XPV.sha256`. [Check programs](docs/xpv.md#checks)
+Each command must exit 0. The expected hashes are in `build/XPV.sha256`. [Check programs](docs/xpv.md#checks) · [Setup](docs/xpv.md#setup)
 </details>
 
 <sub>The pictures in the screenshots are computer-made. Microsoft, Windows and Microsoft Photos are trademarks of Microsoft. XPV is not affiliated with Microsoft.</sub>

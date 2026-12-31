@@ -1255,6 +1255,53 @@ Windows prepares every file of a delete before it refuses the first one, about 4
 | `JF_ONCE` | 16777216 | A larger file is decoded in parts in the background too |
 | `PJ_PROBE` | 192 | In a job: 1 while one file is asked about |
 
+## Setup
+
+`XPV-<version>-setup-x64.exe` installs XPV for the current user, without administrator rights and without a connection. Four programs rooted at `graph/XPV.xax` make it:
+
+| Batch in `tools` | Program |
+| --- | --- |
+| `xpv-setup.batch` | The setup, which does the work. The same file, without anything behind it, is `Uninstall.exe` |
+| `xpv-setup-ui.batch` | The window of both, in WinUI 3 |
+| `xpv-setup-probe.batch` | Exits 0 when the Windows App Runtime starts with the versions that `XPV.exe` asks for |
+| `xpv-setup-pack.batch` | Joins the setup, XPV's files, the window, the probe and Microsoft's runtime installer. It exits 1 for a damaged `setup.json`, 2 for a missing file, 3 for a Microsoft file that is not the pinned one and 4 when it cannot write |
+
+`setup.json` holds the version and the pins of Microsoft's files. Build the batches like the [icon programs](#icons), put `WindowsAppRuntimeInstall-x64.exe` and `Microsoft.WindowsAppRuntime.Bootstrap.dll` into `build`, and run `build\xpv-setup-pack.exe` from the repository root.
+
+Behind the program lie the `ITEMS` (7) files, then a table of `ENTRY` (256) bytes for each: name, offset at 160, size at 168, SHA-256 at 176. The last 96 bytes are the mark `XPVSETUP`, the table's offset, the number of files, the version at 32 and the table's SHA-256 at 64. Every offset, size and name is checked before use and every file against its hash before it is written.
+
+Opened by hand, the setup first makes sure of the runtime: it runs the probe in a folder of its own under `%TEMP%`, and only when that fails Microsoft's installer with `--quiet`. Then it opens the window, which starts the same setup again with `/quiet` for the work. When the window is closed without installing, a runtime that was added goes again. With `/quiet` there is no window, and the setup:
+
+1. Makes sure of the runtime in the same way.
+2. Writes the new files beside the old ones as `.new`.
+3. Ends a waiting spare with `XPV.exe /?endspare`. When a window is open it stops with 3; the setup's window then says so and tries again until XPV is closed.
+4. Puts all files in place, or none: the old ones are kept as `.old` until all are there.
+5. Writes the same **Open with** values as the [settings](#file-types), never a default app. An update leaves them off when they are off.
+6. Adds the Start menu entry and the entry in Windows' installed apps. `RuntimeAdded` there names the packages of the runtime of which the user had none before: bit 0 main, 1 singleton, 2 framework.
+
+`Uninstall.exe` puts Windows back to how it was before XPV. It removes:
+
+- XPV's files, Start menu entry and entry in the installed apps
+- settings, favourites, small pictures and kept photos (`HKCU\Software\XPV`, `%LOCALAPPDATA%\XPV`)
+- the **Open with** values, and for every file type the choice of XPV as default app, so that Windows' own default is back. An earlier choice of another app cannot be restored: Windows forgets it when XPV is chosen, and lets no program set one
+- what Windows itself noted about XPV: recently used apps, notices about default apps, its name and its compatibility entry
+- the packages in `RuntimeAdded`, version 2.7.2 only. Windows keeps them when an app from the Store needs them. It cannot tell this for other apps, which would ask for the runtime again
+
+When another copy of XPV, such as the portable one, has registered itself for photos, the third and fourth stay. A running program cannot delete itself, so `Uninstall.exe` moves to `%LOCALAPPDATA%\Temp`, and a `RunOnce` value deletes it at the next sign-in.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0, 1 | Done; refused by the user |
+| 2 | The file is damaged |
+| 3 | XPV is open |
+| 4 | The runtime could not be installed or started |
+| 5 | A file could not be written; nothing was changed |
+| 6 | Windows is older than 11 |
+
+WinUI cannot run before the runtime is there. Until then, and when it cannot be had, the setup uses Windows' own progress window and message boxes. The owner approved this on 31 December 2026, for the setup only.
+
+`.github/workflows/build.yml` replays the transactions, builds XPV and compares it with `build/XPV.sha256`, runs the checks, makes the setup, the portable zip and `SHA256SUMS.txt`, and cancels, installs, updates, opens and removes XPV on a clean machine. It runs for pull requests, by hand and for tags `v*`; a tag also makes a draft release with the text of `CHANGELOG.md`. Its PowerShell steps are an exception to the rule against scripts, approved by the owner on 31 December 2026 for this file only. Both exceptions are to be looked at again when XAX can do these jobs.
+
 ## Checks
 
 `tests/xpv-checks.batch` is rooted at the graph after `xpv-safe-decode` (`build/xpv-safe-decode.xax` in the build commands), and replaces its entry point with a check program for the decoder. That graph still has the 2^28 source limit. Without an argument it tests the fit, orientation and source-limit functions. With an image path it also decodes 600 deterministic mutations of that file (300 per pass, seed 2463534242) and looks for leaks. Exit code 0 is a pass.
@@ -1460,6 +1507,21 @@ Bit 0 is also set for bits 8 and up.
 | 256 | The DLL's SHA-256 is not the one in `icons.json` |
 | 512 | `types_number` no longer gives its fixed test values |
 | 1024 | `types_icon` does not name the icon as `XPV.Icons.dll,-ID` |
+
+## Evidence, 2026-12-31, setup
+
+Windows 11 Pro 26300, 96 dpi, dark theme. `XPV.exe` and its graph are unchanged. XAX `8c1773c3a58044fc9983ddf8b97d9d372159f319`. Setup `88af7e2c96a73240f353bed4dcd31557efc2254580bd513afc6d7402c6689f05`, `xpv-setup.exe` `6a2d97ac1a37ba656fcb4515f6143d029d60894417fe49865164d2274e54bdc9`, `xpv-setup-ui.exe` `6cb82d42db2c72afd9697f6d04811ddb9d6781954bd3ef0d0d1ab4e783eaaded`.
+
+| Check | Result |
+| --- | --- |
+| Quiet: install, update with a window open (3) and with a spare, **Open with** turned off before an update, a locked file (5), four kinds of damage (2), uninstall | EXECUTED, pass |
+| After the uninstall: files, settings, small pictures, default app choice with Windows' write lock, recent apps, notices and app entry gone; the choice of another app kept; the registry keys compared with before | EXECUTED, pass. One time stamp of Windows itself differs |
+| By the window's buttons: cancel, install and open, update while XPV is open and cancel, the same and close XPV, keep, uninstall | EXECUTED, pass |
+| Runtime cannot be installed (a stand-in for Microsoft's installer) | EXECUTED, exit 4, nothing left |
+| Real installation and removal of the runtime, and XPV on a machine without it | By the workflow, on GitHub's Windows Server 2025; see its log |
+| Light theme, high contrast, other scales, Narrator, Windows 11 without the runtime | NOT RUN |
+
+The registry of these runs is the private copy that Windows gives to programs started from a packaged app; the workflow uses the real one.
 
 ## Evidence, 2026-12-31, scrolling, zoom start and deleting for good
 

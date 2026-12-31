@@ -738,7 +738,7 @@ B3(P9:T0,P10:T1,P11:T1)
 N7 constant 43008 -> T1
 N8 add.wrap P10 N7 -> T1
 N9 stack.alloc -> T3,T4,T5 [16,8]
-N10 constant 8463501144874176600 -> T1
+N10 constant 8463501007435223128 -> T1
 N11 store.bits.le N9 N10 N9.R2 -> T5 [8,8]
 N12 address.offset N9 -> T3 [8]
 N13 constant 112 -> T1
@@ -2624,7 +2624,7 @@ B6(P16:T0,P17:T1,P18:T1,P19:T1)
 N30 constant 43008 -> T1
 N31 add.wrap P17 N30 -> T1
 N32 stack.alloc -> T4,T5,T6 [16,8]
-N33 constant 8463501144874176600 -> T1
+N33 constant 8463501007435223128 -> T1
 N34 store.bits.le N32 N33 N32.R2 -> T6 [8,8]
 N35 address.offset N32 -> T4 [8]
 N36 constant 112 -> T1
@@ -5802,24 +5802,24 @@ N23 address.offset N14 -> T3 [24]
 N24 constant 7236828443233971817 -> T1
 N25 store.bits.le N23 N24 N22 -> T5 [8,8]
 N26 address.offset N14 -> T3 [32]
-N27 constant 7598264642915362336 -> T1
+N27 constant 8388361604007290400 -> T1
 N28 store.bits.le N26 N27 N25 -> T5 [8,8]
 N29 address.offset N14 -> T3 [40]
-N30 constant 8023455250267727220 -> T1
+N30 constant 8462080124508926821 -> T1
 N31 store.bits.le N29 N30 N28 -> T5 [8,8]
 N32 address.offset N14 -> T3 [48]
-N33 constant 8031166529856893557 -> T1
+N33 constant 8317995058618966130 -> T1
 N34 store.bits.le N32 N33 N31 -> T5 [8,8]
 N35 address.offset N14 -> T3 [56]
-N36 constant 13081308401180787 -> T1
+N36 constant 51098860942112 -> T1
 N37 store.bits.le N35 N36 N34 -> T5 [8,8]
 N38 constant 65001 -> T1
 N39 constant 0 -> T1
-N40 constant 64 -> T1
-N41 constant 64 -> T1
+N40 constant 63 -> T1
+N41 constant 63 -> T1
 N42 call.foreign entity=7843bda4e3d18b40b3c6c6e0599f3e14df7b0ffaa206b350c73b65b217f58d31 N38 N39 N14 N40 N13 N41 P25 N37 -> T6,T0,T5
 N43 stack.end N14.R1 N42.R2
-N44 constant 126 -> T1
+N44 constant 124 -> T1
 N45 add.wrap N13 N44 -> T1
 N46 constant 33 -> T1
 N47 call.direct entity=@su_box N42.R1 P26 N46 -> T0,T1
