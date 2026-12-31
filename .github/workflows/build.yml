@@ -127,20 +127,34 @@ jobs:
           VERSION: ${{ steps.pins.outputs.version }}
         run: |
           function Run($file, $arguments) { $p = Start-Process $file $arguments -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(900000)) { throw "$file hangs" }; $p.ExitCode }
-          $probe = (Start-Process build\xpv-setup-probe.exe -Wait -PassThru).ExitCode
-          'Runtime before: 0x{0:x}' -f $probe
-          if (-not $probe) { Write-Warning 'This machine already has the runtime, so its installation is not tested' }
+          function Probe { (Start-Process build\xpv-setup-probe.exe -Wait -PassThru).ExitCode }
+          function Runtime { (Get-AppxPackage | Where-Object Name -match 'WindowsAppRuntime\.2|WinAppRuntime' | ForEach-Object PackageFullName | Sort-Object) -join "`n" }
+          $before = Runtime; $had = -not (Probe); "Runtime before: $had"; $before
+          if ($had) { Write-Warning 'This machine already has the runtime, so its installation is not tested' }
           $setup = (Resolve-Path "build\release\XPV-$env:VERSION-setup-x64.exe").Path
-          $home_ = "$env:LOCALAPPDATA\Programs\XPV"; $list = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XPV'
+          $folder = "$env:LOCALAPPDATA\Programs\XPV"; $list = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XPV'
+
+          $p = Start-Process $setup -PassThru; $null = $p.Handle
+          foreach ($i in 1..300) { $w = Get-Process xpv-setup-ui -ErrorAction Ignore | Where-Object MainWindowHandle -ne 0; if ($w -or $p.HasExited) { break }; Start-Sleep 1 }
+          if (-not $w) { throw 'The setup shows no window' }
+          "The window came after $i s"; Start-Sleep 3; $null = $w.CloseMainWindow()
+          if (-not $p.WaitForExit(300000)) { throw 'The setup does not end' }
+          "cancel $($p.ExitCode)"; if ($p.ExitCode -ne 1 -or (Test-Path $folder)) { throw 'cancel' }
+          if ((Runtime) -ne $before) { Runtime; throw 'Cancelling left the runtime' }
+
           foreach ($time in 'install', 'update') { $code = Run $setup '/quiet'; "$time $code"; if ($code) { throw $time } }
-          if ((Start-Process build\xpv-setup-probe.exe -Wait -PassThru).ExitCode) { throw 'The runtime does not start' }
+          if (Probe) { throw 'The runtime does not start' }
           if (-not (Test-Path $list)) { throw 'not listed' }
-          $xpv = Start-Process "$home_\XPV.exe" -PassThru; $null = $xpv.Handle; Start-Sleep 10; $xpv.Refresh()
+          Runtime
+          $xpv = Start-Process "$folder\XPV.exe" -PassThru; $null = $xpv.Handle; Start-Sleep 10; $xpv.Refresh()
           "XPV runs: $(-not $xpv.HasExited), window: $($xpv.MainWindowHandle -ne 0)"
           if ($xpv.HasExited -or -not $xpv.MainWindowHandle) { throw 'XPV did not open' }
           $null = $xpv.CloseMainWindow(); if (-not $xpv.WaitForExit(20000)) { throw 'XPV did not close' }
-          $code = Run "$home_\Uninstall.exe" '/quiet'; "uninstall $code"
-          if ($code -or (Test-Path $home_) -or (Test-Path $list) -or (Test-Path 'HKCU:\Software\Classes\XPV.jpg')) { throw 'uninstall' }
+
+          $code = Run "$folder\Uninstall.exe" '/quiet'; "uninstall $code"
+          $left = $folder, $list, 'HKCU:\Software\XPV', "$env:LOCALAPPDATA\XPV", 'HKCU:\Software\Classes\XPV.jpg' | Where-Object { Test-Path $_ }
+          if ($code -or $left) { throw "uninstall left: $left" }
+          if ((Runtime) -ne $before) { Runtime; throw 'Uninstalling left the runtime' }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
