@@ -1,0 +1,63 @@
+# Changelog
+
+## v1.0.0
+
+Initial release. It covers the whole history of the repository, from 24 to 31 December 2026.
+
+### Viewing
+
+- Native WinUI 3 window for Windows 11 x64, with a title bar and icon that follow the app theme.
+- Zoom and pan at full resolution with mouse, touch and pen. Sharp pixels from 300%, with a setting.
+- Large progressive JPEGs show a first picture at once, and the sharp one fades in.
+- Only the visible part of huge JPEG and HEIC photos is decoded, and TIFF is read in parts. Parts already seen are kept.
+- Animated GIF, PNG and WebP files play.
+- Fullscreen, rotation on screen, slideshow, and windows sized to the photo.
+
+### Browsing
+
+- Next and previous photo in the folder, with sharp pictures while an arrow key is held.
+- A filmstrip at the bottom, top, left or right.
+- A photo bar and a right-click menu, both with editors. Every shortcut of the viewer can be changed.
+
+### Gallery
+
+- Whole photos in rows, with folders, a navigation pane, search, sorting, grouping and filters.
+- Select many photos to copy, move, rename, rate, mark as favourites or delete them.
+- Small pictures kept on disk so that folders fill faster, with a switch that deletes them.
+
+### Photo details
+
+- A panel with a light chart, the main colours, camera, date, colour profile and place. Each value can be copied.
+- Editing of details such as title, tags, rating and date taken.
+- A small OpenStreetMap map and a Google Maps link, used only when you ask.
+
+### Formats
+
+- JPEG, PNG, BMP, GIF, TIFF and BigTIFF, WebP, HEIC, JPEG XL, JPEG 2000 and SVG.
+- QOI, TGA, PCX, PNM, DDS, ICNS, ICO, CUR, PSD, Radiance HDR, OpenEXR, PFM, SGI, Sun raster, Amiga IFF, WBMP and XBM.
+- The JPEG inside camera raw files. AVIF and other camera raw files need a Windows codec.
+- Some formats are only partly supported. [Formats](docs/formats.md) lists the limits.
+
+### Colour
+
+- Photos are matched to the colours of the screen, and bright (PQ and HLG) ones are fitted to its brightness. There is no HDR output.
+
+### Speed and memory
+
+- XPV's own decoders use several threads. One memory limit covers them all, with a setting.
+- Photos that were slow to open are kept on disk for the next time.
+- Smooth scrolling in very large galleries and no pause when a zoom starts.
+- Small pictures of large photos fill in faster, and the question before thousands of photos are deleted for good comes at once.
+- Nothing stays in the background after closing. **Keep XPV ready** is optional.
+
+### Windows
+
+- **Open with** registration, an icon for each file type, sharing, and setting a photo as desktop background or lock screen.
+- Names for screen readers on photos, buttons and details.
+
+### Known limits
+
+- Windows 11 x64 only. The Windows App Runtime 2.7 is needed.
+- The window can be dark for a moment before the first photo appears.
+- XPV does not edit pictures. Network paths are not accepted.
+- Not tested: a real touch screen or pen, a second monitor, a real HDR screen and Narrator itself.

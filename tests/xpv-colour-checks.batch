@@ -1,5 +1,5 @@
-R 56833b60d3e9fc6c637cfe7c54e6484d8692c7174bd264f20851456808d7fbdc
-F4953
+R 87b8a8000c0fbcf7ab137b738620c435f545ca1e4b0a7e2fc75d13714667abeb
+F1117
 define @x_IStream_3_4
 object 6 0x9202666f726569676e2d66756e6374696f6e2d76310777696e36342d630b636f6d3a4953747265616d08767461626c653a33058c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b528c19ff215f417b48484c90f25f7bbb2482d1efe6743c38f9f5fefe7b48684b52ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b0270bc721413a0e348b918104f74735b38a2f0fa24d6faaf4597eff803ef931a6cea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
 end
@@ -2005,7 +2005,7 @@ N8 constant 16 -> T1
 N9 add.wrap N2 N8 -> T1
 N10 constant 1 -> T1
 N11 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012a033824e N7 N9 N10 -> T0
-N12 call.direct entity=74ca38d24150e7eccb12589107ed9ac95a0b1e0ac1df56892a1d936766fbee59 N11 P1 P2 N2 -> T0
+N12 call.direct entity=f8b0b5b0ff46ea3b7b2d4f6d2401f0a1ee18228c2e0e94540f25ec5298906f39 N11 P1 P2 N2 -> T0
 ret N12
 T0 form3 ea03b918f20d0a81a33884ee817f029b0acdbece68ae2d7bd3eeb935ccf3485b
 T1 bits64
@@ -2635,7 +2635,7 @@ N110 call.direct entity=38b07cb2990b807cf9f724288b7b6e75beb40a90cd5382ffee714012
 N111 call.direct entity=@want_adobe_srgb N110 P45 -> T0
 N112 constant 1 -> T1
 N113 constant 16 -> T1
-N114 call.direct entity=752c620b47d4bdf5db6439914046a059d18f28fb128b4d95ba2775d78f4d4c24 N111 N83.R1 N112 N113 -> T0,T1
+N114 call.direct entity=fcdb915b6c2641313a7305aa938a31ffda40c35f0853613f2e894143584d567b N111 N83.R1 N112 N113 -> T0,T1
 N115 constant 0 -> T1
 N116 int.compare N114.R1 N115 -> T6 [1]
 N117 int.zero.extend N116 -> T1
@@ -2684,7 +2684,7 @@ N153 call.direct entity=@put_floats N150 N152 -> T0
 N154 call.direct entity=@want_floats N153 P71 -> T0
 N155 constant 2 -> T1
 N156 constant 16 -> T1
-N157 call.direct entity=752c620b47d4bdf5db6439914046a059d18f28fb128b4d95ba2775d78f4d4c24 N154 P75 N155 N156 -> T0,T1
+N157 call.direct entity=fcdb915b6c2641313a7305aa938a31ffda40c35f0853613f2e894143584d567b N154 P75 N155 N156 -> T0,T1
 N158 constant 0 -> T1
 N159 int.compare N157.R1 N158 -> T6 [1]
 N160 int.zero.extend N159 -> T1
@@ -2828,4 +2828,4 @@ T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 T3 bits32
 T4 bits64
 end
-replace F4953 @checks_entry
+replace F1117 @checks_entry

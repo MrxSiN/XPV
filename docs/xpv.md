@@ -714,7 +714,7 @@ Small pictures come from the filmstrip's cache and threads. While the gallery is
 | --- | --- | --- |
 | `TILES` | 120 | Most photos on screen: in a large window the rows get higher |
 | `TILES_AT_ONCE` | 150 | Most small pictures wanted at once; less than `KEPT` |
-| `TILES_ALL`, `TILE_SHEET` | 512, 32 | Buttons; buttons made at once |
+| `TILES_ALL`, `TILE_SHEET` | 512, 8 | Buttons; buttons made at once |
 | `TILE_GAP`, `TILE_EDGE` | 6, 24 DIP | Space between photos and beside them |
 | `SIZE_LEAST`, `SIZE_FIRST`, `SIZE_MOST` | 100, 160, 280 DIP | Height of a row; the slider moves in steps of 20 |
 | `SHAPERS`, `SHAPE_READ`, `SHAPES_MS` | 4, 8192 bytes, 40 ms | Reading the shapes |
@@ -1223,6 +1223,38 @@ A part of the scan that ended inside a restart interval took the wrong end for i
 
 `gate_out` does nothing when the window's gate is gone, so closing during a decode no longer ends with 0xC0000005.
 
+### Scrolling, zoom start, small pictures and deleting for good
+
+`transactions/xpv-winui-fluid.batch` follows `xpv-winui-smooth`. Where an earlier section says otherwise, this one holds.
+
+#### Scrolling
+
+Each tile used to be made with its ring, check mark, heart and stars, 32 tiles at once, in the middle of a scroll. Now `pick_over` makes these four parts for a tile when its photo is first selected, a favourite or rated, a sheet has 8 tiles, and `sheets_ahead` (timer `AHEAD_T`) makes the sheets that will be needed one at a time while nothing else happens. `list_heads` returns at once when no group header is in view and none is left to hide (`LS_HEADED`).
+
+#### Start of a zoom
+
+Windows does not pass a thread's priority on. Decoder threads made by a low-priority thread ran at normal priority and held back the window. `crew_like` gives each new thread the priority of its maker, and `detail_worker` runs below normal.
+
+#### Small pictures of large photos
+
+- At 1/8 size only the DC value of a block is used (`jf_dot`). `jf_pairs` makes a table of 2^`JF_PAIRB` entries for each component that passes several AC codes at once (`jf_pair`, `jf_skim`).
+- A small picture made in the background is decoded on one thread and in one pass when the file is smaller than `JF_ONCE`: more photos at once instead of more threads for each. PNG uses `GENTLE_SHARE` in the same way.
+- Decoder threads that wait for each other sleep (`WaitOnAddress`, `WakeByAddressAll`) and no longer spin.
+
+#### Deleting for good
+
+Windows prepares every file of a delete before it refuses the first one, about 40 s for 4,000. `pick_operations` now asks about one file first; the sink refuses this probe too, so it deletes nothing. If the Recycle Bin refuses that file, `pick_alike` marks the files beside it that have the same attributes, are at least as large and have a path at least as long, and the rest are asked about in the same way. `pick_purge_worker` waits up to a second for a file that something is reading, such as XPV's own small pictures (`pick_erase`).
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `AHEAD_T` | 30 | Timer that makes tiles ahead of a scroll |
+| `LS_HEADED` | 408 | In the list's block: groups at the last layout of the headers |
+| `GENTLE_SHARE` | 2 | Threads in the background: the processors divided by this |
+| `JF_PAIRB`, `JF_PAIRS` | 11, 16384 | Bits looked up at once; bytes of one table |
+| `JF_PAIR`, `JF_C_PAIRS` | 10813440, 240 | Place of the tables in the decoder's memory; of the table's address in a component |
+| `JF_ONCE` | 16777216 | A larger file is decoded in parts in the background too |
+| `PJ_PROBE` | 192 | In a job: 1 while one file is asked about |
+
 ## Checks
 
 `tests/xpv-checks.batch` is rooted at the graph after `xpv-safe-decode` (`build/xpv-safe-decode.xax` in the build commands), and replaces its entry point with a check program for the decoder. That graph still has the 2^28 source limit. Without an argument it tests the fit, orientation and source-limit functions. With an image path it also decodes 600 deterministic mutations of that file (300 per pass, seed 2463534242) and looks for leaks. Exit code 0 is a pass.
@@ -1408,6 +1440,7 @@ Bit 0 is also set for bits 8 and up, because a shell keeps only the low byte.
 | 7 | Favourites file: changes, damaged lines, a newer version, not ours, too large |
 | 8 | Filmstrip layout over sides, sizes, windows; values out of range |
 | 9 | Default keys, moving a shortcut, the favourite's letter 314 |
+| 10 | Deleting: a file that is being read, and what the Recycle Bin refused |
 | 11 | The private folder or registry could not be had; nothing ran |
 
 Bit 0 is also set for bits 8 and up.
@@ -1427,6 +1460,33 @@ Bit 0 is also set for bits 8 and up.
 | 256 | The DLL's SHA-256 is not the one in `icons.json` |
 | 512 | `types_number` no longer gives its fixed test values |
 | 1024 | `types_icon` does not name the icon as `XPV.Icons.dll,-ID` |
+
+## Evidence, 2026-12-31, scrolling, zoom start and deleting for good
+
+One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061), `XPV.exe` SHA-256 `b358241f…` built from graph `1307dded…`. Before is the build of `xpv-winui-smooth`. Made-up photos unless the table says real; those were only read.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All 18 check programs and the icon check exit 0. The icon file is packed again byte for byte. The replay of all 72 transactions gives the same graph. |
+| `EXECUTED` | New organize check 10: a file that is being read is deleted once it is free, and what the Recycle Bin refuses is found. No broken variant was made for it. |
+| `EXECUTED` | 700 photos decoded by the old and the new build are the same. |
+| `EXECUTED` | 469 random picks, each left again after 0–400 ms, in made-up, damaged and real photos, and 31 closes 0–400 ms after a pick: no crash, exit code 0. |
+| `EXECUTED` | Two folders of 3,000 and 500 photos changed 30 times, 60 ms apart: the longest answer took 15 ms, and every tile in view was back in its place. |
+| `EXECUTED` | Four photos opened from the gallery after another one: the earlier photo is never seen in the middle of the window. |
+| `EXECUTED` | Wheel over the filmstrip, back and forth, up to 40 turns: no empty small picture, longest answer 20 ms. |
+| `EXECUTED` | Without the runtime `XPV.exe` ends with exit code 2 and no message (tried with a copy that asks for a version that does not exist). |
+| `MEASURED` | Times below. |
+| `FAILED` | Of 42 starts 10 show a dark middle for a moment before the photo: about 20 ms where it was timed, 164 ms once while other tests ran. The build before does so too. The window itself never moves or changes size. |
+| `NOT RUN` | A second monitor, HDR switched on, another display scaling, a touchpad or high-resolution wheel, files that are not in the file cache. |
+
+| Case | Before | Now |
+| --- | --- | --- |
+| Scrolling 4,000 photos, 99th percentile of the time between frames | 44 ms | 6 ms |
+| Longest pause while zooming a 104-megapixel JPEG | 63–347 ms | 13–14 ms |
+| 40 large JPEG photos, start until all small pictures are on disk | 1.7–1.8 s | 1.1–1.2 s |
+| 10 large HEIC photos, the same | 1.7–1.8 s | 1.7 s |
+| 16 large PNG photos, the same | 11.7 s to over 15 s | 1.7–1.8 s |
+| Question before 4,000 photos are deleted for good | 34–39 s | 0.15–0.23 s |
 
 ## Evidence, 2026-12-31, gallery tools, settings page, filmstrip, flight and opening
 

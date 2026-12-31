@@ -78,7 +78,7 @@ The bar at the bottom copies, moves, renames, favourites, rates and deletes the 
 | `F` | Favourite. Favourites are XPV's own list on this PC |
 | `0` to `5` | Stars, written into the photo so that other programs see them. JPEG and PNG can hold them; XPV says so when a photo cannot |
 
-If a name is taken where you copy or move to, XPV asks once: keep both, skip, or replace. With thousands of photos the first file can take some seconds.
+If a name is taken where you copy or move to, XPV asks once: keep both, skip, or replace. With thousands of photos a move or copy can take some seconds to start.
 
 ## Photo details
 
