@@ -1,3 +1,0 @@
-Slow creation passed: the dispatcher accepted a replacement while creation was blocked, then removed the superseded directory.
-Failed creation passed: the filesystem error was reported with no worker or occupied queue slot.
-Failed cleanup passed: a real sharing violation blocked retirement, input stayed responsive, and retry removed the directory before replacement published.

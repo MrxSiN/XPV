@@ -1,7 +1,7 @@
 # XPV AI instructions
 
 XPV is a Windows 11 x64 photo viewer. Read the numbered directives in this folder and the shared family contracts
-before changing anything. A stricter rule wins; ask the owner when two rules conflict.
+before changing anything. They are kept on the owner's PC and ignored by Git; without them, follow this file. A stricter rule wins; ask the owner when two rules conflict.
 
 ## Project: XPV
 
@@ -16,8 +16,8 @@ before changing anything. A stricter rule wins; ask the owner when two rules con
   Limits and memory offsets are named in `docs/xpv.md`; update it with the graph.
 - Windows' image codecs (WIC) are the current decoding path. A third-party codec needs the owner's approval.
 - WinUI 3 is the only UI. Do not add a Win32 window or another UI stack.
-- The `photo-*` graphs, their transactions, the other files in `docs` and the logs in `out` are PhotosX history. Keep
-  them unchanged.
+- PhotosX, the program before XPV, was removed on 31 December 2026 with the owner's approval. Its graphs, documents and
+  logs are in the Git history and under the tag `v1.0.0`.
 
 <!-- ecosystem-policy:begin version=2.0.0 repository=XPV -->
 

@@ -8,7 +8,7 @@
 & "$env:LOCALAPPDATA\Programs\XPV\XPV.exe" 'D:\Photos\photo.jpg'
 ```
 
-You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Animated GIF, PNG and WebP files play. Of a multipage file only the first page is shown.
+In the portable copy, `XPV.exe` is in the folder you unpacked. You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Animated GIF, PNG and WebP files play. Of a multipage file only the first page is shown.
 
 **F11** or **Alt+Enter** toggles fullscreen. **Esc** closes the settings or the gallery, leaves fullscreen, or closes the window. Opening `XPV.exe` without a photo shows the gallery. Network paths are rejected.
 
@@ -100,7 +100,7 @@ The gear in the dock or `Ctrl+,` opens the settings. A list at the left has Appe
 
 ## File types
 
-**Open photos with XPV** adds XPV to **Open with** and gives each photo format an icon with its name, for folders shown without thumbnails. An icon appears when XPV is the default app for the format, or when no app is. Choose default apps with **Open Windows settings**. Keep `XPV.Icons.dll` beside `XPV.exe`. [File types](xpv.md#file-types)
+**Open photos with XPV** adds XPV to **Open with** and gives each photo format an icon with its name, for folders shown without thumbnails. An icon appears when XPV is the default app for the format, or when no app is. Choose default apps with **Open Windows settings**. Keep `XPV.Icons.dll` beside `XPV.exe`. Before you move or delete a portable copy, switch **Open photos with XPV** off. [File types](xpv.md#file-types)
 
 ## Large photos
 

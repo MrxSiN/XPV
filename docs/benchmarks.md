@@ -38,7 +38,7 @@ XPV against Microsoft Photos, 26 December 2026. All results are `MEASURED`: medi
 | XPV, 31 December 2026 (graph root `56833b60`) | 5.4 MB, and 0.4 MB for the same DLL |
 | Microsoft Photos | 527 MB installed |
 
-XPV also needs the shared Windows App Runtime, which is not counted. The optional file type icons, `XPV.Icons.dll`, add 2.7 MB.
+XPV also needs the Windows App Runtime, which is not counted. The setup adds Microsoft's shared one; the [portable copy](xpv.md#portable-copy) has its files in its own folder, 65 MB in all, and starts as fast. The optional file type icons, `XPV.Icons.dll`, add 2.7 MB.
 
 ## Method
 
@@ -55,4 +55,4 @@ XPV also needs the shared Windows App Runtime, which is not counted. The optiona
 - While it waits, the hidden copy uses about 60 MB of memory.
 - Microsoft Photos was started without a waiting process of its own.
 - XPV is not faster with every format. AVIF, JPEG XL, JPEG 2000 and some others miss our 100 ms target: [times by format](formats.md#support-and-speed).
-- `NOT RUN`: other viewers in this round, a slow disk, a battery-powered PC. An [older comparison](handoff.md#no-opening-animation-and-a-second-comparison) includes ImageGlass.
+- `NOT RUN`: other viewers in this round, a slow disk, a battery-powered PC. An [older comparison](https://github.com/MrxSiN/XPV/blob/v1.0.0/docs/handoff.md#no-opening-animation-and-a-second-comparison) includes ImageGlass.

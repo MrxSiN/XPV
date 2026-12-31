@@ -1,3 +1,0 @@
-Zoom passed: the WinUI controls enlarged and panned the fitted surface, reduced zoom and restored fit.
-Navigation passed: Left and Right and both buttons opened adjacent fixtures, reset zoom and stopped at folder boundaries.
-Folder passed: list selection, refresh and empty folder state.

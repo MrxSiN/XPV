@@ -224,7 +224,7 @@ For a page, `native_page` gets the size of the box and gives the pixels in the s
 
 `transactions/xpv.batch` and `transactions/xpv-safe-decode.batch` hold the icon, argument and path checks, the decoder, the decode thread body, the fit function and the failure box. They also hold the original Win32 window, which `transactions/xpv-winui.batch` replaces together with the entry point. Each later transaction is rooted at the one before: `-controls` (photo before window, natural size, window sizing, keyboard), `-zoom` (zoom, pan, full detail), `-limit` (raises `max_source_pixels` from 2^28), `-pan` (skips detail decodes that would show nothing new), `-preview` (first-pass preview of progressive JPEGs), `-parallel` (moves it to its own thread), `-preview-fast` (faster preview decoder), `-startup` (no opening animation), `-icon` (window icon and title bar theme), `-spare` (ready spare and its menu), `-fade` (cross-fade from a softer picture to a sharper one), `-eighth` and `-quarter` (complete screen-sized picture of a very large progressive JPEG without the Windows decode), `-formats`, `-more-formats` and `-jpeg2000` (formats decoded by XPV), `-fullscreen` (window placement and held keys) and `-touch` (touch, pen and the photo's name for screen readers), `-tiff-gif` and `-png` (more formats decoded by XPV), and `-jpeg-threads` (large progressive JPEGs on three threads). [Build commands](../README.md#for-developers)
 
-`XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs.
+`XPV.exe` needs `Microsoft.WindowsAppRuntime.Bootstrap.dll` (2.7.2, x64) beside it and the installed Windows App Runtime 2.7. Without the DLL the Windows loader ends the process with `0xC0000135` before any XPV code runs. The [portable copy](#portable-copy) needs neither.
 
 The decode thread starts before the runtime bootstrap. Its wrapper reads a message-only window handle from the shared record (offset 32), runs the decode, starting the preview thread first when the file allows one (below), and posts `WM_APP` as its last action. Only the UI thread calls XAML or runs delegates. Closing during a decode leaves the record and thread to process exit.
 
@@ -1287,7 +1287,7 @@ Opened by hand, the setup first makes sure of the runtime: it runs the probe in 
 - what Windows itself noted about XPV: recently used apps, notices about default apps, its name and its compatibility entry
 - the packages in `RuntimeAdded`, version 2.7.2 only. Windows keeps them when an app from the Store needs them. It cannot tell this for other apps, which would ask for the runtime again
 
-One thing stays: the framework package `Microsoft.WindowsAppRuntime.2` (x64 and x86). `Uninstall.exe` asks for its removal, and Windows refuses with 0x80073D02, "in use", even when no process has it loaded. `Remove-AppxPackage` gets the same answer (EXECUTED on Windows Server 2025, 31 December 2026: as administrator and without, with the other packages gone and no longer provisioned, and for two minutes). It is shared, does not start anything and is used again by the next app that needs it.
+One thing stays: the framework package `Microsoft.WindowsAppRuntime.2` (x64 and x86). `Uninstall.exe` asks for its removal, and Windows refuses with 0x80073D02, "in use", even when no process has it loaded. `Remove-AppxPackage` gets the same answer (EXECUTED on Windows Server 2025, whose image already held the framework, 31 December 2026: as administrator and without, with the other packages gone and no longer provisioned, and for two minutes). It is shared, does not start anything and is used again by the next app that needs it.
 
 When another copy of XPV, such as the portable one, has registered itself for photos, the third and fourth stay. A running program cannot delete itself, so `Uninstall.exe` moves to `%LOCALAPPDATA%\Temp`, and a `RunOnce` value deletes it at the next sign-in.
 
@@ -1302,7 +1302,29 @@ When another copy of XPV, such as the portable one, has registered itself for ph
 
 WinUI cannot run before the runtime is there. Until then, and when it cannot be had, the setup uses Windows' own progress window and message boxes. The owner approved this on 31 December 2026, for the setup only.
 
-`.github/workflows/build.yml` replays the transactions, builds XPV and compares it with `build/XPV.sha256`, runs the checks, makes the setup, the portable zip and `SHA256SUMS.txt`, and cancels, installs, updates, opens and removes XPV on a clean machine. It runs for pull requests, by hand and for tags `v*`; a tag also makes a draft release with the text of `CHANGELOG.md`. Its PowerShell steps are an exception to the rule against scripts, approved by the owner on 31 December 2026 for this file only. Both exceptions are to be looked at again when XAX can do these jobs.
+### Portable copy
+
+`XPV-<version>-portable-x64.zip` runs without the Windows App Runtime installed: the runtime's files lie beside `XPV.exe`. Two things differ from the installed copy:
+
+- `tools/xpv-portable.batch`, rooted at `graph/XPV.xax`, takes the calls of the bootstrap DLL out of `ui_run`. Everything else is the same.
+- `XPV.exe.manifest` lists the runtime's classes and the file each is in, taken from the `AppxManifest.xml` of Microsoft's framework package.
+
+The workflow takes the files from the NuGet package pinned in `portable.json`, whose license allows it, and leaves out those for AI, search, widgets, notices, web pages and installation. The language folders and `Microsoft.UI.Xaml` must stay: without them WinUI starts, but the gallery puts its photos in one narrow column. Windows does not service these files, so a fix from Microsoft needs a new zip.
+
+| Status | 31 December 2026, against the portable copy that needs the runtime |
+| --- | --- |
+| `MEASURED` | Zip 28.0 MB against 4.4 MB; 65 MB unpacked |
+| `MEASURED` | Cold start to the photo 258 ms against 261 ms (median of 14, started from a shell, 24 MP JPEG); first start of a new copy 308 ms against 272 ms (6 runs); 173 MB private memory for both |
+| `EXECUTED` | Photo, details, settings, menu, fullscreen and gallery: the same pixels as the other copy, no file from an installed runtime |
+| `EXECUTED` | Windows Server 2022, which has no part of the runtime, and Windows Server 2025 with the runtime's libraries deleted: photo, details, settings and gallery open |
+| `EXECUTED` | Windows 11 on ARM with the runtime's libraries deleted: the photo opens. Other pages `NOT RUN` there |
+| `NOT RUN` | Windows 11 x64 without the runtime |
+
+The published v1.0.0 zip was replaced by this one after the tag `v1.0.0` was made, so the tag holds the sources of the first zip.
+
+### Workflow
+
+`.github/workflows/build.yml` replays the transactions, builds XPV and compares it with `build/XPV.sha256`, runs the checks, makes the setup, the portable zip and `SHA256SUMS.txt`, and cancels, installs, updates, opens and removes XPV on a machine of GitHub, then opens the portable copy on one that has no part of the runtime. The first machine's image already holds the framework package, but not the helper packages, so the setup is not tested on a PC without any part of the runtime. It runs for pull requests, by hand and for tags `v*`; a tag also makes a draft release with the text of `CHANGELOG.md`. Its PowerShell steps are an exception to the rule against scripts, approved by the owner on 31 December 2026 for this file only. Both exceptions are to be looked at again when XAX can do these jobs.
 
 ## Checks
 

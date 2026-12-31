@@ -1,6 +1,0 @@
-rgba-2x2.png source: 1E140AFF1E19148017141240786E64FF
-FAILED: System.InvalidOperationException: PNG on black capture had unexpected dimensions 908x908
-   at PhotosX.ViewerWindow.Check(Boolean condition, String message) in D:\GitHub\PhotosX\tests\viewer-lifecycle.cs:line 257
-   at PhotosX.ViewerWindow.<>c__DisplayClass44_1.<<RunPresentationCheck>g__CheckRendered|1>d.MoveNext() in D:\GitHub\PhotosX\tests\viewer-lifecycle.cs:line 71
---- End of stack trace from previous location ---
-   at PhotosX.ViewerWindow.RunPresentationCheck(String fixtures, String log) in D:\GitHub\PhotosX\tests\viewer-lifecycle.cs:line 34

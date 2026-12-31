@@ -1,3 +1,0 @@
-PASS: Portable Release opened and canceled Edit from the attached photo menu, then exited 0.
-PASS: Portable Release opened and canceled Resize image from the attached photo menu, then exited 0.
-PASS: The attached photo menu opened the native Save As dialog, which was closed without writing a file.

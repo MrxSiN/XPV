@@ -1,7 +1,8 @@
 XPV, portable copy for Windows 11 x64
 
-XPV needs the Windows App Runtime 2.7 (2.7.2 or newer) from Microsoft. Without it XPV does not start and shows no message:
-https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads
+Unpack the whole folder and open XPV.exe. Nothing else has to be installed.
 
 Keep the files of this folder together. Settings are kept in HKEY_CURRENT_USER\Software\XPV and small pictures in %LOCALAPPDATA%\XPV.
 Before you delete or move the folder, turn off "Open photos with XPV" in the settings.
+
+All files except XPV.exe, XPV.exe.manifest, XPV.Icons.dll and this one are Microsoft's Windows App Runtime 2.7.2, under Microsoft-license.txt. Windows does not update them; a newer XPV will.
