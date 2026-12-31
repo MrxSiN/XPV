@@ -63,7 +63,7 @@ The controls appear when you need them, then get out of the way.
 
 No cropping. Search, sort, group and filter thousands of photos, and scroll them smoothly.
 
-<img src="docs/images/gallery.webp" width="960" alt="The gallery with folders on the left and landscapes in rows, each in its own shape">
+<img src="docs/images/gallery.webp" width="960" alt="The gallery with an address bar at the top, folders on the left, landscapes in rows, each in its own shape, and a bar for sorting and filters at the bottom">
 
 <table>
 <tr>
@@ -122,7 +122,7 @@ XPV is a native WinUI 3 app written entirely in [XAX](https://github.com/MrxSiN/
 <details>
 <summary><b>Build from source</b></summary>
 
-The canonical graph is `graph/XPV.xax`, the result of the seventy-two transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the seventy-four transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -139,7 +139,8 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-webp', 'xpv-winui-scroll', 'xpv-winui-settings',
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
     'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions', 'xpv-winui-tiles',
-    'xpv-winui-organize', 'xpv-winui-preferences', 'xpv-winui-strip', 'xpv-winui-flight', 'xpv-winui-smooth', 'xpv-winui-fluid') {
+    'xpv-winui-organize', 'xpv-winui-preferences', 'xpv-winui-strip', 'xpv-winui-flight', 'xpv-winui-smooth', 'xpv-winui-fluid',
+    'xpv-winui-return', 'xpv-winui-address') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

@@ -10,7 +10,7 @@
 
 In the portable copy, `XPV.exe` is in the folder you unpacked. You can also pass a photo by dragging it onto `XPV.exe`. The photo opens fitted to the window with its EXIF orientation applied, and small photos are not scaled up. Photos of up to 536 megapixels are accepted. Animated GIF, PNG and WebP files play. Of a multipage file only the first page is shown.
 
-**F11** or **Alt+Enter** toggles fullscreen. **Esc** closes the settings or the gallery, leaves fullscreen, or closes the window. Opening `XPV.exe` without a photo shows the gallery. Network paths are rejected.
+**F11** or **Alt+Enter** toggles fullscreen. **Esc** goes back to the gallery when the photo was opened from it, closes the settings or the gallery, leaves fullscreen, or closes the window. Opening `XPV.exe` without a photo shows the gallery. Network paths are rejected.
 
 Photos follow File Explorer's name order. Hidden files are left out. On a drive without a Recycle Bin, such as a network drive, Windows asks before it deletes.
 
@@ -51,12 +51,17 @@ Move the mouse, tap or press `Tab` and a dock appears at the bottom with small p
 
 Open `XPV.exe` itself, press `G`, or choose **Gallery** in the dock or the right-click menu to see many photos at once. The gallery shows whole photos in rows, each in its own shape, or squares. A click, `Enter` or `Space` opens a photo, which grows out of its place; going back shrinks it into its place again. With Windows' animation effects switched off nothing moves. `Esc` goes back to the photo that was open, or closes XPV when it was opened without one. Quick photos appear first, very large ones follow.
 
-The header shows the folder's path (click a part to go there), **Back**, **Forward** and **Up**, the number of photos, search, **Sort**, **Group**, **Filter**, the view and size, and **More**. In a narrow window some of them move under **More**.
+The address bar at the top shows where you are, beside **Back**, **Forward** and **Up**:
+
+- Click a part of the path to go there, or the arrow after it to pick one of the folders inside it. The house goes to all photos; the arrow after it lists your gallery folders and the drives.
+- Click the empty part, or press `Ctrl+L`, `Alt+D` or `F4`, to type or paste an address. XPV suggests folders while you type. A name without a drive starts in the folder shown, and the path of a file opens its folder. `Esc` leaves the address as it was.
+
+Below it are the folder's name, the folders inside it as buttons, and the number of photos. The bar at the bottom has **Sort**, **Group**, **Filter**, the view and size, **Subfolders** and **More**. In a narrow window some of them move under **More**.
 
 - **Sort** by name, date taken (date changed when a photo has none), date modified, size, type, dimensions or rating.
 - **Group** by folder, date (by month, or by day within one month), type or rating.
 - `Ctrl+F` searches file names, ignoring capitals and accents. **Filter** by format, favourites or stars. `Esc` clears.
-- `Alt+Left`, `Alt+Right`, `Alt+Up` and the mouse's side buttons move between folders.
+- `Alt+Left`, `Alt+Right`, `Alt+Up`, `Backspace` (back) and the mouse's side buttons move between folders.
 - **More** shows subfolders, pins the folder to the pane, and finds identical files. It deletes nothing by itself.
 
 The viewer's next and previous photo follow what the gallery shows. Changes in the folder appear by themselves.
@@ -67,7 +72,7 @@ The pane on the left goes to the folder of the photo, to all photos, to pinned f
 
 Hold `Ctrl` and click photos, or click the circle in a photo's corner. `Shift`+click selects a run, `Ctrl+A` everything, `Esc` clears. On a touch screen press and hold. While something is selected a click selects and `Enter` opens.
 
-The bar at the bottom copies, moves, renames, favourites, rates and deletes the selection, and can be cancelled while it works. The right-click menu has the same commands. These gallery keys are fixed; **Keyboard shortcuts** does not change them:
+While photos are selected the bar at the bottom copies, moves, renames, favourites, rates and deletes the selection, and can be cancelled while it works. The right-click menu has the same commands. These gallery keys are fixed; **Keyboard shortcuts** does not change them:
 
 | Input | Action on the selected photos, or on the focused one |
 | --- | --- |

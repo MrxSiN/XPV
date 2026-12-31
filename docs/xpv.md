@@ -1255,6 +1255,41 @@ Windows prepares every file of a delete before it refuses the first one, about 4
 | `JF_ONCE` | 16777216 | A larger file is decoded in parts in the background too |
 | `PJ_PROBE` | 192 | In a job: 1 while one file is asked about |
 
+### Address bar, Esc and the window's animations
+
+`transactions/xpv-winui-return.batch` and `transactions/xpv-winui-address.batch` follow `xpv-winui-fluid`. Where an earlier section says otherwise, this one holds.
+
+#### Esc and the window's animations
+
+- `gallery_pick` sets `LS_PICKED`. While it is set, `key_esc` opens the gallery again instead of closing the window, also when XPV was started with a photo. Esc in the gallery goes back to that photo and clears it, so the next Esc closes.
+- A waiting spare switches Windows' transitions off to stay unseen. `presented` switches them on again (`DwmSetWindowAttribute`, `DWMWA_TRANSITIONS_FORCEDISABLED`), so its window minimises, maximises and restores like any other.
+- A window hides (`ShowWindow`) before its content is taken down, so Windows fades it with the photo in it.
+
+#### Address bar
+
+- `list_crumbs` runs when the folder shown changes. It makes the parts of the path (`nav_crumbs`), the title, which comes in from the side that the folder lies on (`nav_title`, `nav_way`), and asks for the folders inside. When the page is only opening, the parts wait for the timer `LS_T_CRUMBS`, so the photos come first.
+- The disk is read on a worker only (`nav_ask`, with `brancher` for lists of folders and `nav_goer` for a typed address). Each kind of question has a counter at `LS_NAV_N`; `nav_ready` drops an answer that is not the newest, and another folder makes the answers about an address or a menu old.
+- A typed address is untrusted. It is cut at 1,500 characters, made absolute with `GetFullPathNameW`, must then begin with a drive (network paths are rejected), and must exist. The path of a file stands for its folder. Names go into the page as text of the elements, never into its XAML.
+- The bar at the bottom stands above the photos. `scroll_to` and `tile_focus` leave `LIST_ROOM` under the last row, and the bar gives way to the one of the selection.
+- After a move with the address bar or a key the first photo in view takes the keyboard (`LS_MOVED`), unless the list would have to scroll for it. The pane keeps the keyboard when a folder is chosen there.
+- `gallery_fill` scrolls straight to the place wanted in another folder (`LS_WANT`). It scrolled to the open photo first, and a layout in between could keep the list there.
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `LS_PICKED` | 960 | In the list's block: 1 when the photo was opened from the gallery |
+| `LS_BUILT` | 968 | The page and folders that the address was made for |
+| `LS_PARTS` | 976 | Parts of the path |
+| `LS_EDITING` | 984 | 1 while the address is typed |
+| `LS_CHIPS`, `LS_MENU` | 992, 1000 | Folders inside the shown one; folders in the open menu |
+| `LS_MENU_K` | 1008 | The part of the path that the menu belongs to; `NAV_ROOTS` (99) for the house |
+| `LS_NAV_N` | 1016 | Counters, 8 bytes for each kind: `NAV_CHIPS` 1, `NAV_MENU` 2, `NAV_GO` 3, `NAV_HINT` 4 |
+| `LS_MOVED` | 1056 | 1 from a move with the address bar or a key until the photos of the new folder take the keyboard |
+| `LS_ADDRESS` | 1064 | The typed address, up to 1,500 characters |
+| `LS_C_TYPING`, `LS_C_ENTER`, `LS_C_ESC` | 416, 432, 448 | Cells of the address box's delegates |
+| `LS_T_CRUMBS` | 24601 | Timer, 150 ms after the page opens |
+| `CHIPS_MOST` | 60 | Folders shown as buttons; the rest are in a menu |
+| `LIST_ROOM` | 88 | Room under the last row for the bar |
+
 ## Setup
 
 `XPV-<version>-setup-x64.exe` installs XPV for the current user, without administrator rights and without a connection. Four programs rooted at `graph/XPV.xax` make it:
@@ -1531,6 +1566,24 @@ Bit 0 is also set for bits 8 and up.
 | 256 | The DLL's SHA-256 is not the one in `icons.json` |
 | 512 | `types_number` no longer gives its fixed test values |
 | 1024 | `types_icon` does not name the icon as `XPV.Icons.dll,-ID` |
+
+## Evidence, 2026-12-31, address bar, Esc and the window's animations
+
+One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061), `XPV.exe` SHA-256 `6403549a…` built from graph `a78395d8…`. Before is the build of `xpv-winui-fluid`. Made-up photos unless the table says real; those were only read. The two `MEASURED` rows, the narrow widths and the real folders are from builds a few small fixes earlier.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All 18 check programs and the icon check exit 0. The icon file is packed again byte for byte. The replay of all 74 transactions gives the same graph. |
+| `EXECUTED` | Esc in a photo opened from the gallery goes back to the gallery, with XPV started with and without a photo. |
+| `EXECUTED` | Parts of the path, their menus, the menu of drives, folders as buttons, Back, Forward and Up, typed, quoted, relative and wrong addresses, one of 900 characters, a network path (refused), suggestions by keyboard and mouse, 75 folders in one, five times photo and back. |
+| `EXECUTED` | Windows 520 to 1,360 pixels wide; dark and light theme. |
+| `EXECUTED` | The earlier gallery scripts on both builds: the same counts, order, filters and scroll positions. One of them presses **Up** in all photos, which is now switched off there. |
+| `EXECUTED` | `D:\` and the owner's pictures folder opened by address (real, only read). |
+| `MEASURED` | A window served by a waiting spare: minimise, restore, maximise and close each change over several frames in 200–790 ms. Before, Windows did not animate them and closing went black first. |
+| `MEASURED` | From `G` to the first change of the window: median 136 ms before, 142 ms now (12 presses each). |
+| `FAILED` | Once a click on a photo in the gallery did nothing, while other programs were being built. 9 more tries, 4 of them under load, did not show it again; the cause is not known. |
+| `FAILED` | In 1 of 9 runs of one script the window took more than 6 s to close, while other programs were being built. 18 closes timed under the same load took 324–513 ms, and 338–449 ms with the build before. |
+| `NOT RUN` | A screen reader in use, a touch screen, another display scaling, a second monitor, a network drive, the workflow on GitHub. |
 
 ## Evidence, 2026-12-31, setup
 
