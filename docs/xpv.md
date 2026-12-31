@@ -1290,6 +1290,14 @@ Windows prepares every file of a delete before it refuses the first one, about 4
 | `CHIPS_MOST` | 60 | Folders shown as buttons; the rest are in a menu |
 | `LIST_ROOM` | 88 | Room under the last row for the bar |
 
+### Photos of the folders inside
+
+`transactions/xpv-winui-scope.batch` follows `xpv-winui-address`. It takes away the button **Subfolders**, whose word did not say what it does.
+
+- Beside the number of photos are two radio buttons, commands 12 and 13: **This folder only** (**Gallery folders only** in all photos) and **With folders inside**. `nav_chips` shows them (letter 23071) only when there are folders inside. `list_marks` sets them and their words. A list less than 720 pixels wide has the choice under **More** instead (`list_fit`).
+- `list_spawn` makes the list's block when there is none yet (`list_of`), so the first list too heeds `GalleryFlat`. It showed the folders inside whatever was kept.
+- They are no menu, because in WinUI's menus here the first click is lost whenever a menu opens again after a click on one of its items; see the evidence.
+
 ## Setup
 
 `XPV-<version>-setup-x64.exe` installs XPV for the current user, without administrator rights and without a connection. Four programs rooted at `graph/XPV.xax` make it:
@@ -1566,6 +1574,18 @@ Bit 0 is also set for bits 8 and up.
 | 256 | The DLL's SHA-256 is not the one in `icons.json` |
 | 512 | `types_number` no longer gives its fixed test values |
 | 1024 | `types_icon` does not name the icon as `XPV.Icons.dll,-ID` |
+
+## Evidence, 2027-01-01, photos of the folders inside
+
+One 2560x1440 screen at 100% scaling, compiler XAX `8c1773c3` (release 0061), `XPV.exe` SHA-256 `73ec5358…` built from graph `a1cde609…`. Made-up photos.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | All 18 check programs and the icon check exit 0. The icon file is packed again byte for byte. The replay of all 75 transactions gives the same graph. |
+| `EXECUTED` | Both choices in all photos, in a gallery folder, in folders below it and from a photo: the number of photos is right each time, also for the first list. A folder without folders inside does not show them. |
+| `EXECUTED` | Windows 700, 820, 950 and 1,360 pixels wide, the choice under **More**; dark and light theme. |
+| `FAILED` | After a click on an item of a menu of the gallery, that menu loses the first click each time it opens again; the second click works. The keyboard is not affected, and Esc does not cause it. It is the same in the build before `xpv-winui-return`, without XPV's click handlers and without the menu's animations. Not repaired in this step. |
+| `NOT RUN` | A screen reader in use, a touch screen, another display scaling. |
 
 ## Evidence, 2026-12-31, address bar, Esc and the window's animations
 

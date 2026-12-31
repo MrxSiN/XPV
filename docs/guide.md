@@ -56,13 +56,13 @@ The address bar at the top shows where you are, beside **Back**, **Forward** and
 - Click a part of the path to go there, or the arrow after it to pick one of the folders inside it. The house goes to all photos; the arrow after it lists your gallery folders and the drives.
 - Click the empty part, or press `Ctrl+L`, `Alt+D` or `F4`, to type or paste an address. XPV suggests folders while you type. A name without a drive starts in the folder shown, and the path of a file opens its folder. `Esc` leaves the address as it was.
 
-Below it are the folder's name, the folders inside it as buttons, and the number of photos. The bar at the bottom has **Sort**, **Group**, **Filter**, the view and size, **Subfolders** and **More**. In a narrow window some of them move under **More**.
+Below it are the folder's name, the folders inside it as buttons, and the number of photos. When there are folders inside, choose beside the number whether their photos are shown too: **This folder only** or **With folders inside**. The bar at the bottom has **Sort**, **Group**, **Filter**, the view and size, and **More**. In a narrow window some of these move under **More**.
 
 - **Sort** by name, date taken (date changed when a photo has none), date modified, size, type, dimensions or rating.
 - **Group** by folder, date (by month, or by day within one month), type or rating.
 - `Ctrl+F` searches file names, ignoring capitals and accents. **Filter** by format, favourites or stars. `Esc` clears.
 - `Alt+Left`, `Alt+Right`, `Alt+Up`, `Backspace` (back) and the mouse's side buttons move between folders.
-- **More** shows subfolders, pins the folder to the pane, and finds identical files. It deletes nothing by itself.
+- **More** pins the folder to the pane, and finds identical files. It deletes nothing by itself.
 
 The viewer's next and previous photo follow what the gallery shows. Changes in the folder appear by themselves.
 

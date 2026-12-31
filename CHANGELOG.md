@@ -6,6 +6,8 @@
 - The window minimises, maximises, restores and closes with Windows' animations again when a waiting XPV opened it.
 - New address bar in the gallery: a menu of folders after each part of the path, an address that can be typed or pasted, with suggestions, and the folders inside the shown one as buttons.
 - Sorting, grouping, filters, view and size are in a bar at the bottom, with their current choice written on them.
+- **This folder only** or **With folders inside**, beside the number of photos, takes the place of the **Subfolders** button. It is there only when the folder has folders inside.
+- The gallery keeps that choice when it opens; the first list showed the folders inside anyway.
 
 ## v1.0.0
 
