@@ -1,5 +1,5 @@
-R 492cf691ee4f225e39d538704506578f275423203e800c3668a77ca87c6ac0a7
-F460
+R 87b8a8000c0fbcf7ab137b738620c435f545ca1e4b0a7e2fc75d13714667abeb
+F1117
 define @touch_checks
 (T0)->(T0,T1)
 B0(P0:T0)
@@ -760,4 +760,4 @@ T2 form3 2b2704e5644b2a600cc1c05f91f133f54c03637cddb3aaf658a635fff068bd0a
 T3 bits32
 T4 bits64
 end
-replace F460 @check_entry
+replace F1117 @check_entry
