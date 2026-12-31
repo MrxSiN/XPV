@@ -1,0 +1,178 @@
+# Builds XPV from its graph with the pinned XAX compiler, checks it, and makes the setup and the portable zip.
+# A tag v* also makes a draft release, which the owner publishes. Pins: xax-toolchain.json and setup.json.
+name: Build
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+    working-directory: XPV
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: XPV
+          persist-credentials: false
+
+      - name: Read the pins
+        id: pins
+        run: |
+          "xax=$((Get-Content xax-toolchain.json -Raw | ConvertFrom-Json).xaxCommit)" >> $env:GITHUB_OUTPUT
+          "version=$((Get-Content setup.json -Raw | ConvertFrom-Json).version)" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MrxSiN/XAX
+          ref: ${{ steps.pins.outputs.xax }}
+          path: XAX
+          persist-credentials: false
+          sparse-checkout: |
+            compiler/bootstrap/windows
+            compiler/integration/windows_helpers
+
+      - name: Check the compiler and fetch Microsoft's files
+        run: |
+          function Check($file, $hash) { if ((Get-FileHash $file).Hash -ne $hash) { throw "$file is not the pinned one" } }
+          $pin = Get-Content xax-toolchain.json -Raw | ConvertFrom-Json
+          Check "..\XAX\$($pin.windowsSeedPath)" $pin.windowsSeedSha256
+          Check "..\XAX\$($pin.baseGraphPath)" $pin.baseGraphSha256
+          $ms = Get-Content setup.json -Raw | ConvertFrom-Json
+          Invoke-WebRequest $ms.runtimeUrl -OutFile build\WindowsAppRuntimeInstall-x64.exe
+          Check build\WindowsAppRuntimeInstall-x64.exe $ms.runtimeSha256
+          Invoke-WebRequest $ms.foundationUrl -OutFile build\foundation.zip
+          Check build\foundation.zip $ms.foundationSha256
+          Expand-Archive build\foundation.zip build\foundation
+          Copy-Item build\foundation\runtimes\win-x64\native\Microsoft.WindowsAppRuntime.Bootstrap.dll build
+          Check build\Microsoft.WindowsAppRuntime.Bootstrap.dll $ms.bootstrapSha256
+
+      - name: Replay the transactions and build XPV
+        run: |
+          $xax = "..\XAX\$((Get-Content xax-toolchain.json -Raw | ConvertFrom-Json).windowsSeedPath)"
+          $graph = "..\XAX\$((Get-Content xax-toolchain.json -Raw | ConvertFrom-Json).baseGraphPath)"
+          $list = [regex]::Match((Get-Content README.md -Raw), '(?s)foreach \(\$step in (.*?)\) \{').Groups[1].Value
+          $steps = [regex]::Matches($list, "'([a-z0-9-]+)'") | ForEach-Object { $_.Groups[1].Value }
+          foreach ($step in $steps) {
+            & $xax edit $graph "transactions\$step.batch" "build\$step.xax" > $null
+            if ($LASTEXITCODE) { throw $step }
+            $graph = "build\$step.xax"
+          }
+          "$($steps.Count) transactions"
+          if ((Get-FileHash $graph).Hash -ne (Get-FileHash graph\XPV.xax).Hash) { throw 'The transactions do not give graph\XPV.xax' }
+          Remove-Item build\XPV.exe
+          & $xax verify graph\XPV.xax build\XPV.verify > $null; if ($LASTEXITCODE) { throw 'verify' }
+          & $xax resolve graph\XPV.xax build\XPV.snapshot.xax > $null; if ($LASTEXITCODE) { throw 'resolve' }
+          & $xax build build\XPV.snapshot.xax build\XPV.exe build\XPV.provenance > $null; if ($LASTEXITCODE) { throw 'build' }
+          $want = (Get-Content build\XPV.sha256)[0].Split(' ')[0]
+          if ((Get-FileHash build\XPV.exe).Hash -ne $want) { throw 'XPV.exe differs from build\XPV.sha256' }
+
+      - name: Build the checks, the icon file and the setup
+        run: |
+          $xax = (Resolve-Path "..\XAX\$((Get-Content xax-toolchain.json -Raw | ConvertFrom-Json).windowsSeedPath)").Path
+          $all = @(Get-ChildItem tests\*.batch | Where-Object Name -ne 'xpv-checks.batch') + @(Get-ChildItem tools\*.batch) |
+            Where-Object { (Get-Content $_ -TotalCount 1) -eq (Get-Content tools\xpv-setup.batch -TotalCount 1) }
+          $all | ForEach-Object -ThrottleLimit 4 -Parallel {
+            $o = "build\$($_.BaseName)"
+            & $using:xax edit graph\XPV.xax $_.FullName "$o.g" > $null; if ($LASTEXITCODE) { throw "edit $o" }
+            & $using:xax verify "$o.g" "$o.v" > $null; if ($LASTEXITCODE) { throw "verify $o" }
+            & $using:xax resolve "$o.g" "$o.s" > $null; if ($LASTEXITCODE) { throw "resolve $o" }
+            & $using:xax build "$o.s" "$o.exe" "$o.p" > $null; if ($LASTEXITCODE) { throw "build $o" }
+          }
+          $missing = $all | Where-Object { -not (Test-Path "build\$($_.BaseName).exe") }
+          if ($missing) { throw "not built: $($missing.BaseName)" }
+          foreach ($pack in 'xpv-icons-pack', 'xpv-setup-pack') {
+            $code = (Start-Process "build\$pack.exe" -Wait -PassThru -WorkingDirectory $PWD).ExitCode
+            if ($code) { throw "$pack ended with $code" }
+          }
+
+      - name: Run the checks
+        run: |
+          $bad = 0
+          foreach ($check in Get-ChildItem build\xpv-*-checks.exe) {
+            $folder = if ($check.BaseName -eq 'xpv-icons-checks') { $PWD.Path } else { (New-Item -ItemType Directory "build\run\$($check.BaseName)").FullName }
+            $code = (Start-Process $check.FullName -Wait -PassThru -WorkingDirectory $folder).ExitCode
+            "$($check.BaseName) $code"
+            if ($code) { $bad++ }
+          }
+          if ($bad) { throw "$bad checks failed" }
+
+      - name: Pack the zip and the hashes
+        env:
+          VERSION: ${{ steps.pins.outputs.version }}
+        run: |
+          $name = "XPV-$env:VERSION-portable-x64"
+          $folder = New-Item -ItemType Directory "build\$name"
+          Copy-Item build\XPV.exe, build\XPV.Icons.dll, build\Microsoft.WindowsAppRuntime.Bootstrap.dll $folder
+          Copy-Item assets\portable.txt "$folder\README.txt"
+          $out = New-Item -ItemType Directory build\release
+          Compress-Archive $folder "$out\$name.zip"
+          Copy-Item "build\XPV-$env:VERSION-setup-x64.exe" $out
+          Get-ChildItem $out | ForEach-Object { "$((Get-FileHash $_).Hash.ToLower())  $($_.Name)" } | Set-Content build\SHA256SUMS.txt
+          Move-Item build\SHA256SUMS.txt $out
+          Get-Content "$out\SHA256SUMS.txt"
+
+      - name: Install, open and remove XPV on this clean machine
+        env:
+          VERSION: ${{ steps.pins.outputs.version }}
+        run: |
+          function Run($file, $arguments) { $p = Start-Process $file $arguments -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(900000)) { throw "$file hangs" }; $p.ExitCode }
+          $probe = (Start-Process build\xpv-setup-probe.exe -Wait -PassThru).ExitCode
+          'Runtime before: 0x{0:x}' -f $probe
+          if (-not $probe) { Write-Warning 'This machine already has the runtime, so its installation is not tested' }
+          $setup = (Resolve-Path "build\release\XPV-$env:VERSION-setup-x64.exe").Path
+          $home_ = "$env:LOCALAPPDATA\Programs\XPV"; $list = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XPV'
+          foreach ($time in 'install', 'update') { $code = Run $setup '/quiet'; "$time $code"; if ($code) { throw $time } }
+          if ((Start-Process build\xpv-setup-probe.exe -Wait -PassThru).ExitCode) { throw 'The runtime does not start' }
+          if (-not (Test-Path $list)) { throw 'not listed' }
+          $xpv = Start-Process "$home_\XPV.exe" -PassThru; $null = $xpv.Handle; Start-Sleep 10; $xpv.Refresh()
+          "XPV runs: $(-not $xpv.HasExited), window: $($xpv.MainWindowHandle -ne 0)"
+          if ($xpv.HasExited -or -not $xpv.MainWindowHandle) { throw 'XPV did not open' }
+          $null = $xpv.CloseMainWindow(); if (-not $xpv.WaitForExit(20000)) { throw 'XPV did not close' }
+          $code = Run "$home_\Uninstall.exe" '/quiet'; "uninstall $code"
+          if ($code -or (Test-Path $home_) -or (Test-Path $list) -or (Test-Path 'HKCU:\Software\Classes\XPV.jpg')) { throw 'uninstall' }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: XPV-${{ steps.pins.outputs.version }}
+          path: XPV/build/release/*
+          if-no-files-found: error
+
+  draft:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: XPV
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: XPV/release
+          merge-multiple: true
+      - name: Make the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = (Get-Content setup.json -Raw | ConvertFrom-Json).version
+          if ($env:TAG -ne "v$version") { throw "The tag $env:TAG is not the version $version of setup.json" }
+          $notes = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?s)## v$([regex]::Escape($version))\s+(.*?)(?=\r?\n## v|\z)").Groups[1].Value
+          if (-not $notes) { throw 'CHANGELOG.md has no such version' }
+          Set-Content notes.md $notes
+          gh release create $env:TAG (Get-ChildItem release).FullName --draft --verify-tag --title "XPV $version" --notes-file notes.md
+          if ($LASTEXITCODE) { throw 'gh' }
