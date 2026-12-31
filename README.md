@@ -89,7 +89,7 @@ The setup is not signed, so Windows may warn before it opens. `SHA256SUMS.txt` b
 
 To open photos with a double-click, choose **Set as default** at the end of the setup. To remove XPV, use **Installed apps** in Windows' settings: its settings and favourites go too, your photos stay.
 
-The portable zip needs no setup, but Microsoft's [Windows App Runtime 2.7](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads) (x64) must be installed.
+The portable zip needs no setup and nothing installed: unpack it and open `XPV.exe`. Microsoft's Windows App Runtime is in its folder.
 
 | Press | To |
 | --- | --- |
