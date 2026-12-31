@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `Esc` in a photo opened from the gallery goes back to the gallery instead of closing XPV.
+- The window minimises, maximises, restores and closes with Windows' animations again when a waiting XPV opened it.
+- New address bar in the gallery: a menu of folders after each part of the path, an address that can be typed or pasted, with suggestions, and the folders inside the shown one as buttons.
+- Sorting, grouping, filters, view and size are in a bar at the bottom, with their current choice written on them.
+
 ## v1.0.0
 
 Initial release. It covers the whole history of the repository, from 24 to 31 December 2026.
