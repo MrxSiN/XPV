@@ -38,7 +38,7 @@ The fast, beautiful photo viewer for Windows 11.
 
 ## Benchmark
 
-**Eight viewers, the same photos, the same PC.** How long do you look at a window before your photo is in it?
+**Eight viewers, the same photos, the same PC.**
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/speed-dark.svg">
@@ -124,9 +124,9 @@ They are not signed, so Windows may warn before they open. `SHA256SUMS.txt` hold
 
 ## Good to know
 
-- XPV views and organizes photos and edits their details. It does not edit pictures.
+- XPV views and organizes photos and edits their details. It does not edit pictures, for now.
 - Windows 11, x64.
-- Closing XPV ends it: nothing stays in the background. **Keep XPV ready** in the settings changes that, for faster opening and about 60 MB of memory.
+- Closing XPV ends it: nothing stays in the background. **Keep XPV ready** in the settings changes that, for even faster opening and about 60 MB of memory.
 - XPV keeps small copies of your photos for the gallery. A switch in the settings turns that off and deletes them.
 
 ## For developers
