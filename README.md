@@ -8,7 +8,7 @@
 
 The fast, beautiful photo viewer for Windows 11.
 
-**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Proof](#proof) · [Get started](#get-started) · [Guide](docs/guide.md) · [New in 1.0.1](CHANGELOG.md)
+**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Benchmark](#benchmark) · [Get started](#get-started) · [Guide](docs/guide.md) · [New in 1.0.1](CHANGELOG.md)
 
 <img src="docs/images/tour.webp" width="920" alt="XPV in use: the gallery scrolls, a photo grows out of its place, the next ones follow, a zoom, and back to the gallery">
 
@@ -36,7 +36,9 @@ The fast, beautiful photo viewer for Windows 11.
 | 🪶 **Light** | A 5.8 MB app. A 12 MP photo takes 168 MB of memory, in Microsoft Photos 325 MB. |
 | 🔒 **Private** | No account. No ads. Online only when you ask for a map. |
 
-## Proof
+## Benchmark
+
+**Eight viewers, the same photos, the same PC.** How long do you look at a window before your photo is in it?
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/speed-dark.svg">
@@ -54,7 +56,14 @@ The fast, beautiful photo viewer for Windows 11.
 | XnView MP | 179 ms | 666 ms | 641 ms | **26–116× faster** |
 | qView | 200 ms | 860 ms | 596 ms | **29–150× faster** |
 
-<sub>From the window appearing until the photo is visible in it; the time to start the program is not included. XPV shows its window only when the photo is drawn. Medians of 20 runs on one Windows 11 PC, 1 January 2027. XPV is not first at everything: some of these viewers are faster with a 123 MP progressive JPEG, to the next photo, or when zooming to 100%. <a href="docs/benchmarks.md">All results and the method</a> · <a href="benchmark/README.md">Measure XPV on your PC</a></sub>
+- **Always quick.** The slowest of XPV's 60 openings took 13 ms. The fastest of any other viewer took 77 ms.
+- **Smooth to move around.** Dragging a 51 MP photo to a part not seen before, XPV never went longer than 25 ms without a new picture. Four of the others paused for more than 0.1 s.
+- **Lighter than Microsoft Photos with JPEGs.** 168 MB against 325 MB with the 12 MP photo, 277 MB against 399 MB with the 51 MP one.
+- **Not first at everything.** Some of these viewers are faster with a 123 MP progressive JPEG, to the next photo, and when zooming to 100%. XPV also uses more processor time than most.
+
+**[All results and the method](docs/benchmarks.md)** · **[Measure XPV on your PC](benchmark/README.md)**
+
+<sub>Time runs from the window appearing until the photo is visible; the time to start the program is not included. XPV shows its window only when the photo is drawn. Medians of 20 runs for each photo and viewer on one Windows 11 PC, 1 January 2027.</sub>
 
 ## See it
 
