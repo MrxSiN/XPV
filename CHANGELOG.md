@@ -9,6 +9,8 @@
 - **This folder only** or **With folders inside**, beside the number of photos, takes the place of the **Subfolders** button. It is there only when the folder has folders inside.
 - The gallery keeps that choice when it opens; the first list showed the folders inside anyway.
 - The menus **Sort**, **Group**, **Filter** and **More** of the gallery take the first click each time. After an earlier pick they needed two.
+- The window no longer shows black for a moment before a photo that is ready early, such as a 12-megapixel JPEG.
+- [XPV-Benchmark](benchmark/README.md) measures XPV on your own PC. The [comparison](docs/benchmarks.md) now covers seven other viewers.
 
 ## v1.0.0
 

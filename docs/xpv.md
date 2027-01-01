@@ -1023,7 +1023,7 @@ When the whole photo (4 bytes a pixel) fits in `whole_most` (1/8 of the free mem
 
 #### Window at the start
 
-The window is cloaked from before it is activated until one frame after its photo or preview is in it (`veil`, `drawn`, `unveil`), at most `VEIL_MOST`; then it is shown in any case. Without a photo it waits for the gallery's first frame. With `Opening` at 1, `window_back` restores place, maximized state and full screen. A place whose title bar is on no screen is not used.
+The window is cloaked from before it is activated until WinUI has drawn its photo or preview and one frame more (`veil`, `drawn`, `unveil`), at most `VEIL_MOST`; then it is shown in any case. Without a photo it waits for the gallery's first frame. With `Opening` at 1, `window_back` restores place, maximized state and full screen. A place whose title bar is on no screen is not used.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -1301,6 +1301,10 @@ Windows prepares every file of a delete before it refuses the first one, about 4
 
 `transactions/xpv-winui-menus.batch` follows `xpv-winui-scope`. In a `MenuFlyout` of WinUI 2.7.2 that was closed by a click on an item, the first click is lost each time it opens again. So the four buttons of the gallery's bar call `on_menu_fresh` (cell `LS_C_FRESH`, 464) on their click, which comes before the button opens its menu: it moves the items into a new flyout with the same placement and gives that to the button. The items keep their names, handlers and marks. The viewer's own menu is a `CommandBarFlyout` and does not have the fault.
 
+### The window waits for WinUI's frame
+
+`transactions/xpv-winui-veil.batch` follows `xpv-winui-menus`. `drawn` used to uncloak the window 16 ms after the photo was given to WinUI. When the photo was ready before WinUI had drawn anything, the window came up black. Now `frames_wait` follows `CompositionTarget.Rendering`: the second event after the photo means that the frame with the photo is drawn, and `on_frame` then takes its handler off and starts the 16 ms. `VEIL_MOST` still ends the wait in any case, and the old timer is used when the event cannot be had. The handler's block of 4096 bytes holds the delegate's counts at 0, the window at 24, the event token at 32, the number of events at 40 and the factory at 48; it stays until the process ends. The handler never reads the window's state block, so a window closed meanwhile does no harm.
+
 ## Setup
 
 `XPV-<version>-setup-x64.exe` installs XPV for the current user, without administrator rights and without a connection. Four programs rooted at `graph/XPV.xax` make it:
@@ -1371,6 +1375,31 @@ The published v1.0.0 zip was replaced by this one after the tag `v1.0.0` was mad
 ### Workflow
 
 `.github/workflows/build.yml` replays the transactions, builds XPV and compares it with `build/XPV.sha256`, runs the checks, makes the setup, the portable zip and `SHA256SUMS.txt`, and cancels, installs, updates, opens and removes XPV on a machine of GitHub, then opens the portable copy on one that has no part of the runtime. The first machine's image already holds the framework package, but not the helper packages, so the setup is not tested on a PC without any part of the runtime. It runs for pull requests, by hand and for tags `v*`; a tag also makes a draft release with the text of `CHANGELOG.md`. Its PowerShell steps are an exception to the rule against scripts, approved by the owner on 31 December 2026 for this file only. Both exceptions are to be looked at again when XAX can do these jobs.
+
+### Benchmark
+
+`benchmark/` holds a program that measures Time on any PC: from XPV's window appearing until the photo is visible in it; the time to start the program is not included. With it are three photos and [a guide for users](../benchmark/README.md). `tools/xpv-benchmark.batch`, rooted at `graph/XPV.xax`, is its source. It takes no code of XPV except `digits`.
+
+```powershell
+$xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
+$o = 'build\xpv-benchmark'
+& $xax edit graph\XPV.xax tools\xpv-benchmark.batch "$o.xax"
+& $xax verify "$o.xax" "$o.v"
+& $xax resolve "$o.xax" "$o.s"
+& $xax build "$o.s" benchmark\XPV-Benchmark.exe "$o.p"
+(Get-FileHash benchmark\XPV-Benchmark.exe).Hash.ToLower()
+```
+
+The hashes of the program and the photos are in `benchmark/SHA256SUMS`.
+
+- `bn_find` takes the `XPV.exe` named on the command line, else the one beside the program, else the installed one.
+- `bn_ready` reads `KeepReady` and stops when it is on, because a waiting copy would be timed instead of a start. No setting is written.
+- `bn_run` starts XPV with `CreateProcessW`. `bn_window` finds the window of that process by its class. XPV keeps it cloaked until the photo is drawn, and `IsWindowVisible` is true for a cloaked window, so `bn_shown` also wants `DWMWA_CLOAKED` to be 0. That moment starts the clock. `bn_seen` reads the screen's pixel in the middle of its client area until red is more than 80 above green and blue more than 30 above green: the pink square of the photos. That stops it. After 20 seconds the run counts as not seen.
+- 1.5 seconds later it reads `GetProcessTimes` and `K32GetProcessMemoryInfo`, posts `WM_CLOSE` and waits. Only the process it started is ended when it does not close.
+- `RUNS` is 20 and `PHOTOS` 3. The 95% value is the smallest time that at least 95% of the runs reach: the 19th of 20.
+- A change to the photos, the counts or what is timed needs a new method version in the report.
+
+Exit codes: 0 done, 1 a file is missing, 2 cancelled or **Keep XPV ready** is on, 3 XPV did not start, 4 stopped with `Esc`, 5 the result was not written.
 
 ## Checks
 
@@ -1577,6 +1606,19 @@ Bit 0 is also set for bits 8 and up.
 | 256 | The DLL's SHA-256 is not the one in `icons.json` |
 | 512 | `types_number` no longer gives its fixed test values |
 | 1024 | `types_icon` does not name the icon as `XPV.Icons.dll,-ID` |
+
+## Evidence, 2027-01-01, no black window before the photo
+
+`XPV.exe` SHA-256 `bc39b9ad…` built from graph `ea335520…`. 3440 x 1440 at 165 Hz, window maximised, a new copy of a 12-megapixel JPEG each time, the screen recorded with Desktop Duplication. Old and new build in turn.
+
+| Status | Result |
+| --- | --- |
+| `MEASURED` | 19 starts each. A black window before the photo: 19 of 19 with the old build, 6 of 19 with the new one, then for one or two frames. |
+| `MEASURED` | From the window appearing until the photo is visible: median 20 and 17 ms in two rounds with the old build, 8 and 7 ms with the new one. From the start of the process until the photo is visible: 272 and 270 ms, and 277 and 283 ms. |
+| `EXECUTED` | Starts with a photo in a plain and a maximised window, without a photo, with a damaged file and from a waiting copy, 3 or more each: the window appears and the program ends as before. |
+| `EXECUTED` | All 18 check programs and the icon checks end with 0. The 77 transactions rebuild the same graph, and the icon file is the same. |
+| `MEASURED` | `benchmark/XPV-Benchmark.exe`, 20 runs of each photo: Time 10.5, 12.0 and 8.9 ms for 12, 24 and 50 megapixels, the slowest run 22.4 ms. It refuses to start while a waiting copy is switched on. |
+| `NOT RUN` | A screen at 60 Hz, a second PC. |
 
 ## Evidence, 2027-01-01, the gallery's menus
 
@@ -1806,16 +1848,6 @@ XAX `8c1773c3` (release 0061), Windows 11 build 26300. `xpv-winui-icons` is root
 - EXECUTED in the running app: values of the older single files are replaced when the settings open; switching off removes every value and key of XPV and leaves another app's icon alone; switching on writes the new ones.
 - MEASURED: 6,545,408 bytes in place of 299 files with 6,406,440 bytes.
 - NOT RUN: a high-contrast desktop, a second user account.
-
-## Evidence, 2026-12-26, comparison with Microsoft Photos
-
-The installed executable against Microsoft Photos 2608.1401.21.0, same PC as below. No code changed. [Numbers, method and limits](benchmarks.md)
-
-| Status | Result |
-| --- | --- |
-| `MEASURED` | 12, 50 and 100 megapixel JPEGs, medians of 5: on screen after 87, 192 and 80 ms from the spare, 134, 200 and 140 ms without it, and 626, 602 and 597 ms in Photos. |
-| `MEASURED` | Private memory: 71, 73 and 80 MB without the spare, 154, 229 and 524 MB in Photos. |
-| `NOT RUN` | Other viewers, other formats, a slow disk, a second PC. |
 
 ## Evidence, 2026-12-26, small pictures on disk
 

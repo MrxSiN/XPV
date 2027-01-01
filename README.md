@@ -14,8 +14,8 @@ The fast, beautiful photo viewer for Windows 11.
 
 <table>
 <tr>
-<td align="center" width="230"><h2>87 ms</h2>to a 12 MP photo, kept ready</td>
-<td align="center" width="230"><h2>3–7×</h2>faster than Microsoft Photos</td>
+<td align="center" width="230"><h2>7 ms</h2>from window to photo, 12 MP JPEG</td>
+<td align="center" width="230"><h2>51×</h2>faster than Microsoft Photos, from window to photo</td>
 <td align="center" width="230"><h2>5.8 MB</h2>app size. Photos: 527 MB</td>
 <td align="center" width="230"><h2>27</h2>format families</td>
 </tr>
@@ -32,24 +32,28 @@ The fast, beautiful photo viewer for Windows 11.
 | 🎨 **True colour** | Matched to your screen, from sRGB to Display P3. |
 | 📷 **Opens more** | HEIC, camera raw, PSD, JPEG XL, OpenEXR and more, mostly with its own decoders. |
 | 🔭 **Goes big** | Photos up to 536 megapixels. In huge JPEG, HEIC and TIFF files only the part you look at is decoded. |
-| 🪶 **Light** | About half the memory of Microsoft Photos, or less. |
+| 🪶 **Light** | A 5.8 MB app. A 12 MP photo takes 168 MB of memory, in Microsoft Photos 325 MB. |
 | 🔒 **Private** | No account. No ads. Online only when you ask for a map. |
 
 ## Proof
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/speed-dark.svg">
-<img src="docs/images/speed-light.svg" width="960" alt="Time until the photo is on screen. 12 MP: XPV 87 ms kept ready, 134 ms first open, Microsoft Photos 626 ms. 50 MP: 192, 200 and 602 ms. 100 MP: 80, 140 and 597 ms.">
+<img src="docs/images/speed-light.svg" width="960" alt="From the window to the photo, 12 MP JPEG: XPV 7.0 ms, qimgv 100 ms, IrfanView 139 ms, FastStone 165 ms, XnView MP 179 ms, qView 200 ms, ImageGlass 287 ms, Microsoft Photos 359 ms.">
 </picture>
 
-| | XPV | Microsoft Photos |
-| --- | ---: | ---: |
-| Memory, 12 MP photo | **71 MB** | 154 MB |
-| Memory, 50 MP photo | **73 MB** | 229 MB |
-| Memory, 100 MP photo | **80 MB** | 524 MB |
-| App size | **5.8 MB** | 527 MB |
+| | 12 MP JPEG | 51 MP JPEG | 27 MP PNG | XPV is |
+| --- | ---: | ---: | ---: | ---: |
+| **XPV** | **7.0 ms** | **5.7 ms** | **6.6 ms** | |
+| qimgv | 100 ms | 108 ms | 101 ms | **14–19× faster** |
+| ImageGlass | 287 ms | 302 ms | 291 ms | **41–53× faster** |
+| FastStone | 165 ms | 748 ms | 126 ms | **19–130× faster** |
+| Microsoft Photos | 359 ms | 363 ms | 366 ms | **51–63× faster** |
+| IrfanView | 139 ms | 618 ms | 635 ms | **20–108× faster** |
+| XnView MP | 179 ms | 666 ms | 641 ms | **26–116× faster** |
+| qView | 200 ms | 860 ms | 596 ms | **29–150× faster** |
 
-<sub>Medians of 5 runs on one Windows 11 PC, 26 December 2026; app size 31 December. XPV memory is for a first open. The 100 MP photo starts as a preview, then sharpens. Microsoft's Windows App Runtime, which the setup adds and the portable copy brings along, is not counted. <a href="docs/benchmarks.md">How we measured</a></sub>
+<sub>From the window appearing until the photo is visible in it; the time to start the program is not included. XPV shows its window only when the photo is drawn. Medians of 20 runs on one Windows 11 PC, 1 January 2027. With a 123 MP progressive JPEG some of these viewers are faster than XPV. <a href="docs/benchmarks.md">All results and the method</a> · <a href="benchmark/README.md">Measure XPV on your PC</a></sub>
 
 ## See it
 
@@ -122,7 +126,7 @@ XPV is a native WinUI 3 app written entirely in [XAX](https://github.com/MrxSiN/
 <details>
 <summary><b>Build from source</b></summary>
 
-The canonical graph is `graph/XPV.xax`, the result of the seventy-six transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the seventy-seven transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -140,7 +144,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
     'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions', 'xpv-winui-tiles',
     'xpv-winui-organize', 'xpv-winui-preferences', 'xpv-winui-strip', 'xpv-winui-flight', 'xpv-winui-smooth', 'xpv-winui-fluid',
-    'xpv-winui-return', 'xpv-winui-address', 'xpv-winui-scope', 'xpv-winui-menus') {
+    'xpv-winui-return', 'xpv-winui-address', 'xpv-winui-scope', 'xpv-winui-menus', 'xpv-winui-veil') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
