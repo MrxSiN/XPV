@@ -14,10 +14,10 @@ The fast, beautiful photo viewer for Windows 11.
 
 <table>
 <tr>
-<td align="center" width="230"><h2>7 ms</h2>from window to photo, 12 MP JPEG</td>
-<td align="center" width="230"><h2>51×</h2>faster than Microsoft Photos, from window to photo</td>
+<td align="center" width="230"><h2>7 ms</h2> 12 MP JPEG</td>
+<td align="center" width="230"><h2>51×</h2>faster than Microsoft Photos</td>
 <td align="center" width="230"><h2>5.8 MB</h2>app size. Photos: 527 MB</td>
-<td align="center" width="230"><h2>27</h2>format families</td>
+<td align="center" width="230"><h2>27</h2>supported format</td>
 </tr>
 </table>
 
