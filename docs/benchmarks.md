@@ -4,6 +4,8 @@
 
 XPV against seven other photo viewers, 1 January 2027. All results are `MEASURED` unless marked. To measure XPV on your own PC, use [XPV-Benchmark](../benchmark/README.md).
 
+XPV was measured as 1.0.1. Since 1.0.2 the photo is in the window from its first frame and fades in with Windows' opening animation. XPV-Benchmark counts that fade, about 75 ms. The comparison has not been measured again, so its times and factors for XPV are those of 1.0.1.
+
 ## Time until the photo is visible
 
 Time runs from the window appearing until the photo is visible; the time to start the program is not included.

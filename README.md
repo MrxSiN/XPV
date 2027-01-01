@@ -8,14 +8,14 @@
 
 The fast, beautiful photo viewer for Windows 11.
 
-**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Benchmark](#benchmark) · [Get started](#get-started) · [Guide](docs/guide.md) · [New in 1.0.1](CHANGELOG.md)
+**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Benchmark](#benchmark) · [Get started](#get-started) · [Guide](docs/guide.md) · [New in 1.0.2](CHANGELOG.md)
 
 <img src="docs/images/tour.webp" width="920" alt="XPV in use: the gallery scrolls, a photo grows out of its place, the next ones follow, a zoom, and back to the gallery">
 
 <table>
 <tr>
-<td align="center" width="230"><h2>7 ms</h2> 12 MP JPEG</td>
-<td align="center" width="230"><h2>51×</h2>faster than Microsoft Photos</td>
+<td align="center" width="230"><h2>7 ms</h2> 12 MP JPEG, in 1.0.1</td>
+<td align="center" width="230"><h2>51×</h2>faster than Microsoft Photos, in 1.0.1</td>
 <td align="center" width="230"><h2>5.8 MB</h2>app size. Photos: 527 MB</td>
 <td align="center" width="230"><h2>27</h2>supported format</td>
 </tr>
@@ -56,6 +56,7 @@ The fast, beautiful photo viewer for Windows 11.
 | XnView MP | 179 ms | 666 ms | 641 ms | **26–116× faster** |
 | qView | 200 ms | 860 ms | 596 ms | **29–150× faster** |
 
+- **Measured with 1.0.1.** Since 1.0.2 the photo is in the window from its first frame and fades in with Windows' opening animation. [XPV-Benchmark](benchmark/README.md) counts that fade, about 75 ms. The comparison has not been measured again.
 - **Always quick.** The slowest of XPV's 60 openings took 13 ms. The fastest of any other viewer took 77 ms.
 - **Smooth to move around.** Dragging a 51 MP photo to a part not seen before, XPV never went longer than 25 ms without a new picture. Four of the others paused for more than 0.1 s.
 - **Lighter than Microsoft Photos with JPEGs.** 168 MB against 325 MB with the 12 MP photo, 277 MB against 399 MB with the 51 MP one.
@@ -156,7 +157,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
     'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions', 'xpv-winui-tiles',
     'xpv-winui-organize', 'xpv-winui-preferences', 'xpv-winui-strip', 'xpv-winui-flight', 'xpv-winui-smooth', 'xpv-winui-fluid',
-    'xpv-winui-return', 'xpv-winui-address', 'xpv-winui-scope', 'xpv-winui-menus', 'xpv-winui-veil') {
+    'xpv-winui-return', 'xpv-winui-address', 'xpv-winui-scope', 'xpv-winui-menus', 'xpv-winui-veil', 'xpv-winui-exit', 'xpv-winui-open') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"

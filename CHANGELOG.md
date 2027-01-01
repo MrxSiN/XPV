@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.2
+
+1 January 2027.
+
+### Changed
+
+- The window opens with Windows' own opening animation, with the photo already in it. A full-screen start has none. [XPV-Benchmark](https://github.com/MrxSiN/XPV/blob/v1.0.2/benchmark/README.md) counts that fade, about 75 ms. With **Keep XPV ready** on, the window begins to appear about 0.08 s later than before.
+
+### Fixed
+
+- After the settings were opened from the photo bar, the mouse wheel changed photos even with that option off, and `Ctrl` did not zoom.
+- Going from the settings back to the gallery no longer flashes the last photo.
+
 ## v1.0.1
 
 1 January 2027.
