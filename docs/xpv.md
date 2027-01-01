@@ -290,7 +290,7 @@ There is at most one per user session, held by the named event `Local\XPV.spare`
 
 The photo takes keyboard focus when it loads, but not in a waiting spare: that would take the focus away from the program in use. A spare sets the focus in `presented`, when it shows a photo.
 
-A waiting spare has shown its window once already, because the first frame of a new window, and one in a new size, takes about 10 ms more each. It guesses the size of the last photo: `place` leaves width and height in the environment variable `XPVsize`, two UTF-16 units, which the next spare inherits. Another photo only changes the size again. The window is cloaked (`DWMWA_CLOAK`), so nobody sees it. It also has the styles `WS_EX_TOOLWINDOW` and `WS_EX_NOACTIVATE`: it is not on the taskbar or in Alt+Tab, and closing another window never gives it the focus. When the photo arrives, `cool` takes both styles away, and `invoke_start` removes the cloak after it has shown the picture's window, also when the photo is refused.
+A waiting spare has drawn its window once already, but not shown it, so that Windows animates it [when it opens](#windows-opening-animation). It guesses the size of the last photo: `place` leaves width and height in the environment variable `XPVsize`, two UTF-16 units, which the next spare inherits. Another photo only changes the size again. The window is cloaked (`DWMWA_CLOAK`), so nobody sees it. It also has the styles `WS_EX_TOOLWINDOW` and `WS_EX_NOACTIVATE`: it is not on the taskbar or in Alt+Tab, and closing another window never gives it the focus. When the photo arrives, `cool` takes both styles away, and `invoke_start` removes the cloak after it has shown the picture's window, also when the photo is refused.
 
 When the photo arrives it reads the screen size, DPI and title bar theme again. A launch opens the photo itself when no spare is ready, when the spare is not the same exe file run by the same user, when it refuses, ends or does not answer the request within 200 ms, or when it has not shown the window after 5 seconds. A spare that cannot open the file before its window is up ends, so the launcher reports the error with the same message and exit code as without a spare. A failure after the window appeared is reported by that window, and the launcher has already exited with 0.
 
@@ -1023,7 +1023,7 @@ When the whole photo (4 bytes a pixel) fits in `whole_most` (1/8 of the free mem
 
 #### Window at the start
 
-The window is cloaked from before it is activated until WinUI has drawn its photo or preview and one frame more (`veil`, `drawn`, `unveil`), at most `VEIL_MOST`; then it is shown in any case. Without a photo it waits for the gallery's first frame. With `Opening` at 1, `window_back` restores place, maximized state and full screen. A place whose title bar is on no screen is not used.
+The window stays unseen until WinUI has drawn its photo or preview and one frame more (`veil`, `drawn`, `unveil`), at most `VEIL_MOST`; then it is shown in any case. [How it opens](#windows-opening-animation). Without a photo it waits for the gallery's first frame. With `Opening` at 1, `window_back` restores place, maximized state and full screen. A place whose title bar is on no screen is not used.
 
 | Name | Value | Meaning |
 | --- | --- | --- |
@@ -1304,6 +1304,22 @@ Windows prepares every file of a delete before it refuses the first one, about 4
 ### The window waits for WinUI's frame
 
 `transactions/xpv-winui-veil.batch` follows `xpv-winui-menus`. `drawn` used to uncloak the window 16 ms after the photo was given to WinUI. When the photo was ready before WinUI had drawn anything, the window came up black. Now `frames_wait` follows `CompositionTarget.Rendering`: the second event after the photo means that the frame with the photo is drawn, and `on_frame` then takes its handler off and starts the 16 ms. `VEIL_MOST` still ends the wait in any case, and the old timer is used when the event cannot be had. The handler's block of 4096 bytes holds the delegate's counts at 0, the window at 24, the event token at 32, the number of events at 40 and the factory at 48; it stays until the process ends. The handler never reads the window's state block, so a window closed meanwhile does no harm.
+
+### Leaving the settings
+
+`transactions/xpv-winui-exit.batch` follows `xpv-winui-veil` and changes four functions.
+
+- `dock_show` clears the mark "pointer over the photo bar" (state offset 1288) when it hides the bar. A bar that is out of hit testing gets no `PointerExited`, so after a click on its gear the mark stayed, and the wheel went on changing photos as it does over the bar.
+- `invoke_wheel` zooms whenever `Ctrl` is held, over the bar too.
+- `settings_close` leaves the page where it is when the settings lead back to the gallery (block offset 960). `outside` then takes it away and opens the gallery in the same turn of the message loop, so no frame shows the photo below. The page used to close first and the gallery came 1 ms later, while the page was already fading.
+
+### Windows' opening animation
+
+`transactions/xpv-winui-open.batch` follows `xpv-winui-exit`. Windows animates a window only when it is shown for the first time, and XPV's was shown while it was cloaked, so the animation ran unseen. Hiding and showing it again does not repeat it.
+
+- `held`, called by `window_proc`, takes `SWP_SHOWWINDOW` (64) out of the flags of `WM_WINDOWPOSCHANGING` (at 32 in `WINDOWPOS`) until the photo is drawn. WinUI takes the window for shown and draws into it. This holds for a waiting spare too, whose photo therefore comes later than when the spare was shown cloaked: 147 instead of 69 ms.
+- `appear` is the real first show, for `unveil` and `home_shown`: transitions on, cloak off, `ShowWindow`, `SetForegroundWindow`. `home_shown` leaves `VEILED` at 3 so that `held` lets go.
+- A full screen gets no animation from Windows. It is shown cloaked as before, because its first frame was black more often when it was held. `window_back` marks it (state offset 336) before it sets the place.
 
 ## Setup
 
@@ -1606,6 +1622,33 @@ Bit 0 is also set for bits 8 and up.
 | 256 | The DLL's SHA-256 is not the one in `icons.json` |
 | 512 | `types_number` no longer gives its fixed test values |
 | 1024 | `types_icon` does not name the icon as `XPV.Icons.dll,-ID` |
+
+## Evidence, 2027-01-01, Windows' opening animation
+
+`XPV.exe` SHA-256 `ad1a72c6…` built from graph `6c831a74…`, compiler XAX `8c1773c3` (release 0061, the latest `main`), Windows 11 build 26300, 3440 x 1440 at 165 Hz. Before is the build of `xpv-winui-exit`. A strip of the screen was recorded about every 7 ms. Made-up photo.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | The window grows and fades in over about 240 ms with the photo in it, before in one step: with a photo, without one, at the place kept, maximised, and from a waiting copy. It has the foreground each time. |
+| `EXECUTED` | Closed while it opens, a damaged JPEG and a file that is no picture: the same end and exit code as before. |
+| `MEASURED` | Full screen, 36 starts each in turn: no animation; one black frame first in 4 with the build before, in 2 now. |
+| `MEASURED` | `benchmark/XPV-Benchmark.exe`, 20 runs of each photo: Time 71.5, 79.0 and 76.3 ms for 12, 24 and 50 megapixels, the slowest run 129.7 ms; before 11.1, 10.5 and 9.9 ms. It counts the fade: the recordings show the photo in the first frame of the window. |
+| `EXECUTED` | All 18 check programs rooted at the graph and the icon checks exit 0. The icon file is packed again byte for byte. The replay of all 79 transactions gives the same graph. The tests of [leaving the settings](#leaving-the-settings) pass again. |
+| `MEASURED` | From the start of the program to the first change on the screen, served by a waiting spare, 16 starts each in turn: median 69 ms before (53 to 87), 147 ms now (87 to 178). |
+| `NOT RUN` | Windows with animations switched off, a 60 Hz screen, a second monitor, another display scaling. The comparison with other viewers was not measured again. |
+
+## Evidence, 2027-01-01, leaving the settings
+
+`XPV.exe` SHA-256 `bc471b97…` built from graph `cbf363a3…`, compiler XAX `8c1773c3` (release 0061, the latest `main`), Windows 11 build 26300. Before is the build of `xpv-winui-veil`. Made-up photos unless the table says real; the real one was only read. Mouse and keys were sent to the window, the screen was recorded about every 30 ms.
+
+| Status | Result |
+| --- | --- |
+| `EXECUTED` | Wheel after the settings were opened with the gear and closed, **Change photos with the mouse wheel** off: before, the photo changed with and without `Ctrl`; now both zoom. The same with one real photo, now only. |
+| `EXECUTED` | With the setting on, the wheel changes photos and `Ctrl` zooms, before and after the settings. Over the photo bar the wheel still changes photos and `Ctrl` zooms; the bar stays while the pointer rests on it. |
+| `EXECUTED` | From the settings back to the gallery: before, the photo was in the recording for about 0.2 s; now no recorded frame shows it. XPV started with and without a photo. |
+| `EXECUTED` | Back with `Esc`, `Ctrl+,` and two quick `Esc`, and 12 times to the settings and back. |
+| `EXECUTED` | All 18 check programs rooted at the graph and the icon checks exit 0. The icon file is packed again byte for byte. The replay of all 78 transactions gives the same graph. |
+| `NOT RUN` | A touch screen, a second monitor, another display scaling, the setup and the portable copy themselves (only built). |
 
 ## Evidence, 2027-01-01, no black window before the photo
 
