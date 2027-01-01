@@ -28,7 +28,7 @@ Every single Time is listed below the table.
 ## How it works
 
 - Each run starts a new XPV and closes it again. The three photos take turns. One more opening of each comes first and is not counted, so that the files are in Windows' file cache.
-- The photos have a pink square in the middle. The clock starts when XPV's window is really on the screen: XPV keeps it hidden until the photo is drawn. The program then watches the middle of the window, and the clock stops when the square is there. Large photos sharpen a moment later; that is not in the time.
+- The photos have a pink square in the middle. The clock starts when XPV's window is really on the screen. The program then watches the middle of the window, and the clock stops when the square is there. Large photos sharpen a moment later; that is not in the time.
 - **Precision:** a screen shows a new picture 60 to 240 times a second, and Time is exact to one of these steps: 17 ms at 60 Hz, 6 ms at 165 Hz. A Time below one step means that the photo came with the window or with the next picture of the screen.
 - It changes no settings and ends only the copies of XPV that it started.
 - Compare results only with the same method version, which the result names.

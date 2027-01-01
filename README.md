@@ -63,7 +63,7 @@ The fast, beautiful photo viewer for Windows 11.
 
 **[All results and the method](docs/benchmarks.md)** · **[Measure XPV on your PC](benchmark/README.md)**
 
-<sub>Time runs from the window appearing until the photo is visible; the time to start the program is not included. XPV shows its window only when the photo is drawn. Medians of 20 runs for each photo and viewer on one Windows 11 PC, 1 January 2027.</sub>
+<sub>Time runs from the window appearing until the photo is visible; the time to start the program is not included. Medians of 20 runs for each photo and viewer on one Windows 11 PC, 1 January 2027.</sub>
 
 ## See it
 
