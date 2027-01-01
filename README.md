@@ -8,7 +8,7 @@
 
 The fast, beautiful photo viewer for Windows 11.
 
-**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Proof](#proof) · [Get started](#get-started) · [Guide](docs/guide.md)
+**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Proof](#proof) · [Get started](#get-started) · [Guide](docs/guide.md) · [New in 1.0.1](CHANGELOG.md)
 
 <img src="docs/images/tour.webp" width="920" alt="XPV in use: the gallery scrolls, a photo grows out of its place, the next ones follow, a zoom, and back to the gallery">
 
@@ -27,8 +27,9 @@ The fast, beautiful photo viewer for Windows 11.
 
 | | |
 | --- | --- |
-| ⚡ **Instant** | Double-click, and the photo is there. |
+| ⚡ **Instant** | The window opens with your photo in it, not with an empty page. |
 | 🖼️ **Whole photos** | A gallery that shows every photo in its true shape. |
+| 🧭 **Finds its way** | An address bar for your folders: click, pick or type. |
 | 🎨 **True colour** | Matched to your screen, from sRGB to Display P3. |
 | 📷 **Opens more** | HEIC, camera raw, PSD, JPEG XL, OpenEXR and more, mostly with its own decoders. |
 | 🔭 **Goes big** | Photos up to 536 megapixels. In huge JPEG, HEIC and TIFF files only the part you look at is decoded. |
@@ -53,7 +54,7 @@ The fast, beautiful photo viewer for Windows 11.
 | XnView MP | 179 ms | 666 ms | 641 ms | **26–116× faster** |
 | qView | 200 ms | 860 ms | 596 ms | **29–150× faster** |
 
-<sub>From the window appearing until the photo is visible in it; the time to start the program is not included. XPV shows its window only when the photo is drawn. Medians of 20 runs on one Windows 11 PC, 1 January 2027. With a 123 MP progressive JPEG some of these viewers are faster than XPV. <a href="docs/benchmarks.md">All results and the method</a> · <a href="benchmark/README.md">Measure XPV on your PC</a></sub>
+<sub>From the window appearing until the photo is visible in it; the time to start the program is not included. XPV shows its window only when the photo is drawn. Medians of 20 runs on one Windows 11 PC, 1 January 2027. XPV is not first at everything: some of these viewers are faster with a 123 MP progressive JPEG, to the next photo, or when zooming to 100%. <a href="docs/benchmarks.md">All results and the method</a> · <a href="benchmark/README.md">Measure XPV on your PC</a></sub>
 
 ## See it
 
@@ -65,7 +66,7 @@ The controls appear when you need them, then get out of the way.
 
 ### A gallery that respects your photos
 
-No cropping. Search, sort, group and filter thousands of photos, and scroll them smoothly.
+No cropping. Search, sort, group and filter thousands of photos, and scroll them smoothly. Go to any folder from the address bar, and choose whether the photos in the folders inside it are shown too.
 
 <img src="docs/images/gallery.webp" width="960" alt="The gallery with an address bar at the top, folders on the left, landscapes in rows, each in its own shape, and a bar for sorting and filters at the bottom">
 
@@ -104,6 +105,8 @@ They are not signed, so Windows may warn before they open. `SHA256SUMS.txt` hold
 | --- | --- |
 | `←` `→` | Browse |
 | `G` | Open the gallery |
+| `Esc` | Go back to the gallery, or close |
+| `Ctrl+L` | Type a folder in the gallery |
 | `Ctrl+I` | See the details |
 | `F11` | Go full screen |
 | `Space` | Start a slideshow |
@@ -121,7 +124,7 @@ They are not signed, so Windows may warn before they open. `SHA256SUMS.txt` hold
 
 XPV is a native WinUI 3 app written entirely in [XAX](https://github.com/MrxSiN/XAX): the viewer, its decoders, the setup and the check programs. Each change is a small transaction, and GitHub replays all of them to the same bytes for every release.
 
-[Internals and test evidence](docs/xpv.md) · [Changes](CHANGELOG.md) · [Rules for contributors](AGENTS.md)
+[Internals and test evidence](docs/xpv.md) · [Benchmarks](docs/benchmarks.md) · [Measure XPV yourself](benchmark/README.md) · [Changes](CHANGELOG.md) · [Rules for contributors](AGENTS.md)
 
 <details>
 <summary><b>Build from source</b></summary>

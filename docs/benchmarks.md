@@ -131,7 +131,7 @@ The whole picture to pixels in memory, without a window or a screen, one thread,
 ## Method
 
 - **PC:** Ryzen 9 5900HS, 39 GB of memory, GeForce RTX 3060 Laptop, 3440 x 1440 screen at 165 Hz and 100% scale, NVMe SSD, Windows 11 build 26300, plugged in, Balanced power plan.
-- **Viewers:** XPV from this repository after v1.0.0 (`XPV.exe` SHA-256 `bc39b9ad…`), Microsoft Photos 2608.1401.21.0, ImageGlass 10.1.0.1221, IrfanView 4.76, FastStone 8.5, XnView MP 1.12.4, qView 7.1, qimgv 1.0.2, all 64-bit where there is one, with their own default settings.
+- **Viewers:** XPV 1.0.1 (`XPV.exe` SHA-256 `bc39b9ad…`), Microsoft Photos 2608.1401.21.0, ImageGlass 10.1.0.1221, IrfanView 4.76, FastStone 8.5, XnView MP 1.12.4, qView 7.1, qimgv 1.0.2, all 64-bit where there is one, with their own default settings.
 - **State:** maximised and fitted to the window; FastStone in its usual full screen. Each run started a new program and ended it again. XPV started normally, without a waiting copy.
 - **Clock:** the window counts when it is visible, not cloaked by Windows and larger than 200 x 200 pixels, looked for every 1 to 2 ms, seldom later (up to about 10 ms). The screen was recorded with Desktop Duplication. The photo counts as visible in the first picture that matches the finished one (correlation 0.9 or more, mean difference 24 of 255 or less). That can be a soft first picture, which then sharpens.
 - **Order:** the viewers took turns. For the first three photos XPV was measured again afterwards, on the same PC and with the same files, because [a fault](xpv.md#the-window-waits-for-winuis-frame) that showed its window too early was fixed in between. Browsing, zoom and pixels were measured with the build before that, which differs only there.

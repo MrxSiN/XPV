@@ -1,6 +1,6 @@
 {
  "comment": "The version of the setup and the pins of Microsoft's files in it. The keys and their order are fixed; see docs/xpv.md, Setup.",
- "version": "1.0.0",
+ "version": "1.0.1",
  "runtimeUrl": "https://download.microsoft.com/download/5ac018bb-e41f-46bc-a070-1d2b1672caf6/WindowsAppRuntimeInstall-x64.exe",
  "runtimeSha256": "868f590fb7c3d714f00de4131b2c2b7108147fe3f52e4c6cb00a343918305f4f",
  "foundationUrl": "https://api.nuget.org/v3-flatcontainer/microsoft.windowsappsdk.foundation/2.7.2/microsoft.windowsappsdk.foundation.2.7.2.nupkg",

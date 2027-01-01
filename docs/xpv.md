@@ -1370,7 +1370,7 @@ The workflow takes the files from the NuGet package pinned in `portable.json`, w
 | `EXECUTED` | Windows 11 on ARM with the runtime's libraries deleted: the photo opens. Other pages `NOT RUN` there |
 | `NOT RUN` | Windows 11 x64 without the runtime |
 
-The published v1.0.0 zip was replaced by this one after the tag `v1.0.0` was made, so the tag holds the sources of the first zip.
+The published v1.0.0 zip was replaced by this one after the tag `v1.0.0` was made, so the tag holds the sources of the first zip. From v1.0.1 on, the tag holds the sources of both files.
 
 ### Workflow
 

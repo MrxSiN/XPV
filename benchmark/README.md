@@ -4,7 +4,7 @@
 
 ## Run it
 
-1. Download this folder: `XPV-Benchmark.exe` and `photos` must stay together. Install XPV, or put both beside a portable `XPV.exe`. To test another copy, drop its `XPV.exe` on `XPV-Benchmark.exe`.
+1. Download this folder: on the [main page](https://github.com/MrxSiN/XPV) choose **Code**, then **Download ZIP**, and unpack it. `XPV-Benchmark.exe` and `photos` must stay together. Install XPV, or put both beside a portable `XPV.exe`. To test another copy, drop its `XPV.exe` on `XPV-Benchmark.exe`.
 2. In the settings of XPV, switch off **Keep XPV ready** if you had switched it on.
 3. Plug the PC in, close other programs, start `XPV-Benchmark.exe` and choose **OK**.
 4. Leave the mouse and the keyboard alone until the result opens. Hold `Esc` to stop early.

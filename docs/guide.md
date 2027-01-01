@@ -117,6 +117,8 @@ For a huge JPEG, HEIC or TIFF, XPV decodes only the part you look at and keeps t
 
 When you close XPV, nothing stays in the background. If you want the next photo to open faster, open the settings and switch on **Keep XPV ready**: one hidden copy then waits, with about 60 MB of memory and no CPU. It ends by itself after 30 minutes without use, in battery saver, when memory is short, and when you sign out. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](xpv.md#ready-spare).
 
+The window appears with the photo already in it. [XPV-Benchmark](../benchmark/README.md) measures how fast that is on your PC; the [comparison](benchmarks.md) has our numbers.
+
 XPV keeps the small pictures of the gallery and the dock on this PC, in `%LOCALAPPDATA%\XPV\Pictures`, so that a folder you have opened before fills faster. A photo that was slow to open is kept there too, at the size of your screen, so that it opens faster the next time. Their size, date taken and rating are kept as well. These are copies of your photos and stay when you delete a photo. You choose how much space they may use, 500 MB at first; the longest unused go first. Nothing is kept of photos that Windows encrypts or that are only in the cloud. To delete everything and keep none, switch off **Keep small pictures** in the settings; **Clear now** only empties it.
 
 [How it works](xpv.md#winui-3-window)
