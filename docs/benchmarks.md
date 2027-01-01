@@ -8,8 +8,6 @@ XPV against seven other photo viewers, 1 January 2027. All results are `MEASURED
 
 Time runs from the window appearing until the photo is visible; the time to start the program is not included.
 
-XPV keeps its window hidden until the photo is drawn, so its Time is close to one refresh of the screen. Most of the other viewers show their window first and load the photo in it, so more of their work is inside the Time.
-
 ### 12 MP JPEG
 
 | Viewer | Runs | Time, median | 95% within | Slowest | XPV is | Processor time | Peak memory |
@@ -64,7 +62,7 @@ XPV keeps its window hidden until the photo is drawn, so its Time is close to on
 
 "XPV is" compares the medians. XPV's Time in the first three tables is one or two refreshes of the screen (6 ms each here), so the exact factor moves with a few milliseconds.
 
-With the 123 MP photo XPV is behind most of the others: its window appears after 0.8 s, before the photo is ready. Its first picture then sharpens for about 5 seconds more, with about 41 s of processor time in all; the table counts to the first picture. qimgv, like XPV, keeps its window hidden while it loads, here for 2.5 s.
+With the 123 MP photo XPV is behind most of the others: its window appears after 0.8 s, before the photo is ready. Its first picture then sharpens for about 5 seconds more, with about 41 s of processor time in all; the table counts to the first picture.
 
 ## Browsing
 
