@@ -1,11 +1,26 @@
 # Changelog
 
-## Unreleased
+## v1.0.1
+
+1 January 2027.
+
+### Added
+
+- New address bar in the gallery: a menu of folders after each part of the path, an address that can be typed or pasted, with suggestions, and the folders inside the shown one as buttons.
+- [XPV-Benchmark](https://github.com/MrxSiN/XPV/blob/v1.0.1/benchmark/README.md) measures XPV on your own PC. The [comparison](https://github.com/MrxSiN/XPV/blob/v1.0.1/docs/benchmarks.md) now covers seven other viewers.
+
+### Changed
 
 - `Esc` in a photo opened from the gallery goes back to the gallery instead of closing XPV.
-- The window minimises, maximises, restores and closes with Windows' animations again when a waiting XPV opened it.
-- New address bar in the gallery: a menu of folders after each part of the path, an address that can be typed or pasted, with suggestions, and the folders inside the shown one as buttons.
 - Sorting, grouping, filters, view and size are in a bar at the bottom, with their current choice written on them.
+- **This folder only** or **With folders inside**, beside the number of photos, takes the place of the **Subfolders** button. It is there only when the folder has folders inside.
+
+### Fixed
+
+- The window minimises, maximises, restores and closes with Windows' animations again when a waiting XPV opened it.
+- The gallery keeps your choice about the folders inside when it opens; the first list showed the folders inside anyway.
+- The menus **Sort**, **Group**, **Filter** and **More** of the gallery take the first click each time. After an earlier pick they needed two.
+- The window came up black before a photo that was ready early, such as a 12-megapixel JPEG. It now waits for the photo; a black flash of a frame or two is still possible.
 
 ## v1.0.0
 

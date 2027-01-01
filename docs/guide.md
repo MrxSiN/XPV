@@ -56,13 +56,13 @@ The address bar at the top shows where you are, beside **Back**, **Forward** and
 - Click a part of the path to go there, or the arrow after it to pick one of the folders inside it. The house goes to all photos; the arrow after it lists your gallery folders and the drives.
 - Click the empty part, or press `Ctrl+L`, `Alt+D` or `F4`, to type or paste an address. XPV suggests folders while you type. A name without a drive starts in the folder shown, and the path of a file opens its folder. `Esc` leaves the address as it was.
 
-Below it are the folder's name, the folders inside it as buttons, and the number of photos. The bar at the bottom has **Sort**, **Group**, **Filter**, the view and size, **Subfolders** and **More**. In a narrow window some of them move under **More**.
+Below it are the folder's name, the folders inside it as buttons, and the number of photos. When there are folders inside, choose beside the number whether their photos are shown too: **This folder only** or **With folders inside**. The bar at the bottom has **Sort**, **Group**, **Filter**, the view and size, and **More**. In a narrow window some of these move under **More**.
 
 - **Sort** by name, date taken (date changed when a photo has none), date modified, size, type, dimensions or rating.
 - **Group** by folder, date (by month, or by day within one month), type or rating.
 - `Ctrl+F` searches file names, ignoring capitals and accents. **Filter** by format, favourites or stars. `Esc` clears.
 - `Alt+Left`, `Alt+Right`, `Alt+Up`, `Backspace` (back) and the mouse's side buttons move between folders.
-- **More** shows subfolders, pins the folder to the pane, and finds identical files. It deletes nothing by itself.
+- **More** pins the folder to the pane, and finds identical files. It deletes nothing by itself.
 
 The viewer's next and previous photo follow what the gallery shows. Changes in the folder appear by themselves.
 
@@ -116,6 +116,8 @@ For a huge JPEG, HEIC or TIFF, XPV decodes only the part you look at and keeps t
 ## Speed, memory and disk
 
 When you close XPV, nothing stays in the background. If you want the next photo to open faster, open the settings and switch on **Keep XPV ready**: one hidden copy then waits, with about 60 MB of memory and no CPU. It ends by itself after 30 minutes without use, in battery saver, when memory is short, and when you sign out. Before replacing or deleting the files, end it with `XPV.exe /?endspare`. [Details](xpv.md#ready-spare).
+
+The window appears with the photo already in it. [XPV-Benchmark](../benchmark/README.md) measures how fast that is on your PC; the [comparison](benchmarks.md) has our numbers.
 
 XPV keeps the small pictures of the gallery and the dock on this PC, in `%LOCALAPPDATA%\XPV\Pictures`, so that a folder you have opened before fills faster. A photo that was slow to open is kept there too, at the size of your screen, so that it opens faster the next time. Their size, date taken and rating are kept as well. These are copies of your photos and stay when you delete a photo. You choose how much space they may use, 500 MB at first; the longest unused go first. Nothing is kept of photos that Windows encrypts or that are only in the cloud. To delete everything and keep none, switch off **Keep small pictures** in the settings; **Clear now** only empties it.
 

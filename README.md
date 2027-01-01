@@ -8,14 +8,14 @@
 
 The fast, beautiful photo viewer for Windows 11.
 
-**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Proof](#proof) · [Get started](#get-started) · [Guide](docs/guide.md)
+**[Download](https://github.com/MrxSiN/XPV/releases/latest)** · [Why XPV](#why-xpv) · [Benchmark](#benchmark) · [Get started](#get-started) · [Guide](docs/guide.md) · [New in 1.0.1](CHANGELOG.md)
 
 <img src="docs/images/tour.webp" width="920" alt="XPV in use: the gallery scrolls, a photo grows out of its place, the next ones follow, a zoom, and back to the gallery">
 
 <table>
 <tr>
-<td align="center" width="230"><h2>87 ms</h2>to a 12 MP photo, kept ready</td>
-<td align="center" width="230"><h2>3–7×</h2>faster than Microsoft Photos</td>
+<td align="center" width="230"><h2>7 ms</h2>from window to photo, 12 MP JPEG</td>
+<td align="center" width="230"><h2>51×</h2>faster than Microsoft Photos, from window to photo</td>
 <td align="center" width="230"><h2>5.8 MB</h2>app size. Photos: 527 MB</td>
 <td align="center" width="230"><h2>27</h2>format families</td>
 </tr>
@@ -27,29 +27,43 @@ The fast, beautiful photo viewer for Windows 11.
 
 | | |
 | --- | --- |
-| ⚡ **Instant** | Double-click, and the photo is there. |
+| ⚡ **Instant** | The window opens with your photo in it, not with an empty page. |
 | 🖼️ **Whole photos** | A gallery that shows every photo in its true shape. |
+| 🧭 **Finds its way** | An address bar for your folders: click, pick or type. |
 | 🎨 **True colour** | Matched to your screen, from sRGB to Display P3. |
 | 📷 **Opens more** | HEIC, camera raw, PSD, JPEG XL, OpenEXR and more, mostly with its own decoders. |
 | 🔭 **Goes big** | Photos up to 536 megapixels. In huge JPEG, HEIC and TIFF files only the part you look at is decoded. |
-| 🪶 **Light** | About half the memory of Microsoft Photos, or less. |
+| 🪶 **Light** | A 5.8 MB app. A 12 MP photo takes 168 MB of memory, in Microsoft Photos 325 MB. |
 | 🔒 **Private** | No account. No ads. Online only when you ask for a map. |
 
-## Proof
+## Benchmark
+
+**Eight viewers, the same photos, the same PC.** How long do you look at a window before your photo is in it?
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/speed-dark.svg">
-<img src="docs/images/speed-light.svg" width="960" alt="Time until the photo is on screen. 12 MP: XPV 87 ms kept ready, 134 ms first open, Microsoft Photos 626 ms. 50 MP: 192, 200 and 602 ms. 100 MP: 80, 140 and 597 ms.">
+<img src="docs/images/speed-light.svg" width="960" alt="From the window to the photo, 12 MP JPEG: XPV 7.0 ms, qimgv 100 ms, IrfanView 139 ms, FastStone 165 ms, XnView MP 179 ms, qView 200 ms, ImageGlass 287 ms, Microsoft Photos 359 ms.">
 </picture>
 
-| | XPV | Microsoft Photos |
-| --- | ---: | ---: |
-| Memory, 12 MP photo | **71 MB** | 154 MB |
-| Memory, 50 MP photo | **73 MB** | 229 MB |
-| Memory, 100 MP photo | **80 MB** | 524 MB |
-| App size | **5.8 MB** | 527 MB |
+| | 12 MP JPEG | 51 MP JPEG | 27 MP PNG | XPV is |
+| --- | ---: | ---: | ---: | ---: |
+| **XPV** | **7.0 ms** | **5.7 ms** | **6.6 ms** | |
+| qimgv | 100 ms | 108 ms | 101 ms | **14–19× faster** |
+| ImageGlass | 287 ms | 302 ms | 291 ms | **41–53× faster** |
+| FastStone | 165 ms | 748 ms | 126 ms | **19–130× faster** |
+| Microsoft Photos | 359 ms | 363 ms | 366 ms | **51–63× faster** |
+| IrfanView | 139 ms | 618 ms | 635 ms | **20–108× faster** |
+| XnView MP | 179 ms | 666 ms | 641 ms | **26–116× faster** |
+| qView | 200 ms | 860 ms | 596 ms | **29–150× faster** |
 
-<sub>Medians of 5 runs on one Windows 11 PC, 26 December 2026; app size 31 December. XPV memory is for a first open. The 100 MP photo starts as a preview, then sharpens. Microsoft's Windows App Runtime, which the setup adds and the portable copy brings along, is not counted. <a href="docs/benchmarks.md">How we measured</a></sub>
+- **Always quick.** The slowest of XPV's 60 openings took 13 ms. The fastest of any other viewer took 77 ms.
+- **Smooth to move around.** Dragging a 51 MP photo to a part not seen before, XPV never went longer than 25 ms without a new picture. Four of the others paused for more than 0.1 s.
+- **Lighter than Microsoft Photos with JPEGs.** 168 MB against 325 MB with the 12 MP photo, 277 MB against 399 MB with the 51 MP one.
+- **Not first at everything.** Some of these viewers are faster with a 123 MP progressive JPEG, to the next photo, and when zooming to 100%. XPV also uses more processor time than most.
+
+**[All results and the method](docs/benchmarks.md)** · **[Measure XPV on your PC](benchmark/README.md)**
+
+<sub>Time runs from the window appearing until the photo is visible; the time to start the program is not included. XPV shows its window only when the photo is drawn. Medians of 20 runs for each photo and viewer on one Windows 11 PC, 1 January 2027.</sub>
 
 ## See it
 
@@ -61,7 +75,7 @@ The controls appear when you need them, then get out of the way.
 
 ### A gallery that respects your photos
 
-No cropping. Search, sort, group and filter thousands of photos, and scroll them smoothly.
+No cropping. Search, sort, group and filter thousands of photos, and scroll them smoothly. Go to any folder from the address bar, and choose whether the photos in the folders inside it are shown too.
 
 <img src="docs/images/gallery.webp" width="960" alt="The gallery with an address bar at the top, folders on the left, landscapes in rows, each in its own shape, and a bar for sorting and filters at the bottom">
 
@@ -100,6 +114,8 @@ They are not signed, so Windows may warn before they open. `SHA256SUMS.txt` hold
 | --- | --- |
 | `←` `→` | Browse |
 | `G` | Open the gallery |
+| `Esc` | Go back to the gallery, or close |
+| `Ctrl+L` | Type a folder in the gallery |
 | `Ctrl+I` | See the details |
 | `F11` | Go full screen |
 | `Space` | Start a slideshow |
@@ -117,12 +133,12 @@ They are not signed, so Windows may warn before they open. `SHA256SUMS.txt` hold
 
 XPV is a native WinUI 3 app written entirely in [XAX](https://github.com/MrxSiN/XAX): the viewer, its decoders, the setup and the check programs. Each change is a small transaction, and GitHub replays all of them to the same bytes for every release.
 
-[Internals and test evidence](docs/xpv.md) · [Changes](CHANGELOG.md) · [Rules for contributors](AGENTS.md)
+[Internals and test evidence](docs/xpv.md) · [Benchmarks](docs/benchmarks.md) · [Measure XPV yourself](benchmark/README.md) · [Changes](CHANGELOG.md) · [Rules for contributors](AGENTS.md)
 
 <details>
 <summary><b>Build from source</b></summary>
 
-The canonical graph is `graph/XPV.xax`, the result of the seventy-four transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
+The canonical graph is `graph/XPV.xax`, the result of the seventy-seven transactions below. Building needs only the native compiler from a sibling `XAX` checkout at the revision in `xax-toolchain.json`.
 
 ```powershell
 $xax = '..\XAX\compiler\bootstrap\windows\xaxc-windows-x86_64.exe'
@@ -140,7 +156,7 @@ foreach ($step in 'xpv', 'xpv-safe-decode', 'xpv-winui', 'xpv-winui-controls', '
     'xpv-winui-lossless', 'xpv-winui-colour', 'xpv-winui-jxl', 'xpv-winui-gallery', 'xpv-winui-heif',
     'xpv-winui-library', 'xpv-winui-place', 'xpv-winui-copy', 'xpv-winui-sheet', 'xpv-winui-panel', 'xpv-winui-keys', 'xpv-winui-home', 'xpv-winui-small', 'xpv-winui-icons', 'xpv-winui-codecs', 'xpv-winui-codecs-more', 'xpv-winui-tables', 'xpv-winui-svg', 'xpv-winui-steady', 'xpv-winui-regions', 'xpv-winui-tiles',
     'xpv-winui-organize', 'xpv-winui-preferences', 'xpv-winui-strip', 'xpv-winui-flight', 'xpv-winui-smooth', 'xpv-winui-fluid',
-    'xpv-winui-return', 'xpv-winui-address') {
+    'xpv-winui-return', 'xpv-winui-address', 'xpv-winui-scope', 'xpv-winui-menus', 'xpv-winui-veil') {
     & $xax edit $graph "transactions\$step.batch" "build\$step.xax"
     if ($LASTEXITCODE) { throw $step }
     $graph = "build\$step.xax"
